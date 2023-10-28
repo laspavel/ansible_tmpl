@@ -1,5 +1,5 @@
 ---
 
 - name: Configure SysCtl
-  import_tasks: sysctl_configure.yml
+  import_tasks: sysctl_standart.yml
 
