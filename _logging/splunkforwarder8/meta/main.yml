@@ -1,0 +1,22 @@
+galaxy_info:
+  author: laspavel
+  description: Splunk Deploy
+  company: Home
+  license: GPL-3.0-only
+  min_ansible_version: 2.9
+  platforms:
+   - name: Oracle Linux
+     versions:
+     - 6
+     - 7
+   - name: CentOS
+     versions:
+     - 7
+   - name: Debian
+     versions:
+     - 9
+     - 10
+
+  galaxy_tags: []
+dependencies: []
+  

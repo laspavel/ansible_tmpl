@@ -1,0 +1,31 @@
+- name: Template a file to qradar.conf
+  template:
+    src: qradar.conf.j2
+    dest: /etc/nginx/qradar.conf
+  register: result
+
+- name: include qradar.conf in nginx.conf
+  lineinfile:
+    path: /etc/nginx/nginx.conf
+    firstmatch: yes
+    insertafter: '^http {'
+    line: "    include /etc/nginx/qradar.conf;"
+    backup: yes
+  register: result2
+
+- name: test configuration
+  shell: 'nginx -t'
+  changed_when: False
+
+- name: restart nginx systemd service
+  systemd:
+    state: restarted
+    name: nginx
+  when: (result.changed or result2.changed) and not (ansible_os_family == "RedHat" and ansible_distribution_major_version == "6")
+
+- name: restart nginx legacy service
+  service:
+    name: nginx
+    state: restarted
+  when: (result.changed or result2.changed) and ansible_os_family == "RedHat" and ansible_distribution_major_version == "6"
+

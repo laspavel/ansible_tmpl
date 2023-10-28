@@ -1,0 +1,127 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+   is_production=yes
+   ansible_user=root
+   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+   elastic_host=elastic.store-plus.atbmarket.com:443
+   proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   postgres_pass="{{ 'uzaemai3aeT7' | password_hash('sha512') }}"
+
+# PostgeSQL Path to log file for filebeat module
+   psql_log=/var/lib/pgsql/12/data/log/*.log*
+   psql_username=postgres
+   psql_password=azKl59jshY
+# Папка для архивлогов
+   archive_path=/var/lib/pgsql/wal_archive
+
+[pg:vars]
+
+pgpassword=azKl59jshY
+reppassword=Rgsfj73ksH
+
+# https://pgtune.leopard.in.ua/#/
+# DB Version: 12
+# OS Type: linux
+# DB Type: mixed
+# Total Memory (RAM): 15 GB
+# CPUs num: 8
+# Connections num: 3000
+# Data Storage: san
+
+# https://pgtune.leopard.in.ua/#/
+max_connections = 3000
+shared_buffers = 3840MB
+effective_cache_size = 11520MB
+maintenance_work_mem = 960MB
+checkpoint_completion_target = 0.9
+wal_buffers = 16MB
+default_statistics_target = 100
+random_page_cost = 1.1
+effective_io_concurrency = 300
+work_mem = 163kB
+min_wal_size = 1GB
+max_wal_size = 4GB
+max_worker_processes = 8
+max_parallel_workers_per_gather = 4
+max_parallel_workers = 8
+max_parallel_maintenance_workers = 4
+
+
+[ha:vars]
+#SH-HA-KYIV-PCL [10.1.6.100]
+  virtual_ip=10.1.6.100/23
+telerik_host=telerikreporting.store-plus.atbmarket.com
+
+# Hosts for redirect to EFK Cluster nodes
+[efk_hosts]
+host1 ansible_host=rancher-efk.store-plus.atbmarket.com
+host2 ansible_host=apm-prod.store-plus.atbmarket.com
+host3 ansible_host=efk.store-plus.atbmarket.com
+host4 ansible_host=elastic.store-plus.atbmarket.com
+host5 ansible_host=apm-pos-prod.store-plus.atbmarket.com
+host6 ansible_host=efk-pos.store-plus.atbmarket.com
+host7 ansible_host=elastic-pos.store-plus.atbmarket.com
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+
+[kafka]
+sh-kaf-kyiv-p01 ansible_host=sh-kaf-kyiv-p01 ip=10.1.6.14 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' node_id=1
+sh-kaf-kyiv-p02 ansible_host=sh-kaf-kyiv-p02 ip=10.1.6.15 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' node_id=2
+sh-kaf-kyiv-p03 ansible_host=sh-kaf-kyiv-p03 ip=10.1.6.16 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' node_id=3
+
+[kafka_stretch:children]
+kafka_dc1
+kafka_dc2
+
+[kafka_dc1]
+sh-kaf-main-p01 ansible_host=sh-kaf-main-p01 ip=10.0.6.83 node_id=1
+sh-kaf-main-p02 ansible_host=sh-kaf-main-p02 ip=10.0.6.84 node_id=2
+sh-kaf-main-p03 ansible_host=sh-kaf-main-p03 ip=10.0.6.85 node_id=3
+
+[kafka_dc2]
+sh-kaf-kyiv-p01 ansible_host=sh-kaf-kyiv-p01 ip=10.1.6.14 node_id=4
+sh-kaf-kyiv-p02 ansible_host=sh-kaf-kyiv-p02 ip=10.1.6.15 node_id=5
+sh-kaf-kyiv-p03 ansible_host=sh-kaf-kyiv-p03 ip=10.1.6.16 node_id=6
+
+[ha]
+sh-ha-kyiv-p01 ansible_host=10.1.6.88 ip=10.1.6.88 ansible_user=root interface=eth0
+sh-ha-kyiv-p02 ansible_host=10.1.6.89 ip=10.1.6.89 ansible_user=root interface=eth0
+
+[pg]
+sh-db-kyiv-p01  ansible_host=10.1.6.29 ip=10.1.6.29 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' master=true
+sh-db-kyiv-p02  ansible_host=10.1.6.30 ip=10.1.6.30 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+#[redis]
+#sh-red-main-p01 ansible_host=sh-red-main-p01 ip=10.0.6.92 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-red-main-p02 ansible_host=sh-red-main-p02 ip=10.0.6.93 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-red-main-p03 ansible_host=sh-red-main-p03 ip=10.0.6.96 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-cli]
+sh-ra-kyiv-p01  ansible_host=sh-ra-kyiv-p01  ip=10.1.6.39 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-master]
+sh-k8m-kyiv-p01 ansible_host=sh-k8m-kyiv-p01 ip=10.1.6.35 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8m-kyiv-p02 ansible_host=sh-k8m-kyiv-p02 ip=10.1.6.36 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8m-kyiv-p03 ansible_host=sh-k8m-kyiv-p03 ip=10.1.6.37 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-worker]
+sh-k8w-kyiv-p01 ansible_host=sh-k8w-kyiv-p01 ip=10.1.6.17 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-kyiv-p02 ansible_host=sh-k8w-kyiv-p02 ip=10.1.6.18 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-kyiv-p03 ansible_host=sh-k8w-kyiv-p03 ip=10.1.6.19 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-kyiv-p04 ansible_host=sh-k8w-kyiv-p04 ip=10.1.6.20 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-kyiv-p05 ansible_host=sh-k8w-kyiv-p05 ip=10.1.6.21 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-kyiv-p06 ansible_host=sh-k8w-kyiv-p06 ip=10.1.6.22 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-kyiv-p07 ansible_host=sh-k8w-kyiv-p07 ip=10.1.6.23 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+# Пока казан Днепр, появится Киевский - переделать
+[rke-worker-efk]
+sh-k8w-efk-p01  ansible_host=sh-k8w-efk-p01 ip=10.0.6.113 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-efk-p02  ansible_host=sh-k8w-efk-p02 ip=10.0.6.114 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-efk-p03  ansible_host=sh-k8w-efk-p03 ip=10.0.6.115 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-efk-p04  ansible_host=sh-k8w-efk-p04 ip=10.0.6.116 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8w-efk-p05  ansible_host=sh-k8w-efk-p05 ip=10.0.6.117 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[telerik]
+sh-tel-kyiv-p01 ansible_host=sh-tel-kyiv-p01 ip=10.1.6.33
+sh-tel-kyiv-p02 ansible_host=sh-tel-kyiv-p02 ip=10.1.6.34

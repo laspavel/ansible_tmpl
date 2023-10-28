@@ -1,0 +1,14 @@
+rancher_failover_ip: []
+  # - vip: 192.168.1.1
+  #   router_id: 50
+  #   master: rancher01
+rancher_failover_ipv6: []
+
+become: true
+remote_user: root
+
+certmanager_enabled: false
+rancher_letsencrypt_email: my@email.com # Only needed when certmanager_enabled is true
+
+rancher_hostname: "sh-k8m-main-p05" # Make sure this is set
+rancher_admin_password: "admin" # local admin user account

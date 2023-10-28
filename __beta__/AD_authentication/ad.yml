@@ -1,0 +1,86 @@
+---
+
+- name: Install and configure AD authentication
+  hosts: localhost
+  become: yes
+  become_method: sudo
+
+  vars_prompt:
+    - name: "domain_suffix"
+      promp: "Enter domain suffix"
+      private: no
+
+    - name: "ad_admin_user"
+      promp: "Enter AD-admin user"
+      private: no
+
+    - name: "pass_ad_user"
+      prompt: "Enter AD-admin password"
+      private: yes
+      
+    - name: "ntp_server_name"
+      promp: "Enter NTP-server name"
+      private: no
+
+  tasks:
+  - name: Install AD Authorization Tools
+    yum: 
+      name: adcli,krb5-workstation,realmd,sssd,python3-pexpect,chrony
+      state: present
+ 
+  - name: Checking AD Join Status
+    shell: /bin/bash -c "realm list | grep sssd"
+    register: realmd_bound
+    changed_when: false
+    ignore_errors: true
+
+  - name: Sync time with AD
+    lineinfile:
+      dest: /etc/chrony.conf
+      line: 'server {{ ntp_server_name }}'
+      state: present
+    notify: restart chrony
+    when: realmd_bound.rc != 0
+
+  - name: Join System to AD
+    expect: 
+      command: /bin/bash -c "/usr/sbin/realm join --user={{ad_admin_user}} {{domain_suffix}}"
+      responses:
+        Password.*: "{{pass_ad_user}}"
+    when: realmd_bound.rc != 0
+    
+  - name: User Login without FQDN
+    lineinfile: 
+      backup: yes
+      state: present
+      dest: /etc/sssd/sssd.conf
+      regexp: '^{{ item.search }}'
+      line: '{{ item.replace }}'
+    with_items:
+      - { search: 'use_fully_qualified_names', replace: 'use_fully_qualified_names = False' }
+      - { search: 'fallback_homedir', replace: 'fallback_homedir = /home/%u' }
+    notify: restart sssd
+    when: realmd_bound.rc != 0
+    
+  - name: Password Auth for all users
+    lineinfile: 
+      backup: yes
+      state: present
+      dest: /etc/ssh/sshd_config
+      regexp: '^{{ item.search }}'
+      line: '{{ item.replace }}'
+    with_items:      
+      - { search: 'PasswordAuthentication', replace: 'PasswordAuthentication yes' }
+    notify: restart sshd
+    when: realmd_bound.rc != 0
+
+  handlers:
+  - name: restart sssd
+    service: name=sssd state=restarted
+    
+  - name: restart chrony
+    service: name=chronyd state=restarted
+  
+  - name: restart sshd
+    service: name=sshd state=restarted
+

@@ -1,0 +1,7 @@
+[default]
+host = {{ ansible_hostname }}.atbmarket.com
+index = squid_access
+
+[monitor:///var/log/squid/access.log]
+disabled = 0
+sourcetype=squid_access

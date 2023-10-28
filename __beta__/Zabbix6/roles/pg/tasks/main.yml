@@ -1,0 +1,27 @@
+- name: install PostgreSQL
+  include_tasks: install_pg.yml
+  tags:
+    - reconfigure
+    - reinstall
+
+- name: Stop PostgreSQL service
+  systemd:
+    name: postgresql-{{ ver }}
+    state: stopped
+  tags:
+    - clean
+    - never
+
+- name: Clean pg data
+  shell: yum -y remove postgres\*; rm -rf /var/lib/pgsql/{{ ver }}/data/*; rm -rf /usr/pgsql-{{ ver }};
+  tags: 
+    - clean
+    - never
+
+#
+# Depricated
+#
+#- name: backup PostgreSQL
+#  include_tasks: backup.yml
+#  tags:
+#    - reconfigure

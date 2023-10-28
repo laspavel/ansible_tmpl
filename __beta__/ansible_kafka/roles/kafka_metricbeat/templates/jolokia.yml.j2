@@ -1,0 +1,58 @@
+# Module: jolokia
+# Docs: https://www.elastic.co/guide/en/beats/metricbeat/7.9/metricbeat-module-jolokia.html
+
+- module: jolokia
+  metricsets: ["jmx"]
+  enabled: true
+  period: 30s
+  hosts: ["localhost:7071"]
+  namespace: "metrics"
+  #path: "/jolokia/?ignoreErrors=true&canonicalNaming=false"
+  #username: "monitor"
+  #password: "secret"
+  jmx.mappings:
+    - mbean: 'java.lang:type=Runtime'
+      attributes:
+        - attr: Uptime
+          field: uptime
+    - mbean: 'java.lang:type=GarbageCollector,name=ConcurrentMarkSweep'
+      attributes:
+        - attr: CollectionTime
+          field: gc.cms_collection_time
+        - attr: CollectionCount
+          field: gc.cms_collection_count
+    - mbean: 'java.lang:type=Memory'
+      attributes:
+        - attr: HeapMemoryUsage
+          field: memory.heap_usage
+        - attr: NonHeapMemoryUsage
+          field: memory.non_heap_usage
+    - mbean: 'java.lang:type=Threading'
+      attributes:
+        - attr: ThreadCount
+          field: threading.thread_count
+    - mbean: 'java.lang:type=OperatingSystem'
+      attributes:
+        - attr: SystemCpuLoad
+          field: system.system_cpu_load
+        - attr: SystemLoadAverage
+          field: system.system_load_average
+        - attr: OpenFileDescriptorCount
+          field: system.opened_file_descriptors
+    - mbean: 'Catalina:type=ThreadPool,name="ajp-nio-8009"'
+      attributes:
+        - attr: currentThreadCount
+          field: threads.current_threads_count
+        - attr: currentThreadsBusy
+          field: threads.current_threads_busy
+    - mbean: 'com.zaxxer.hikari:type=Pool (HikariPool-1)'
+      attributes:
+        - attr: TotalConnections
+          field: pool.total_connections
+        - attr: ActiveConnections
+          field: pool.active_connections
+  jmx.application:
+  jmx.instance:
+  fields:
+    type: liferay-jmx
+  fields_under_root: true

@@ -1,0 +1,5 @@
+- name: DNS rotate role
+  hosts: "{{ variable_host | default('none') }}"
+  remote_user: root
+  roles:
+    - dns_rotate

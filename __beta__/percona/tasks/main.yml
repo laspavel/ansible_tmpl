@@ -1,0 +1,330 @@
+- name: Get server_id
+  set_fact:
+    server_id: "{% for name in groups['percona'] %}{% if name == inventory_hostname %}{{ loop.index }}{% endif %}{% endfor %}"
+
+- name: get master ip
+  set_fact:
+    master_ip: "{{ hostvars[groups['percona'][0]]['ansible_host'] }}"
+
+- name: Install percona repo.
+  yum:
+     name: "{{ percona_repo_url}}"
+     state: present
+  environment: "{{ proxy_env }}"
+  register: install_status
+
+- name: "Configure Percona repository"
+  shell: "percona-release enable-only pxc-{{ percona_ver }} release"
+  environment: "{{ proxy_env }}"
+  when: install_status.changed
+
+- name: "Configure Percona repository"
+  shell: "percona-release enable tools release"
+  environment: "{{ proxy_env }}"
+  when: install_status.changed
+
+- name: Install percona.
+  yum:
+     name: "{{ percona_xtradb }}"
+  environment: "{{ proxy_env }}"
+
+- name: Install percona xtrabackup.
+  yum:
+     name: "{{ percona_xtrabackup }}"
+     state: present
+  environment: "{{ proxy_env }}"
+
+- name: Template configuration file for /etc/my.cnf
+  template:
+    src: my.cnf.j2
+    dest: '/etc/my.cnf'
+  #notify:
+  #  - restart mysql
+
+- name: installing python mysql libraries
+  yum: name=MySQL-python
+  environment: "{{ proxy_env }}"
+
+- name: Install policycoreutils-python.x86_64.
+  yum:
+     name: "policycoreutils-python.x86_64"
+  environment: "{{ proxy_env }}"
+
+- name: Open ports for mysql
+  firewalld:
+    port: "{{ item }}/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+  with_items:
+      - 4444
+      - 4567
+      - 4568
+      - 3306
+
+- name: copy SE Linux rules
+  copy:
+    src: PXC.te
+    dest: '/tmp/PXC.te'
+  when: install_status.changed
+
+- name: Configure SE Linux.
+  shell: '{{ item }}'
+  with_items:
+    - semanage port -m -t mysqld_port_t -p tcp 4444
+    - semanage port -m -t mysqld_port_t -p tcp 4567
+#    - semanage port -a -t mysqld_port_t -p tcp 4568
+    - checkmodule -M -m -o /tmp/PXC.mod /tmp/PXC.te
+    - semodule_package -o /tmp/PXC.pp -m /tmp/PXC.mod
+    - semodule -i /tmp/PXC.pp
+  when: install_status.changed
+
+- name: Template configuration file for /root/.my.cnf 
+  template:
+    src: .my.cnf.j2
+    dest: '/root/.my.cnf'
+
+- name: enable and start mysql 
+  systemd:
+    name: mysql
+    state: started
+    enabled: yes
+
+- name: Set root password
+  shell: mysql  --connect-expired-password -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '{{ mysql_root_password }}';" -p$(grep 'temporary password' /var/log/mysqld.log |awk -F 'root@localhost:' '{print $2}' | sed s/' '//g | tail -1)
+  when: install_status.changed 
+- meta: end_play
+- name: get replication statusmeta
+  shell: mysql -u root -e 'SHOW SLAVE STATUS \G' |grep Slave_.*Running
+  args:
+    creates: /etc/my.cnf
+  ignore_errors: yes
+  register: status
+  when: server_id != '1'
+
+- name: end_host if replacation ok
+  meta: end_host
+  when: '(status.stdout_lines[1] is defined) and ("Slave_IO_Running: Yes" in status.stdout_lines[0]) and ("Slave_SQL_Running: Yes" in status.stdout_lines[1])'
+
+- name: clean master
+  file:
+    path: '{{ backup_dir }}/transfer'
+    state: absent
+  when: server_id == '1'
+
+- name: clean slave
+  file:
+    path: '{{ item }}'
+    state: absent
+  with_items:
+    - '{{ backup_dir }}'
+    - '/var/lib/mysql_bak'
+  when: server_id != '1'
+
+- name: Generate RSA host key
+  shell: ssh-keygen -q -t rsa  -C "" -N "" -f /root/.ssh/id_rsa
+  args:
+    creates: /root/.ssh/id_rsa
+    chdir: /root/.ssh
+  when: server_id == '1'
+
+- name: Store id_rsa.pub into /tmp/id_rsa.pub
+  fetch:
+    src: /root/.ssh/id_rsa.pub
+    dest: /tmp/id_rsa.pub
+    flat: yes
+  when: server_id == '1'
+
+- name: Store id_rsa into/tmp/id_rsa
+  fetch:
+    src: /root/.ssh/id_rsa
+    dest: /tmp/id_rsa
+    flat: yes
+  when: server_id == '1'
+
+- name: Set authorized key taken from file
+  authorized_key:
+    user: root
+    state: present
+    key: "{{ lookup('file', '/tmp/id_rsa.pub') }}"
+
+- name: copy id_rsa to slave
+  copy: 
+    src: /tmp/id_rsa
+    dest: /root/.ssh/id_rsa
+    mode: '0600'
+  when: server_id != '1'
+
+- name: ensures {{ backup_dir }} dir exists
+  file:
+    path: '{{ backup_dir }}'
+    state: directory
+
+- name: ensures {{ backup_dir }} dir exists
+  file:
+    path: '{{ backup_dir }}'
+    state: directory
+  when: server_id == '1'
+
+- name: create backup
+  shell: xtrabackup --backup --user=root --target-dir={{ backup_dir }}/transfer
+  when: server_id == '1'
+
+- name: copy backup to slave
+  shell: rsync -avpP -e "ssh -o StrictHostKeyChecking=no" root@{{ master_ip }}:{{ backup_dir }}/transfer {{ backup_dir }}/
+  when: server_id != '1'
+
+- name: get log_file line
+  shell: cat {{ backup_dir }}/transfer/xtrabackup_binlog_info |awk '{print $1}'
+  register: log_file
+
+- name: get log_pos line
+  shell: cat {{ backup_dir }}/transfer/xtrabackup_binlog_info |awk '{print $2}'
+  register: log_pos
+
+- name: stop mysql
+  systemd:
+    state: stopped
+    name: mysql
+  when: server_id != '1'
+
+- name: backup mysql dir
+  shell: mv /var/lib/mysql /var/lib/mysql_bak
+
+- name: restore backup to slave
+  shell: xtrabackup --move-back --target-dir={{ backup_dir }}/transfer
+  args:
+    removes: "{{ backup_dir }}"
+  when: server_id != '1'
+
+- name: change owner /var/lib/mysql
+  file:
+    path: /var/lib/mysql
+    state: directory
+    recurse: yes
+    owner: mysql
+    group: mysql
+
+- name: start mysql
+  systemd:
+    state: started
+    name: mysql
+  when: server_id != '1'
+
+
+#- name: Set root password
+#  shell: mysql  --connect-expired-password -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '{{ mysql_root_password }}';" -p$(grep 'temporary password' /var/log/mysqld.log |awk -F 'root@localhost:' '{print $2}' | sed s/' '//g | tail -1)
+#  when: install_status.changed and server_id != '1'
+- debug: var=server_id
+- meta: end_play
+- name: Create mysql replication user
+  mysql_user:
+    login_user: root
+    name: '{{ mysql_repl_user }}'
+    password: '{{ mysql_repl_pass }}'
+    priv: '*.*:REPLICATION'
+    host: '%'
+    state: present
+  when: server_id == '1'
+
+- name: Create user for replication
+  shell: echo "{{ item }}"
+  with_items:
+    - CREATE USER IF NOT EXISTS '{{ mysql_repl_user }}'@'%' IDENTIFIED BY '{{ mysql_repl_pass }}';
+    - GRANT REPLICATION SLAVE on *.* to '{{ mysql_repl_user }}'@'%';
+    - FLUSH PRIVILEGES;
+    - SHOW DATABASES;
+  when: server_id == '1'
+  register: sql
+  tags: never
+
+- debug: var=sql
+- meta: end_play
+- name: start mysql
+  systemd:
+    state: started
+    name: mysql
+  when: server_id != '1'
+
+- name: get mysql temp password 
+  shell: "grep 'temporary password' /var/log/mysqld.log |awk -F 'root@localhost: ' '{print $2}' | tail -1"
+  register: temp_pass
+  when: install_status.changed and server_id != '1'
+
+
+- name: Create mysql replication user
+  mysql_user:
+    login_user: root
+    name: '{{ mysql_repl_user }}'
+    password: '{{ mysql_repl_pass }}'
+    priv: '*.*:REPLICATION SLAVE'
+    host: '%'
+    state: present
+  when: server_id == '1'
+
+- name: Set replication
+  shell: mysql  --connect-expired-password -u root -h 127.0.0.1 -P 3306 -e "CHANGE MASTER TO MASTER_HOST='{{ master_ip }}', MASTER_USER='{{ mysql_repl_user }}', MASTER_PASSWORD='{{ mysql_repl_pass }}', MASTER_LOG_FILE='{{ log_file.stdout }}', MASTER_LOG_POS={{ log_pos.stdout }}; START SLAVE;"
+  when: server_id != '1'
+  register: output
+
+- debug: var=output
+- name: clean localhost
+  file:
+    path: /tmp/id_rsa.pub
+    state: absent
+
+- name: clean node_for_backup
+  file:
+    path: '{{ backup_dir }}/transfer'
+    state: absent
+  when: server_id == '1'
+
+- name: clean slave
+  file:
+    path: '{{ item }}'
+    state: absent
+  with_items:
+    - '{{ backup_dir }}'
+    - '/var/lib/mysql_bak'
+
+- name: Create a new database with name '{{ db_name }}''
+  mysql_db:
+    login_user: root
+    login_password: '{{ proxysql_pass }}'
+    name: '{{ db_name }}'
+    state: present
+    login_port: 3306
+    login_host: localhost
+  tags: never
+  when: server_id == '1'
+
+- name: restart mysql
+  service:
+    name: mysql
+    state: restarted
+  when: server_id == '1'
+
+- name: Create mysql app user
+  mysql_user:
+    login_user: root
+    name: '{{ mysql_app_user }}'
+    password: '{{ mysql_app_pass }}'
+    priv: '{{ mysql_app_priv }}.*:ALL'
+    host: '%'
+    state: present
+  when: server_id == '1'
+
+- name: Copy database dump file
+  copy:
+    src: '{{ dump }}'
+    dest: /tmp/dump.sql
+  when: server_id == '1' and dump is defined
+
+- name: Restore database
+  mysql_db:
+    login_user: root
+    name: '{{ db_name }}'
+    state: import
+    target: /tmp/dump.sql
+  when: server_id == '1' and dump is defined
+

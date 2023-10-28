@@ -1,0 +1,195 @@
+- name: "Install repository package for CentOS 8.x or OL 8.x"
+  shell: dnf install -y "https://download.postgresql.org/pub/repos/yum/reporpms/EL-{{ (ansible_distribution_version | splitext)[0] }}-x86_64/pgdg-redhat-repo-latest.noarch.rpm"
+  args:
+    creates: /etc/yum.repos.d/pgdg-redhat-all.repo
+  when: ansible_distribution == 'CentOS' and (ansible_distribution_version | splitext)[0] == '8' or 'Oracle linux' and (ansible_distribution_version | splitext)[0] == '8'
+  environment: "{{ proxy_env }}"
+  register: output
+- debug: var=output.stdout
+
+- name: "Install repository package CentOS 7.x"
+  yum: 
+    state: present
+    pkg: "https://download.postgresql.org/pub/repos/yum/reporpms/EL-{{ (ansible_distribution_version | splitext)[0] }}-x86_64/pgdg-redhat-repo-latest.noarch.rpm"
+  when: not (ansible_distribution == 'CentOS' and (ansible_distribution_version | splitext)[0] == '8' or 'Oracle linux' and (ansible_distribution_version | splitext)[0] == '8')
+  environment: "{{ proxy_env }}"
+
+- debug: var=proxy_env
+  tags:
+    - reconfigure
+
+- debug: var=ansible_default_ipv4.address
+  tags:
+    - reconfigure
+
+- name: disable build-in module for CentOS 8.x or OL 8.x
+  command: dnf -y module disable postgresql
+  when: ansible_distribution == 'CentOS' and (ansible_distribution_version | splitext)[0] == '8' or 'Oracle linux' and (ansible_distribution_version | splitext)[0] == '8'
+  environment: "{{ proxy_env }}"
+  register: output
+- debug: var=output.stdout
+
+- name: install PostgreSQL Contrib (DBLINK)
+  yum:
+    name: postgresql{{ ver }}-contrib
+  environment: "{{ proxy_env }}"
+
+- name: install PostgreSQL
+  yum:
+    name: postgresql{{ ver }}-server
+  environment: "{{ proxy_env }}"
+
+- name: install PostgreSQL-contrib
+  yum:
+    name: postgresql{{ ver }}-contrib
+  environment: "{{ proxy_env }}"
+  tags:
+    - reconfigure
+
+- name: install psycopg2 for CentOS 7.x
+  yum:
+    name: python-psycopg2
+  when: ansible_distribution == 'CentOS' and (ansible_distribution_version | splitext)[0] == '7'
+  environment: "{{ proxy_env }}"
+
+- name: install psycopg2 for CentOS 8 or OL 8.x
+  yum:
+    name: python3-psycopg2
+  when: ansible_distribution == 'CentOS' and (ansible_distribution_version | splitext)[0] == '8' or 'Oracle linux' and (ansible_distribution_version | splitext)[0] == '8'
+  environment: "{{ proxy_env }}"
+
+- name: REMOVE PostgreSQL !!!
+  yum:
+    name: 
+      - postgresql{{ ver }}-server
+      - postgresql{{ ver }}-libs
+      - postgresql{{ ver }}-contrib
+    state: absent
+  environment: "{{ proxy_env }}"
+  tags:
+    - reinstall
+    - never
+
+- name: install PostgreSQL lastest
+  yum:
+    name: postgresql{{ ver }}-server
+    state: present
+  environment: "{{ proxy_env }}"
+  when: psql_full_version is not defined or not psql_full_version
+  tags:
+    - reinstall
+
+- name: install PostgreSQL fix version
+  yum:
+    name: "{{ psql_full_version }}"
+    state: present
+  environment: "{{ proxy_env }}"
+  when: psql_full_version is defined and psql_full_version
+  tags: 
+    - reinstall
+
+- name: init db
+  shell: /usr/pgsql-{{ ver }}/bin/postgresql-{{ ver }}-setup initdb
+  args:
+    creates: /var/lib/pgsql/{{ ver }}/data/PG_VERSION
+
+- name: Enable end start PostgreSQL service
+  systemd:
+    name: postgresql-{{ ver }}
+    state: started
+    enabled: yes
+
+- name: Template configuration file to postgresql.conf
+  template:
+    src: postgresql.conf.j2
+    dest: '/var/lib/pgsql/{{ ver }}/data/postgresql.conf'
+#  notify:
+#    - restart pgsql
+  tags: reconfigure
+
+- name: Restart PostgreSQL {{ ver }}
+  systemd:
+    state: restarted
+    daemon_reload: yes
+    name: postgresql-{{ ver }}
+
+- name: Template configuration file to pg_hba.conf
+  template:
+    src: pg_hba.conf.j2
+    dest: '/var/lib/pgsql/{{ ver }}/data/pg_hba.conf'
+#  notify:
+#    - restart pgsql
+  tags: reconfigure
+
+- name: Open ports for pgsql
+  firewalld:
+    port: "5432/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: Create a directory for archive log if it does not exist
+  file:
+    path: '{{ archive_path }}'
+    state: directory
+    owner: 'postgres'
+    group: 'postgres'
+  tags:
+    - backup
+    - reconfigure
+
+- name: Create a directory for backup if it does not exist
+  file:
+    path: '{{ backup_path }}/last'
+    state: directory
+    owner: 'postgres'
+    group: 'postgres'
+  tags:
+    - backup
+    - reconfigure
+
+- name: set password for postgres
+  postgresql_user:
+    db: postgres
+    user: postgres
+    password: '{{ pgpassword }}'
+  become_user: postgres
+  become: yes
+  tags: reconfigure
+
+- name: set password for postgres
+  postgresql_user:
+    db: postgres
+    user: repuser
+    password: '{{ reppassword }}'
+    role_attr_flags: REPLICATION
+  become_user: postgres
+  become: yes
+  tags: reconfigure
+  when: groups[server_group] | length > 1
+
+- name: Set master_ip
+  set_fact:
+    master_ip: "{% for host in groups[server_group] %} {% if 'master' in hostvars[host] and hostvars[host]['master'] in [ 'yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True ] %} {{ hostvars[host]['ansible_default_ipv4']['address'] }} {% endif %} {% endfor %}"
+
+- name: Stop PostgreSQL service on replica
+  systemd:
+    name: postgresql-{{ ver }}
+    state: stopped
+  when: master not in ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+  
+- name: copy data to replicas
+  shell: rm -rf /var/lib/pgsql/{{ ver }}/data/*; pg_basebackup  --progress --write-recovery-conf --wal-method=stream --checkpoint=fast --host {{ master_ip }} --username repuser --pgdata=/var/lib/pgsql/{{ ver }}/data -C -S pgstandby_{{inventory_hostname | replace('-','_') }}
+  when: master not in ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+  become_user: postgres
+  become: yes
+  environment:
+      PGPASSWORD: '{{ reppassword }}'
+
+- name: CREATE EXTENSION IF NOT EXISTS pg_stat_statements
+  shell: psql -c 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements;'
+  when: master in ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+  become_user: postgres
+  become: yes
+  tags:
+    - reconfigure

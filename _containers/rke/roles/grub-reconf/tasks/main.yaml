@@ -1,0 +1,31 @@
+---
+- name: Get old Kernel Params
+  shell: "cat /proc/cmdline"
+  register: kernel_info_old
+
+- debug: var=kernel_info_old.stdout_lines
+
+- name: Update Grub default config
+  lineinfile:
+    dest: "{{ grub_cmdline_default }}"
+    line: GRUB_CMDLINE_LINUX="{{ grub_cmdline_add_args | join(' ') }}"
+    regexp: '^GRUB_CMDLINE_LINUX="'
+  register: grub_opts
+
+- name: Update Grub2 config file redhat
+  shell: grub2-mkconfig -o {{ grub_cmdline_config_v2 }}
+  when: grub_opts.changed
+
+- name: Unconditionally reboot the machine
+  reboot:
+    reboot_timeout: 120
+  when: grub_opts.changed
+
+- name: Get new Kernel Params
+  shell: "cat /proc/cmdline"
+  register: kernel_info_new
+  when: grub_opts.changed
+
+- debug: var=kernel_info_new.stdout_lines
+  when: grub_opts.changed
+

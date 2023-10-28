@@ -1,0 +1,68 @@
+- name: install nginx
+  yum:
+    name: nginx
+
+- name: Open ports for nginx
+  firewalld:
+    service: "https"
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: Generate DH Parameters with a different size (2048 bits)
+  openssl_dhparam:
+    path: /etc/ssl/certs/dhparam.pem
+    size: 2048
+
+- name: Create SSL Folder
+  file: 
+    path: /etc/ssl
+    state: directory
+
+- name: Template configuration file for /etc/nginx/nginx.conf
+  copy:
+    src:  nginx.conf
+    dest: '/etc/nginx/nginx.conf'
+  register: nginx_conf
+
+- name: Correct chmod & chown SSL certificates
+  file:
+    path: "{{ item }}"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  with_fileglob:
+    - "keys/*"
+  delegate_to: "localhost"
+
+- name: Copy SSL certificate hosts
+  copy:
+    src: "keys/"
+    dest: "/etc/ssl"
+
+- name: Correct chmod & chown nginx configs
+  file:
+    path: "{{ item }}"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  with_fileglob:
+    - "conf/*.conf"
+  delegate_to: "localhost"
+
+- name: Copy All nginx configs to site
+  copy:
+    src: "conf/"
+    dest: "/etc/nginx/conf.d/"
+
+- name: test nginx
+  shell: nginx -t
+  register: nginx_config_status
+  ignore_errors: true
+
+- name: enable and start nginx
+  systemd:
+    name: nginx
+    state: restarted
+    enabled: yes
+  when: nginx_config_status.rc == 0

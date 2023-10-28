@@ -1,0 +1,10 @@
+---
+- hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: SELinux configuration
+      selinux:
+        state: permissive
+        policy: 'targeted'

@@ -1,0 +1,11 @@
+---
+- name: playbook to install/prepare k8s nodes for Rancher
+  hosts: rancher_k8s_nodes
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: docker
+    - role: adduser
+#    - role: rke_node
+  environment: "{{ proxy_env }}"

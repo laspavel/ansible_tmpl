@@ -1,0 +1,10 @@
+[linux_servers]
+10.10.0.91
+#10.10.0.90
+
+#[linux_servers:vars]
+#ansible_ssh_user=root
+#ansible_ssh_pass=33Rjhjds 
+
+#
+## Конфиг хостов по умолчанию /etc/ansible/hosts

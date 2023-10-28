@@ -1,0 +1,6 @@
+---
+- name: Install Dotnet tools packages
+  shell: "dotnet tool install --global {{ item.name }} --version {{ item.ver }}"
+  with_items: "{{ dotnet_tools }}"
+  become: yes
+  become_user: "{{ dotnet_user }}"

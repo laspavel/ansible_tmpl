@@ -1,0 +1,11 @@
+---
+- hosts: webserver
+  remote_user:
+    root
+  roles:
+   - nginx_config
+   - php-fpm
+   - git
+   - zabbix-agent
+   - openssh
+   - sshfs

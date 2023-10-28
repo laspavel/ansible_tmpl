@@ -1,0 +1,9 @@
+---
+- name: TENABLE DEPLOY
+  hosts: all
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: tenable_onprem
+

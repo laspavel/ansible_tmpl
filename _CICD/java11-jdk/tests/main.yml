@@ -1,0 +1,11 @@
+---
+- name: Java 11 Deploy
+  hosts: web
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/main.yml
+  roles:
+    - role: java11-jdk
+  environment: "{{ proxy_env }}"

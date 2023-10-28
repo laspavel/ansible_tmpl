@@ -1,0 +1,106 @@
+#'You are going to configure EX haproxy'
+
+- hosts: 10.1.6.210
+  user: root
+
+  tasks:
+    - name: Open SSH 22 port
+      ansible.posix.firewalld:
+          port: 22/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 25 port
+      ansible.posix.firewalld:
+          port: 25/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 80 port
+      ansible.posix.firewalld:
+          port: 80/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 110 port
+      ansible.posix.firewalld:
+          port: 110/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 135 port
+      ansible.posix.firewalld:
+          port: 135/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 139 port
+      ansible.posix.firewalld:
+          port: 139/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 143 port
+      ansible.posix.firewalld:
+          port: 143/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 443 port
+      ansible.posix.firewalld:
+          port: 443/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 587 port
+      ansible.posix.firewalld:
+          port: 587/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 993 port
+      ansible.posix.firewalld:
+          port: 993/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 995 port
+      ansible.posix.firewalld:
+          port: 995/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 6001 port
+      ansible.posix.firewalld:
+          port: 6001/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 3268 port
+      ansible.posix.firewalld:
+          port: 3268/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 30583 port
+      ansible.posix.firewalld:
+          port: 30583/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 8080 port
+      ansible.posix.firewalld:
+          port: 8080/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open Zabbix 10050 port
+      ansible.posix.firewalld:
+          port: 10050/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Enable HAProxy service
+      ansible.builtin.systemd:
+          name: haproxy
+          enabled: yes

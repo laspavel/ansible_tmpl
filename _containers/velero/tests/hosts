@@ -1,0 +1,39 @@
+### Special Groups for RKE & Rancher cluster ###
+# Dummy Hosts representing a cluster
+[all:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+
+[mycluster_master:vars]
+k8s_roles="controlplane","etcd"
+
+[mycluster_worker:vars]
+k8s_roles="worker",
+
+[bastion]
+ra-p01b.example.com          ansible_host=10.1.7.65
+
+[mycluster:children]
+mycluster_master
+mycluster_worker
+
+[mycluster_master]
+k8m-p01b.example.com         ansible_host=10.1.7.66
+k8m-p02b.example.com         ansible_host=10.1.7.67
+k8m-p03b.example.com         ansible_host=10.1.7.68
+
+[mycluster_worker]
+k8w-p02b.example.com         ansible_host=10.1.7.69 labels="{'deploy_services':'true'}"
+k8w-p03b.example.com         ansible_host=10.1.7.70 labels="{'deploy_services':'true'}"
+k8w-p04b.example.com         ansible_host=10.1.7.71 labels="{'deploy_services':'true'}"
+k8w-p05b.example.com         ansible_host=10.1.7.72 labels="{'deploy_services':'true'}"
+k8w-p06b.example.com         ansible_host=10.1.7.73 labels="{'deploy_services':'true'}"
+k8w-p07b.example.com         ansible_host=10.1.7.74 labels="{'deploy_services':'true'}"
+k8w-p08b.example.com         ansible_host=10.1.7.75 labels="{'deploy_services':'true'}"
+k8w-p09b.example.com         ansible_host=10.1.7.76 labels="{'deploy_services':'true'}"
+k8w-p01b.example.com         ansible_host=10.1.7.77 labels="{'deploy_services':'pos'}"
+k8w-p02b.example.com         ansible_host=10.1.7.78 labels="{'deploy_services':'pos'}"
+k8w-p03b.example.com         ansible_host=10.1.7.79 labels="{'deploy_services':'pos'}"
+k8w-p04b.example.com         ansible_host=10.1.7.80 labels="{'deploy_services':'pos'}"
+k8w-p05b.example.com         ansible_host=10.1.7.81 labels="{'deploy_services':'pos'}"
+k8w-p06b.example.com         ansible_host=10.1.7.82 labels="{'deploy_services':'checkbox'}"
+k8w-p07b.example.com         ansible_host=10.1.7.83 labels="{'deploy_services':'checkbox'}"

@@ -1,0 +1,7 @@
+base_user: user
+portainer_vhost_type: https
+portainer_vhost: gate.example.com
+portainer_proxy_pass: http://localhost:9999
+certbot_default_email: certbot@gmail.com
+certbot_default_webroot: /usr/share/nginx/html
+

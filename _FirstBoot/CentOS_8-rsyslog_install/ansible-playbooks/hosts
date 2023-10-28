@@ -1,0 +1,17 @@
+[all:vars]
+   elastic_host=elastic-dev.store-plus.atbmarket.com:443
+#   proxy_env={"http_proxy" : "http://tz-proxy-test.atbmarket.com:9999", "https_proxy" : "http://tz-proxy-test.atbmarket.com:9999", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+
+# PostgeSQL Path to log file for filebeat module
+   psql_log=/var/lib/pgsql/11/data/log/*.log*
+   psql_username=postgres
+   psql_password=Qwerty12
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+
+[haproxy]
+sh-ha-main-p01 ansible_host=10.0.6.88 ip=10.0.6.88 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-ha-main-p02 ansible_host=10.0.6.89 ip=10.0.6.89 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+k8s-hapr-01    ansible_host=10.0.9.38 ip=10.0.9.38 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+k8s-hapr-02    ansible_host=10.0.9.39 ip=10.0.9.39 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'

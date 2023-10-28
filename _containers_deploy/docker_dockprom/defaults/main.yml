@@ -1,0 +1,7 @@
+base_user: user
+dockprom_vhost_type: https
+dockprom_vhost: monitoring.example.com
+dockprom_proxy_pass: http://localhost:3000
+certbot_default_email: certbot@gmail.com
+certbot_default_webroot: /usr/share/nginx/html
+

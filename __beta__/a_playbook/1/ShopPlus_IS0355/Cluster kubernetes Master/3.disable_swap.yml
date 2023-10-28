@@ -1,0 +1,15 @@
+---
+- hosts: k8master
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Disable SWAP
+      shell: |
+        swapoff -a
+
+    - name: Disable SWAP in fstab
+      mount:
+        name: swap
+        fstype: swap
+        state: absent

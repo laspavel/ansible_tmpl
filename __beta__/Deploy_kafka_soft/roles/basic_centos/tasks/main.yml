@@ -1,0 +1,14 @@
+---
+- name: install basic soft
+  yum:
+    name: "{{ packages }}"
+  environment: "{{ proxy_env }}"
+  vars:
+    packages:
+    - git
+    - htop
+    - iotop
+    - nmap
+    - mc
+    - tcpdump
+    - wget

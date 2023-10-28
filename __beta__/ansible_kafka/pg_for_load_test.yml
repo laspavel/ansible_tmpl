@@ -1,0 +1,11 @@
+---
+- hosts: pg-for-load-test
+  remote_user:
+    root
+#  gather_facts: true
+
+  roles:
+#   - pg_standalone
+#   - pg_filebeat
+#   - pg_metricbeat
+   - '{{ ROLE }}'

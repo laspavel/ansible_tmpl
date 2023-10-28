@@ -1,0 +1,4 @@
+---
+- name: Install NPM Lib packages
+  import_tasks: npm_lib_install.yml
+

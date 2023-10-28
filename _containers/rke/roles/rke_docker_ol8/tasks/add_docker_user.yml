@@ -1,0 +1,37 @@
+---
+# Add user for Docker service
+- name: Create groups
+  group:
+    name: "{{ item }}"
+    state: present
+  with_items: "{{ docker_groups }}"
+
+- name: Add docker user
+  user:
+    name: "{{ docker_user }}"
+    groups: "{{ docker_groups }}"
+    comment: Docker user account
+    shell: /bin/bash
+    system: no
+    createhome: yes
+    home: "/home/{{ docker_user }}"
+    append: yes
+    password: "{{ docker_pass | string | password_hash('sha512') }}"
+    update_password: always
+    state: present
+
+- name: Creates destination directory
+  file:
+    state: directory
+    owner: "{{ docker_user }}"
+    mode: 0700
+    dest: /home/{{ docker_user }}/.ssh/
+
+- name: Pushes rsa key to centos home directory
+  copy:
+    src: ~/.ssh/id_rsa.pub
+    dest: "/home/{{ docker_user }}/.ssh/authorized_keys"
+    owner: "{{ docker_user }}"
+    mode: 0600
+  register: rsa
+  ignore_errors: true

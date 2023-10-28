@@ -1,0 +1,5 @@
+[all:vars]
+
+[haproxy]
+k8s-hapr-01    ansible_host=10.0.9.38 ip=10.0.9.38 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+k8s-hapr-02    ansible_host=10.0.9.39 ip=10.0.9.39 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'

@@ -1,0 +1,11 @@
+---
+- hosts: rancher
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Stop and disable firewalld
+      service:
+        name: firewalld
+        state: stopped
+        enabled: False

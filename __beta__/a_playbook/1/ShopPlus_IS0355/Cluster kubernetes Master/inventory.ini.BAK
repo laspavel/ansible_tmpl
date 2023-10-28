@@ -1,0 +1,6 @@
+[k8master]
+sh-k8m-main-p01 ansible_host=10.0.6.68 ip=10.0.6.68 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8m-main-p02 ansible_host=10.0.6.69 ip=10.0.6.69 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8m-main-p03 ansible_host=10.0.6.70 ip=10.0.6.70 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8m-main-p04 ansible_host=10.0.6.71 ip=10.0.6.71 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-k8m-main-p05 ansible_host=10.0.6.72 ip=10.0.6.72 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'

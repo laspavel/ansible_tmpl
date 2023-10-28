@@ -1,0 +1,2 @@
+custom_k8s_cluster_api_key: "" # Create a new token on your Rancher Control Plane
+custom_k8s_cluster_rancher_host: "sh-k8m-main-p05" # URL of your Rancher control Plane

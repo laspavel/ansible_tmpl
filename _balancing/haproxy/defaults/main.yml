@@ -1,0 +1,5 @@
+ha_config_dir: haproxy
+ha_ports:
+    - 9001
+    - 443
+    - 80

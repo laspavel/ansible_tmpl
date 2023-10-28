@@ -1,0 +1,6 @@
+---
+- name: Install npm-groovy-lint
+  shell: "npm i -g npm-groovy-lint"
+#  become: yes
+#  become_user: "{{ dotnet_user }}"
+  ignore_errors: true

@@ -1,0 +1,6 @@
+{% for splunk_forwarder_log in splunk_forwarder_logs %}
+[monitor://{{ splunk_forwarder_log['name'] }}]
+disabled = {{ splunk_forwarder_log['disabled'] }}
+index = {{ splunk_forwarder_log['index'] }}
+sourcetype = {{ splunk_forwarder_log['sourcetype'] }}
+{% endfor %}

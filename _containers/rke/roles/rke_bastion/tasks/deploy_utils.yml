@@ -1,0 +1,177 @@
+---
+
+#- name: install kubens & kibectx
+#  shell: git clone https://github.com/ahmetb/kubectx /opt/kubectx; ln -s /opt/kubectx/kubectx /usr/local/bin/kubectx; ln -s /opt/kubectx/kubens /usr/local/bin/kubens
+- debug: var=cluster_files_dir
+#- meta: end_play
+# Deploy K8S and RKE Utilites
+- name: Copy helm to /usr/local/bin
+  copy:
+    src: "{{ helm_binary }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy k9s to /usr/local/bin
+  copy:
+    src: "{{ k9s_binary }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy kubectl to /usr/local/bin
+  copy:
+    src: "{{ kubectl_binary }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy rke to /usr/local/bin
+  copy:
+    src: "{{ rke_cluster_bin }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy kubectx to user home dir
+  copy:
+    src: "{{ cluster_files_dir }}/kubectx-{{ kubectx_binary_version }}"
+    dest: "/home/{{ docker_user }}"
+    owner: "{{ docker_user }}"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy terraform to user home dir
+  copy:
+    src: "{{ cluster_files_dir }}/terraform"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy helmfile to user home dir
+  copy:
+    src: "{{ cluster_files_dir }}/helmfile"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy stern to user home dir
+  copy:
+    src: "{{ cluster_files_dir }}/stern"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy kubectx to /usr/local/bin
+  copy:
+    src: "{{ cluster_files_dir }}/kubectx-{{ kubectx_binary_version }}/kubectx"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy kubens to /usr/local/bin
+  copy:
+    src: "{{ cluster_files_dir }}/kubectx-{{ kubectx_binary_version }}/kubens"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+  ignore_errors: true
+
+- name: Copy kube_config to user home dir
+  copy:
+    src: "{{ item }}"
+    dest: "/home/{{ docker_user }}"
+    owner: "{{ docker_user }}"
+    mode: 0664
+  with_fileglob: 
+     - "{{ cluster_files_dir }}/*config_*"
+#    - "./*config_*.*"
+  ignore_errors: true
+
+- name: Install OpenJDK 1.8.0
+  yum:
+    name:
+      - java-1.8.0-openjdk
+    state: present
+  environment: "{{ proxy_env }}"   
+  become: true
+
+- name: Set JAVA_HOME
+  lineinfile:
+    dest: /etc/environment
+    state: present
+    regexp: '^JAVA_HOME'
+    line: 'JAVA_HOME=/usr/lib/jvm/jre-1.8.0-openjdk'
+  become: true    
+
+- name: Install python3 pip
+  yum:
+    name:
+      - python3-pip
+    state: present
+  environment: "{{ proxy_env }}"   
+  become: true
+
+- name: Install python3 components
+  yum:
+    name:
+      - python3
+      - python3-pip
+    state: present
+  environment: "{{ proxy_env }}"
+  become: true
+
+- name: Install pip3
+  shell: pip3 install pyyaml
+  environment: "{{ proxy_env }}"
+  become: true
+
+- name: Install pyyaml
+  pip:
+    name: PyYAML
+  environment: "{{ proxy_env }}"   
+  become: true
+
+- name: Install oyaml
+  pip:
+    name: oyaml
+  environment: "{{ proxy_env }}"   
+  become: true
+
+- name: Install helm plugin diff
+  shell:
+#    cmd: "helm plugin install https://github.com/databus23/helm-diff --version master"
+    cmd: "if not `grep helm plugin list`; then helm plugin install https://github.com/databus23/helm-diff --version master; fi"
+  environment: "{{ proxy_env }}"
+  become_user: "{{ docker_user }}"
+  become: true
+  become_method: su
+  ignore_errors: True
+
+- name: Correcting .bashrc for autocomplete
+  blockinfile:
+    dest: "/home/{{ docker_user }}/.bashrc"
+    block: |
+            export http_proxy="{{ proxy_env['http_proxy'] }}"
+            export https_proxy="{{ proxy_env['https_proxy']}}"
+            export no_proxy="{{ proxy_env['no_proxy'] }}, $(echo sh-k8{m,w}-main-p0{1..9} | sed 's/ /,/g'),$(echo sh-k8{m,w}-kyiv-p0{1..9} | sed 's/ /,/g'),sh-ra-main-p01,shop-master-d01,dockerhub.store-plus.atbmarket.com,sh-ra-kyiv-p01,rbs-app"
+            alias k=kubectl
+            alias kx=kubectx
+            alias kn=kubens
+            alias kga="kubectl get all"
+            source <(kubectl completion bash)
+            export KUBECONFIG=~/{{ rke_cluster_kube_config | basename }}
+            alias k=kubectl
+            complete -F __start_kubectl k    
+    marker: '# {mark} ANSIBLE KUBECTL BLOCK'
+    insertbefore: BOF
+    create: yes
+  ignore_errors: true

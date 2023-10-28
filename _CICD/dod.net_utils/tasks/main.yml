@@ -1,0 +1,14 @@
+---
+
+- name: Install Java
+  import_tasks: java_install.yml
+
+- name: Install dotnet
+  import_tasks: dotnet_install.yml
+  
+- name: Install Nuget tools packages
+  import_tasks: dotnet_tools_install.yml
+  
+- name: Install DateUtils package
+  import_tasks: dotnet_tools_install.yml
+

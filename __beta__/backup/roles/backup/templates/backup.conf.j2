@@ -1,0 +1,31 @@
+#
+{% if project_name is defined %}project_name={{project_name}}{%else%}#project_name=name_for_backups_dir{%endif%}
+
+need_GB={{ need_GB }}
+min_backup_size_MB={{ min_backup_size_MB }}
+timeout={{ timeout }}
+long_operations_timeout={{ long_operations_timeout }}
+backups_dir={{ backups_dir }}
+days_for_storage={{ days_for_storage }}
+test_file_prefix={{ test_file_prefix }}
+status_dir={{ status_dir }}
+log_dir={{ log_dir }}
+
+#for postgres
+POSTGRES_USER={{ POSTGRES_USER }}
+POSTGRES_PASSWORD={{ pgpassword }}
+pg_database={{ pg_database }}
+
+#for tar dirs
+{% if dirs_for_tar is defined %}dirs_for_tar=({{dirs_for_tar}}){%else%}#dirs_for_tar=(/tmp /root){%endif%}
+
+{% if exclude_for_tar_dirs is defined %}exclude_for_tar_dirs=({{exclude_for_tar_dirs}}){%else%}#exclude_for_tar_dirs=(/tmp/exclude_dir1 /root/exclude_dir2){%endif%}
+
+
+#for dumping mysql
+{% if excluded_db is defined %}excluded_db=({{excluded_db}}){%else%}#excluded_db=(information_schema performance_schema){%endif%}
+
+{% if included_db is defined %}included_db=({{included_db}}){%else%}#included_db=(db_for_backup1 db_for_backup2){%endif%}
+
+
+

@@ -1,0 +1,68 @@
+[linux]
+CLOUD.ATBMARKET.COM  ansible_host=172.16.76.110  ip=172.16.76.110
+CONSUL-DNEPR-01      ansible_host=10.0.6.140     ip=10.0.6.140
+CONSUL-DNEPR-02      ansible_host=10.0.6.141     ip=10.0.6.141
+CRL1                 ansible_host=10.10.10.7     ip=10.10.10.7
+CRL2                 ansible_host=10.10.11.2     ip=10.10.11.2
+ERPDB-DEV            ansible_host=172.16.76.98   ip=172.16.76.98
+FTP-01               ansible_host=10.10.11.5     ip=10.10.11.5
+GRAFANA              ansible_host=172.16.70.42   ip=172.16.70.42
+GROUP-MONIT-VM01     ansible_host=10.0.2.17      ip=10.0.2.17
+GROUP-MONIT-VM02     ansible_host=10.0.2.18      ip=10.0.2.18
+GROUP-MONIT-VM03     ansible_host=10.0.2.19      ip=10.0.2.19
+GROUP-MONIT-VM04     ansible_host=10.0.2.7       ip=10.0.2.7
+GROUP-MONIT-VM05     ansible_host=10.0.2.8       ip=10.0.2.8
+GROUP-MONIT-VM06     ansible_host=10.0.2.23      ip=10.0.2.23
+K8S-DOCKER-HUB       ansible_host=10.0.2.83      ip=10.0.2.83
+K8S-HAPR-01          ansible_host=10.0.9.38      ip=10.0.9.38
+K8S-HAPR-02          ansible_host=10.0.9.39      ip=10.0.9.39
+MOM-DEV2             ansible_host=172.16.76.109  ip=172.16.76.109
+MOM-RES              ansible_host=172.16.76.106  ip=172.16.76.106
+MOM-TEST2            ansible_host=172.16.76.113  ip=172.16.76.113
+OTPSERV-RC11-2       ansible_host=172.16.34.22   ip=172.16.34.22
+SHOP-RDBMS-D03       ansible_host=10.0.9.43      ip=10.0.9.43
+SHOP-RDBMS-D04       ansible_host=10.0.9.44      ip=10.0.9.44
+SHOP-RDBMS-D05       ansible_host=10.0.9.45      ip=10.0.9.45
+SHOP-RDBMS-D06       ansible_host=10.0.9.50      ip=10.0.9.50
+SHOP-SOL-D01         ansible_host=10.0.9.56      ip=10.0.9.56
+SQUID-LOG            ansible_host=172.16.68.112  ip=172.16.68.112
+TZ-AUTOTST-02        ansible_host=10.0.12.33     ip=10.0.12.33
+VAULT-DNEPR-01       ansible_host=10.0.6.142     ip=10.0.6.142
+
+[linux_dnepr]
+CLOUD.ATBMARKET.COM  ansible_host=172.16.76.110  ip=172.16.76.110
+CONSUL-DNEPR-01      ansible_host=10.0.6.140     ip=10.0.6.140
+CONSUL-DNEPR-02      ansible_host=10.0.6.141     ip=10.0.6.141
+ERPDB-DEV            ansible_host=172.16.76.98   ip=172.16.76.98
+GRAFANA              ansible_host=172.16.70.42   ip=172.16.70.42
+GROUP-MONIT-VM01     ansible_host=10.0.2.17      ip=10.0.2.17
+GROUP-MONIT-VM02     ansible_host=10.0.2.18      ip=10.0.2.18
+GROUP-MONIT-VM03     ansible_host=10.0.2.19      ip=10.0.2.19
+GROUP-MONIT-VM04     ansible_host=10.0.2.7       ip=10.0.2.7
+GROUP-MONIT-VM05     ansible_host=10.0.2.8       ip=10.0.2.8
+GROUP-MONIT-VM06     ansible_host=10.0.2.23      ip=10.0.2.23
+K8S-DOCKER-HUB       ansible_host=10.0.2.83      ip=10.0.2.83
+K8S-HAPR-01          ansible_host=10.0.9.38      ip=10.0.9.38
+K8S-HAPR-02          ansible_host=10.0.9.39      ip=10.0.9.39
+MOM-DEV2             ansible_host=172.16.76.109  ip=172.16.76.109
+MOM-RES              ansible_host=172.16.76.106  ip=172.16.76.106
+MOM-TEST2            ansible_host=172.16.76.113  ip=172.16.76.113
+OTPSERV-RC11-2       ansible_host=172.16.34.22   ip=172.16.34.22
+SHOP-RDBMS-D03       ansible_host=10.0.9.43      ip=10.0.9.43
+SHOP-RDBMS-D04       ansible_host=10.0.9.44      ip=10.0.9.44
+SHOP-RDBMS-D05       ansible_host=10.0.9.45      ip=10.0.9.45
+SHOP-RDBMS-D06       ansible_host=10.0.9.50      ip=10.0.9.50
+SHOP-SOL-D01         ansible_host=10.0.9.56      ip=10.0.9.56
+SQUID-LOG            ansible_host=172.16.68.112  ip=172.16.68.112
+TZ-AUTOTST-02        ansible_host=10.0.12.33     ip=10.0.12.33
+VAULT-DNEPR-01       ansible_host=10.0.6.142     ip=10.0.6.142
+
+[linux_dnepr_dmz]
+CRL2                 ansible_host=10.10.11.2     ip=10.10.11.2
+FTP-01               ansible_host=10.10.11.5     ip=10.10.11.5
+
+[linux_kiev_dmz]
+CRL1                 ansible_host=10.10.10.7     ip=10.10.10.7
+
+[linux_rc11]
+OTPSERV-RC11-2       ansible_host=172.16.34.22   ip=172.16.34.22

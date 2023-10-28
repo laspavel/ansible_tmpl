@@ -1,0 +1,10 @@
+---
+- hosts: k8worker
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Put SELinux in disabled mode
+      selinux:
+        policy: targeted
+        state: disabled

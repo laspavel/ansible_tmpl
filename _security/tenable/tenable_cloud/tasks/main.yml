@@ -1,0 +1,100 @@
+---
+- name: install tenable agent
+  shell: "curl -H 'X-Key: {{ Tenable_X_Key }}' 'https://cloud.tenable.com/install/agent?name=agent-name&groups=agent-group' | bash"
+  environment: "{{ proxy_env }}"
+  args:
+     creates: "/opt/nessus_agent/sbin/nessuscli"
+  tags: install
+  
+
+- name: Configure tenable agent
+  shell: "/opt/nessus_agent/sbin/nessuscli fix --set {{ item.key }}='{{ item.value }}'"
+  with_dict: "{{ Tenable_settings }}"
+  tags:
+    - reconfigure
+    - install
+
+- name: Unlink tenable agent
+  shell: "/opt/nessus_agent/sbin/nessuscli agent unlink"
+  environment: "{{ proxy_env }}"
+  tags:
+    - reconfigure
+    - uninstall
+
+- name: Link tenable agent
+  shell: "/opt/nessus_agent/sbin/nessuscli agent link --key={{ Tenable_X_Key }} --groups={{ Tenable_groups }} --host=cloud.tenable.com --port=443 --proxy-host={{ Tenable_settings.proxy }} --proxy-port={{ Tenable_settings.proxy_port }}"
+  environment: "{{ proxy_env }}"
+  tags:
+    - install
+    - reconfigure
+
+- name: Stop service nessusagent (RedHat)
+  service:
+    name: nessusagent
+    state: stopped
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - reconfigure
+    - install
+
+- name: Start service nessusagent (RedHat)
+  service:
+    name: nessusagent
+    state: started
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - reconfigure
+    - install
+- name: Stop service nessusagent (Debian)
+  shell: "/etc/init.d/nessusagent stop"
+  when: ansible_os_family == 'Debian'
+  tags:
+    - reconfigure
+    - install
+
+- name: Start service nessusagent (Debian)
+  shell: "/etc/init.d/nessusagent start"
+  when: ansible_os_family == 'Debian'
+  tags:
+    - reconfigure
+    - install
+
+- name: get nessusagent package (RedHat)
+  shell: 'rpm -qa | grep -i NessusAgent'
+  register: result
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - uninstall
+    - never
+
+- name: remove nessusagent package (RedHat)
+  shell: 'rpm -e {{ item }}'
+  loop: "{{ result.stdout_lines }}"
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - uninstall
+    - never
+
+- name: get nessusagent package (Debian)
+  shell: 'dpkg -l | grep -i NessusAgent'
+  register: result
+  when: ansible_os_family == 'Debian'
+  tags:
+    - uninstall
+    - never
+
+- name: remove nessusagent package (Debian)
+  shell: 'dpkg -r {{ item }}'
+  loop: "{{ result.stdout_lines }}"
+  when: ansible_os_family == 'Debian'
+  tags:
+    - uninstall
+    - never
+
+- name: remove config folder nessusagent
+  file:
+    state: absent
+    path: /opt/nessus_agent
+  tags:
+    - uninstall
+    - never

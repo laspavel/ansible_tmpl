@@ -1,0 +1,47 @@
+5.4 # df --local -P | awk {'if (NR!=1) print $6'} | xargs -I '{}' find '{}' -xdev -type d \( -perm -0002 -a ! -perm -1000 \) 2>/dev/null
+
+6.3 #grep ^RSYNC_ENABLE /etc/default/rsync 
+RSYNC_ENABLE=false
+
+
+Выполнить следующие команды и проверить, что Uid и Gid равны 0/root, и доступ не предоставлен группе или остальным пользователям для файлов /etc/crontab, /etc/cron.d, /etc/cron.allow, /etc/at.allow:
+# stat /etc/crontab 
+Access: (0600/-rw-------)  Uid: (0/root)   Gid: (0/root)
+# stat /etc/cron.d 
+Access: (0700/-rw-------)  Uid: (0/root)   Gid: (0/root)
+# stat /etc/cron    
+Access: (0600/-rw-------)  Uid: (0/root)   Gid: (0/root) 
+# stat /etc/at.allow 
+Access: (0600/-rw-------)  Uid: (0/root)   Gid: (0/root)
+
+Выполнить следующие команды и проверить, что файлы /etc/cron.deny и /etc/at.deny не существуют:
+# stat /etc/cron.deny 
+stat: cannot stat `/etc/cron.deny': No such file or directory 
+# stat /etc/at.deny 
+stat: cannot stat `/etc/at.deny': No such file or directory
+ 
+9.6. Выполнить следующую команду и проверить, что результат равен 0:
+# grep "^root:" /etc/passwd | cut -f4 -d: 
+0
+Запустить следующую команду и проверить, что возвращается только «root»:
+# cat /etc/passwd | awk -F: '($3 == 0) { print $1 }' 
+root
+
+9.8 Выполнить следующую команду и проверить, что Uid и Gid равны 0/root и доступ для /etc/passwd, /etc/group равен 644:
+# stat /etc/passwd 
+Access: (0644/-rw-r--r--)  Uid: (0/root)   Gid: (0/root)
+# stat /etc/group 
+Access: (0644/-rw-r--r--)  Uid: (0/root)   Gid: (0/root)
+Выполнить следующую команду и проверить, что Uid равен 0/root, Gid - <gid>/shadow, а Access - 640 или более строгий:
+# stat /etc/shadow 
+Access: (0640/-rw-r-----)  Uid: (0/root)   Gid: (42/shadow)
+
+
+10.1 Выполнить следующую команду и проверить, что Uid и Gid равны 0/root, и доступ не предоставлен группам или другим пользователям:
+# stat /etc/ssh/sshd_config 
+Access: (0600/-rw-------)  Uid: (0/root)   Gid: (0/root)
+
+10.5 Выполнить следующую команду и проверить, что результат соответствует следующему:
+# grep PermitUserEnvironment /etc/ssh/sshd_config 
+PermitUserEnvironment no
+

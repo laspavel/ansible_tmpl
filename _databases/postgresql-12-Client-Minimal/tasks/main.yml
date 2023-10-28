@@ -1,0 +1,21 @@
+---
+- name: Import a key from repo
+  ansible.builtin.rpm_key:
+    state: present
+    key: https://download.postgresql.org/pub/repos/yum/RPM-GPG-KEY-PGDG
+
+- name: "Install repository package"
+  yum: 
+    state: present
+    pkg: "https://download.postgresql.org/pub/repos/yum/reporpms/EL-{{ (ansible_distribution_version | splitext)[0] }}-x86_64/pgdg-redhat-repo-latest.noarch.rpm"
+#    disable_gpg_check: True
+    validate_certs: no
+  environment: "{{ proxy_env }}"
+
+- name: disable other Postgresql repo
+  command: yum module disable -y postgresql
+
+- name: install PostgreSQL
+  yum:
+    name: postgresql{{ PostgresqlClientVer }}
+  environment: "{{ proxy_env }}"

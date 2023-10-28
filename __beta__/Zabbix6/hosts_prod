@@ -1,0 +1,74 @@
+[all:vars]
+    ansible_user=root
+    ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+    ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+    proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+
+    zabbix_repo_url=https://repo.zabbix.com/zabbix/5.5/rhel/8/x86_64/zabbix-release-5.5-1.el8.noarch.rpm
+    zabbix_db_hostname=192.168.121.155
+    zabbix_server_name=zabbix.local
+    zabbix_server_dbname=zabbix
+    zabbix_server_dbport=5432
+    zabbix_server_dbuser=zabbix
+    zabbix_server_dbpassword=__CHANGE_ME__
+
+[zabbix_pg:vars]
+
+pgpassword=ne3WayP2S
+reppassword=Gsh437kHn
+
+wal_level = replica
+server_group = 'zabbix_pg'
+ver = 13
+archivemod = off
+archive_path=/var/lib/pgsql_wal_archive
+shared_preload_libraries_line = shared_preload_libraries = 'pg_stat_statements,timescaledb'
+
+# https://pgtune.leopard.in.ua/#/
+# DB Version: 13
+# OS Type: linux
+# DB Type: oltp
+# Total Memory (RAM): 30 GB
+# CPUs num: 16
+# Connections num: 900
+# Data Storage: san
+
+max_connections = 900
+shared_buffers = 7680MB
+effective_cache_size = 23040MB
+maintenance_work_mem = 1920MB
+checkpoint_completion_target = 0.9
+wal_buffers = 16MB
+default_statistics_target = 100
+random_page_cost = 1.1
+effective_io_concurrency = 300
+work_mem = 2184kB
+min_wal_size = 2GB
+max_wal_size = 8GB
+max_worker_processes = 16
+max_parallel_workers_per_gather = 4
+max_parallel_workers = 16
+max_parallel_maintenance_workers = 4
+
+[zabbix_app]
+zabbix-app-p01 ansible_host=172.16.70.38
+
+[zabbix_pg]
+zb-db-main-p01 ansible_host=10.0.6.224 master=true
+zb-db-kyiv-p01 ansible_host=10.1.6.224
+
+[zabbix_pg:vars]
+server_group=zabbix_pg
+
+
+
+[zabbix_proxy]
+zabbix-proxy-p01 ansible_host=192.168.121.230
+zabbix-proxy-p02 ansible_host=192.168.121.167
+
+[zabbix_proxy:vars]
+zabbix_db_hostname=127.0.0.1
+zabbix_server_dbname=zabbix_proxy
+zabbix_server_dbport=5432
+zabbix_server_dbuser=zabbix
+zabbix_server_dbpassword=zabbix

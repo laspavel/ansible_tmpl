@@ -1,0 +1,107 @@
+---
+- name: Copy Nesus Agent package (Ubuntu)
+  copy:
+    src: NessusAgent-{{ Tenable_agent_version }}-ubuntu1110_amd64.deb
+    dest: /root/NessusAgent.deb
+    owner: root
+    group: root
+    mode: "0744"
+  when: "ansible_distribution == 'Ubuntu' and (ansible_distribution_version == '14.04' or ansible_distribution_version == '16.04' or ansible_distribution_version == '18.04' or ansible_distribution_version == '20.04' or ansible_distribution_version == '22.04')"
+  tags: install
+
+- name: Copy Nesus Agent package (Debian)
+  copy:
+    src: NessusAgent-{{ Tenable_agent_version }}-debian9_amd64.deb
+    dest: /root/NessusAgent.deb
+    owner: root
+    group: root
+    mode: "0744"
+  when: "ansible_distribution == 'Debian' and (ansible_distribution_major_version| int == 9 or ansible_distribution_major_version| int == 10 or ansible_distribution_major_version| int == 11)"
+  tags: install
+
+- name: Copy Nesus Agent package (Fedora)
+  copy:
+    src: NessusAgent-{{ Tenable_agent_version }}-fc34.x86_64.rpm
+    dest: /root/NessusAgent.rpm
+    owner: root
+    group: root
+    mode: "0744"
+  when: "ansible_distribution == 'Fedora' and (ansible_distribution_major_version| int == 34 or ansible_distribution_major_version| int == 35 or ansible_distribution_major_version| int == 36)"
+  tags: install
+
+- name: Copy Nesus Agent package (RPM 6)
+  copy:
+    src: NessusAgent-{{ Tenable_agent_version }}-es6.x86_64.rpm
+    dest: /root/NessusAgent.rpm
+    owner: root
+    group: root
+    mode: "0744"
+  when: "(ansible_distribution == 'CentOS' or ansible_distribution == 'OracleLinux' or ansible_distribution == 'RedHat') and ansible_distribution_major_version|int == 6"
+  tags: install
+
+- name: Copy Nesus Agent package (RPM 7)
+  copy:
+    src: NessusAgent-{{ Tenable_agent_version }}-es7.x86_64.rpm
+    dest: /root/NessusAgent.rpm
+    owner: root
+    group: root
+    mode: "0744"
+  when: "(ansible_distribution == 'CentOS' or ansible_distribution == 'OracleLinux' or ansible_distribution == 'RedHat') and ansible_distribution_major_version|int == 7"
+  tags: install
+
+- name: Copy Nesus Agent package (RPM 8)
+  copy:
+    src: NessusAgent-{{ Tenable_agent_version }}-es8.x86_64.rpm
+    dest: /root/NessusAgent.rpm
+    owner: root
+    group: root
+    mode: "0744"
+  when: "(ansible_distribution == 'CentOS' or ansible_distribution == 'OracleLinux' or ansible_distribution == 'RedHat') and ansible_distribution_major_version|int == 8"
+  tags: install
+
+- name: Ansible check deb file exists.
+  stat:
+    path: /root/NessusAgent.deb
+  register: deb_file
+  tags: install
+
+- name: Ansible check rpm file exists.
+  stat:
+    path: /root/NessusAgent.rpm
+  register: rpm_file
+  tags: install
+
+- name: Exit if nothing to upgrade
+  fail: msg="Unsupported platform"
+  when: "(not deb_file.stat.exists) and (not rpm_file.stat.exists)"
+
+- name: Install Nessus Agent deb from a local file
+  apt:
+    name: "/root/NessusAgent.deb"
+    state: present
+  when: "deb_file.stat.exists"
+  tags: install
+
+- name: Install Nessus Agent rpm from a local file
+  yum:
+    name: "/root/NessusAgent.rpm"
+    state: present
+    disable_gpg_check: yes
+    validate_certs: no
+  when: "rpm_file.stat.exists"
+  tags: install
+
+- name: Delete deb package
+  file:
+    path: /root/NessusAgent.deb
+    state: absent
+  when: "deb_file.stat.exists"
+  tags: install
+
+- name: Delete rpm package
+  file:
+    path: /root/NessusAgent.rpm
+    state: absent
+  when: "rpm_file.stat.exists"
+  tags: install
+

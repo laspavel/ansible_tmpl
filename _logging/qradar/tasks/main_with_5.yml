@@ -1,0 +1,38 @@
+---
+#- debug: var=ansible_distribution_major_version
+#- meta: end_play
+- name: Configure rsyslogd
+  lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^\*\.\*'
+    line: '*.* @{{ qradar_host }}:514'
+  register: result
+  when: result.changed and ansible_os_family == "RedHat" and not ansible_distribution_major_version == "5"
+
+- name: Configure syslogd
+  lineinfile:
+    path: /etc/syslog.conf
+    regexp: '^\*\.\*'
+    line: '*.* @{{ qradar_host }}:514'
+  register: result
+  when: result.changed and ansible_os_family == "RedHat" and ansible_distribution_major_version == "5"
+
+- name: restart rsyslog systemd service
+  systemd:
+    state: restarted
+    daemon_reload: yes
+    enabled: yes
+    name: rsyslog
+  when: result.changed and not (ansible_os_family == "RedHat" and (ansible_distribution_major_version == "6" or ansible_distribution_major_version == "5"))
+
+- name: restart rsyslog legacy service
+  service:
+    name: rsyslog
+    state: restarted
+  when: result.changed and ansible_os_family == "RedHat" and ansible_distribution_major_version == "6"
+
+- name: restart syslog legacy service
+  service:
+    name: syslog
+    state: restarted
+  when: result.changed and ansible_os_family == "RedHat" and ansible_distribution_major_version == "5"

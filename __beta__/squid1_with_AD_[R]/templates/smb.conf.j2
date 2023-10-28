@@ -1,0 +1,25 @@
+[global]
+workgroup = ATBMARKET
+realm = ATBMARKET.COM
+security = ADS
+netbios name = {{ ansible_hostname|upper }}
+password server = *
+;interfaces = {{ ansible_eth0.ipv4.address }}/24
+;interfaces = 10.1.6.0/24
+;bind interfaces only = yes
+ idmap config * : range = 5000-20000
+ idmap config * : backend = tdb
+ winbind separator = ^
+ winbind enum users = Yes
+ winbind enum groups = Yes
+ winbind use default domain = yes
+ template shell = /bin/sh
+ winbind refresh tickets = yes
+preferred master = No
+log file = /var/log/samba/log.%m
+log level = 3
+max log size = 50
+smb ports = 139
+socket options = TCP_NODELAY SO_RCVBUF=8192 SO_SNDBUF=8192
+dos charset = cp1251
+unix charset = UTF-8

@@ -1,0 +1,13 @@
+- name: set rotate option in /etc/sysconfig/network
+  lineinfile:
+    path: /etc/sysconfig/network
+    regexp: '^RES_OPTIONS='
+    line: 'RES_OPTIONS="rotate timeout:1 retries:1"'
+  when: ansible_os_family == "RedHat"
+
+- name: set rotate option in /etc/resolv.conf
+  lineinfile:
+    path: /etc/resolv.conf
+    regexp: '^options rotate'
+    line: 'options rotate timeout:1 retries:1'
+  when: ansible_os_family == "RedHat"

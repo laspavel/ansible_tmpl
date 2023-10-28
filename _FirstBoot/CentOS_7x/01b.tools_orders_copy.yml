@@ -1,0 +1,6 @@
+---
+- name: Orders tools copy
+  hosts: "{{ variable_host | default('none') }}"
+  remote_user: root
+  roles:
+    - role: tools_orders_copy

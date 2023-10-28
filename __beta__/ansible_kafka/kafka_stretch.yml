@@ -1,0 +1,8 @@
+---
+- hosts: kafka_stretch
+  remote_user:
+    root
+  roles:
+   - kafka_stretch
+#   - keepalived
+  environment: "{{ proxy_env }}"

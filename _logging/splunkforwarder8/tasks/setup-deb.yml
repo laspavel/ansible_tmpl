@@ -1,0 +1,27 @@
+---
+- name: Configure splunk forwarder directory
+  file:
+    path: /opt/splunkforwarder
+    owner: "{{ splunk_forwarder_user }}"
+    group: "{{ splunk_forwarder_group }}"
+    state: directory
+  
+- name: Copy file with owner and permissions
+  copy:                                                        #ansible.builtin.copy:                              
+    src: "splunkforwarder.deb"
+    dest: /opt/splunkforwarder/splunkforwarder.deb
+    owner: "{{ splunk_forwarder_user }}"
+    group: "{{ splunk_forwarder_group }}"
+    mode: 0775
+
+- name: Install splunk
+  apt:
+    deb: /opt/splunkforwarder/splunkforwarder.deb
+    state: present
+  ignore_errors: yes
+
+- name: Cleanup
+  file:
+    path: /opt/splunkforwarder/splunkforwarder.deb
+    state: absent
+

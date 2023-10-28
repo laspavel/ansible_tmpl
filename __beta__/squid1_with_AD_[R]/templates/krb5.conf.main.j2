@@ -1,0 +1,32 @@
+[logging]
+default = FILE:/var/log/krb5libs.log
+kdc = FILE:/var/log/krb5kdc.log
+admin_server = FILE:/var/log/kadmind.log
+
+[libdefaults]
+default_realm = ATBMARKET.COM
+dns_lookup_kdc = false
+dns_lookup_realm = false
+ticket_lifetime = 24h
+default_keytab_name = /etc/squid/{{ ansible_hostname }}.keytab
+
+### https://wiki.squid-cache.org/ConfigExamples/Authenticate/Kerberos
+# for Windows 2008 with AES
+default_tgs_enctypes = aes256-cts-hmac-sha1-96 rc4-hmac des-cbc-crc des-cbc-md5
+default_tkt_enctypes = aes256-cts-hmac-sha1-96 rc4-hmac des-cbc-crc des-cbc-md5
+permitted_enctypes = aes256-cts-hmac-sha1-96 rc4-hmac des-cbc-crc des-cbc-md5
+# for MIT/Heimdal kdc no need to restrict encryption type
+
+[realms]
+ATBMARKET.COM = {
+kdc = dc-main-01.atbmarket.com
+kdc = dc-main-02.atbmarket.com
+kdc = dc-kyiv-01.atbmarket.com
+kdc = dc-kyiv-02.atbmarket.com
+admin_server = dc-main-01.atbmarket.com
+default_domain = atbmarket.com
+}
+
+[domain_realm]
+.atbmarket.com = ATBMARKET.COM
+atbmarket.com = ATBMARKET.COM

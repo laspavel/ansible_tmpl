@@ -1,0 +1,18 @@
+[all:vars]
+elastic_ip=1.1.1.1
+proxy_env={"http_prox" : "http://192.168.121.1:8888", "https_proxy" : "https://192.168.121.1:8888", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+
+[kafka]
+kafka-1	ansible_host=192.168.121.127 node_id=1
+kafka-2	ansible_host=192.168.121.160 node_id=2
+kafka-3	ansible_host=192.168.121.144 node_id=3
+
+
+[pg-for-kafka]
+pg-transit   ansible_host=192.168.121.136  
+
+[rke-workers]
+rke4 ansible_host=192.168.121.146
+rke5 ansible_host=192.168.121.130
+rke6 ansible_host=192.168.121.102

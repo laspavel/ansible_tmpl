@@ -1,0 +1,27 @@
+#'You are going to configure SQUID proxy'
+#  - 'Prerequisites and Requirements:'
+#              - '- Configure hostname and IP settings'
+#              - '- Register DNS name'
+#                   Add-DnsServerResourceRecordA -Name "HOSTNAME" -ZoneName "atbmarket.com" -IPv4Address "IP" -CreatePtr
+#              - '- Create Active Directory user'
+#              - '- Create keytab and place it to files/keytabs/hostname.keytab'
+#                   ktpass -princ HTTP/squid-main-p03.atbmarket.com@ATBMARKET.COM -mapuser ATBMARKET\squid-main-p03 -pass USER_PASS_HERE -crypto All -ptype KRB5_NT_PRINCIPAL -out C:\Users\adm.kalinichenko\Desktop\squid-main-p03.keytab
+#              - '- Provide pass-through internet access'
+#              - '- Add allow host to rsync server'
+
+
+- hosts: 10.1.6.211
+  user: root
+
+  tasks:
+    - name: Open http 81 port
+      ansible.posix.firewalld:
+          port: 81/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open HAProxy 8081 port
+      ansible.posix.firewalld:
+          port: 8081/tcp
+          permanent: yes
+          state: enabled

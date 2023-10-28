@@ -1,0 +1,3 @@
+jenkins_user: user
+jenkins_path: /home/user
+docker_compose_path: /usr/local/bin/docker-compose

@@ -1,0 +1,8 @@
+---
+- hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: false
+
+  tasks:
+    - action: ping

@@ -1,0 +1,8 @@
+---
+- include_tasks: setup-rpm.yml
+  when: ansible_os_family == 'RedHat'
+
+- include_tasks: setup-deb.yml
+  when: ansible_os_family == 'Debian'
+  
+- include_tasks: configure.yml

@@ -1,0 +1,32 @@
+---
+#- debug: var=ansible_distribution_major_version
+#- meta: end_play
+- name: remove old settings
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    state: absent
+    regexp: '.*@QR-.*'
+  tags:
+    - never
+    - reconfigure
+
+- name: Configure rsyslogd
+  lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^\*\.\*'
+    line: '*.* @{{ qradar_host }}:514'
+  register: result
+
+- name: restart rsyslog systemd service
+  systemd:
+    state: restarted
+    daemon_reload: yes
+    enabled: yes
+    name: rsyslog
+  when: result.changed and not (ansible_os_family == "RedHat" and ansible_distribution_major_version == "6")
+
+- name: restart rsyslog legacy service
+  service:
+    name: rsyslog
+    state: restarted
+  when: result.changed and ansible_os_family == "RedHat" and ansible_distribution_major_version == "6"

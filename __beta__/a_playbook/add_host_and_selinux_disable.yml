@@ -1,0 +1,29 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Add IP address of all hosts to all hosts
+      lineinfile:
+        dest: /etc/hosts
+        regexp: '.*{{ item }}$'
+        line: "{{ hostvars[item].ansible_host }} {{item}}"
+        state: present
+      when: hostvars[item].ansible_host is defined
+      with_items: "{{ groups.all }}"
+
+    - name: Put SELinux in disabled mode
+      selinux:
+        policy: targeted
+        state: disabled
+
+    - name: Reboot the server
+      tags: reboot
+      become: yes
+      become_user: root
+      reboot:
+        connect_timeout: 10
+        post_reboot_delay: 50
+        reboot_timeout: 30
+        test_command: uptime

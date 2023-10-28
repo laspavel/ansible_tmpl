@@ -1,0 +1,37 @@
+- hosts: kafka
+  remote_user:
+    root
+  vars:
+    file_max: 10485760
+    nofile_soft: 1600000
+    nofile_hard: 1609600
+    username: kafka
+
+  tasks:
+  - name: Set fs.file-max 
+    sysctl:
+      name: fs.file-max
+      value: '{{  file_max  }}'
+      sysctl_set: yes
+
+  - name: Set fs.nr_open 
+    sysctl:
+      name: fs.nr_open 
+      value: '{{  file_max  }}'
+      sysctl_set: yes
+
+  - name: Ensure the limits is ok in file /etc/security/limits.conf
+    lineinfile:
+      path: /etc/security/limits.conf
+      regexp: '^\* hard nofile'
+      line: '* hard nofile {{  nofile_hard  }}'
+      create: yes      
+
+  - name: Ensure the limits is ok in file /etc/security/limits.conf
+    lineinfile:
+      path: /etc/security/limits.conf
+      regexp: '^\* soft nofile'
+      line: '* soft nofile {{  nofile_soft  }}'
+      create: yes      
+
+

@@ -1,0 +1,15 @@
+docker_compose_path: /usr/local/bin/docker-compose
+haproxy_user: root
+haproxy_ports:
+  - 80
+  - 443
+  - 8404
+  - 9001
+  - 2182
+  - 9092
+global_maxconn: 150000
+defaults_maxconn: 50000
+http_front_maxconn: 50000
+back_443_fullconn: 50000
+host_maxconn: 5000
+telerik_host: dev.telerikreporting.atbmarket.com

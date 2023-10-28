@@ -1,0 +1,13 @@
+---
+- name: Install Microsoft prod rpm package
+  yum:
+    name: https://packages.microsoft.com/config/centos/7/packages-microsoft-prod.rpm
+    state: present
+
+- name: Install .NET Stack 6.0
+  yum:
+    name:
+        - dotnet-sdk-6.0
+        - aspnetcore-runtime-6.0
+        - dotnet-runtime-6.0
+    state: present

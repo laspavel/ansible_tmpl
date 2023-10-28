@@ -1,0 +1,10 @@
+---
+
+- name: Deploy Utils
+  import_tasks: deploy_utils.yml
+
+- name: Deploy nginx congigmap
+  import_tasks: deploy_conf_cluster.yml
+
+
+

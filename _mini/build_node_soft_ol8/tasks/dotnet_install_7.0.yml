@@ -1,0 +1,14 @@
+---
+#- name: Install Microsoft prod rpm package
+#  yum:
+#    name: https://packages.microsoft.com/config/centos/{{ ansible_distribution_major_version }}/packages-microsoft-prod.rpm
+#    state: present
+#    disable_gpg_check: True
+
+- name: Install .NET Stack 7.0
+  yum:
+    name:
+        - dotnet-sdk-7.0
+        - aspnetcore-runtime-7.0
+        - dotnet-runtime-7.0
+    state: present

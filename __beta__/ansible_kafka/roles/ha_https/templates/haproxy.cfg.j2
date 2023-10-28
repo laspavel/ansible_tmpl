@@ -1,0 +1,97 @@
+global
+#   nbproc 4
+#   cpu-map 1 0
+#   cpu-map 2 1
+#   cpu-map 3 2
+#   cpu-map 4 3
+   maxconn {{ global_maxconn }}
+   log /dev/log local0
+   log /dev/log local1 notice
+   chroot /var/lib/haproxy
+   stats timeout 30s
+   user haproxy
+   group haproxy
+   daemon
+   tune.ssl.cachesize 1000000
+   pidfile /var/run/haproxy.pid
+#   stats socket /var/run/haproxy.sock mode 777 level admin expose-fd listeners
+   stats bind-process 1
+   tune.bufsize 65536
+
+defaults
+   maxconn {{ defaults_maxconn }}
+   log global
+   mode http
+   option dontlognull
+   timeout connect 50000
+   timeout client 500000
+   timeout server 500000
+
+frontend stat-1
+   bind *:9001
+   mode http
+#   bind-process 1
+   stats enable
+   stats uri /haproxy?stats
+   stats realm Haproxy\ Statistics
+   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+   stats admin if TRUE
+
+#frontend stat-2
+#   bind *:9002
+#   mode http
+#   bind-process 2
+#   stats enable
+#   stats uri /haproxy?stats
+#   stats realm Haproxy\ Statistics
+#   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+#   stats admin if TRUE
+
+#frontend stat-3
+#   bind *:9003
+#   mode http
+#   bind-process 3
+#   stats enable
+#   stats uri /haproxy?stats
+#   stats realm Haproxy\ Statistics
+#   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+#   stats admin if TRUE
+
+#frontend stat-4
+#   bind *:9004
+#   mode http
+#   bind-process 4
+#   stats enable
+#   stats uri /haproxy?stats
+#   stats realm Haproxy\ Statistics
+#   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+#   stats admin if TRUE
+
+
+frontend http_front
+    maxconn {{ http_front_maxconn }}
+    bind *:80
+    mode http
+    option forwardfor header X-Real-IP
+    default_backend http_back
+
+backend http_back
+   balance roundrobin
+   mode http
+   {% for host in groups['rke-worker'] %}
+   server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:80 check 
+   {% endfor %}
+
+frontend https_frontend_ssl_terminate
+   mode http
+   bind *:443 ssl crt /etc/haproxy/{{ cert }}
+   option forwardfor header X-Real-IP
+   default_backend web_server_http
+
+backend web_server_http
+   mode http
+   balance roundrobin
+   # Отправляем трафик на backend по HTTPS
+   {% for host in groups['rke-worker'] %}
+   server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:443  check ssl verify none
+   {% endfor %}

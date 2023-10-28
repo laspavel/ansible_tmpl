@@ -1,0 +1,4 @@
+# vim: ft=yaml.ansible:
+---
+golang_download: '{{ download }}'
+golang_install: /usr/local

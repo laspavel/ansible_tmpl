@@ -1,0 +1,9 @@
+---
+- name: PING TEST
+  hosts: WAVE1
+  become: true
+  remote_user: root
+  gather_facts: true
+  tasks:
+    - name: PING
+      ping:

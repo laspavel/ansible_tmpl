@@ -1,0 +1,4 @@
+test_command: "/usr/sbin/pidof dockerd"
+keepalive_interface: eth0
+virtual_router_id: 255
+virtual_ip: 1.1.1.1/24

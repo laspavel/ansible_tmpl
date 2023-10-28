@@ -1,0 +1,6 @@
+---
+- include: autossh-RPM.yml
+  when: ansible_os_family == 'RedHat'
+
+- include: autossh-DEB.yml
+  when: ansible_os_family == 'Debian'

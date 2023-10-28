@@ -1,0 +1,44 @@
+---
+- hosts: rancher
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+#      http_proxy: http://squid-kiv2.atbmarket.com:8080
+#      https_proxy: http://squid-kiv2.atbmarket.com:8080
+      http_proxy: http://172.16.200.160:9999
+      https_proxy: http://172.16.200.160:9999
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: false
+  tasks:
+    - name: Upgrade system
+      yum:
+        name: '*'
+        state: latest
+      environment: "{{ proxy_env }}"
+    - name: Install epel-release
+      yum:
+        name: 
+          - epel-release
+        state: latest
+      environment: "{{ proxy_env }}"
+
+    - name: Install minimal programs
+      yum:
+        name:
+          - mc
+          - nano
+          - htop
+          - atop
+          - iotop
+          - net-tools
+          - git
+          - tig
+          - jq
+          - curl
+          - wget
+          - yum-utils
+          - bind-utils
+          - mlocate
+        state: present
+      environment: "{{ proxy_env }}"

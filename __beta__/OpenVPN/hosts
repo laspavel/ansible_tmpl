@@ -1,0 +1,9 @@
+[all:vars]
+proxy_env=""
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+
+[openvpn:vars]
+servername=vpn-p01
+
+[openvpn]
+vpn-p01 ansible_host=10.0.6.252

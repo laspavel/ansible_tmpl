@@ -1,0 +1,21 @@
+[start]
+#harbor-t01    ansible_host=10.0.12.168       ip=10.0.12.168 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+squid-kyiv-p02 ansible_host=10.1.6.212          ip=10.1.6.212           ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+squid-kyiv-p03 ansible_host=172.16.72.100       ip=172.16.72.100        ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,51 @@
+---
+- hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+      http_proxy:  http://proxy.example.com:8080
+      https_proxy: http://proxy.example.com:8080
+      no_proxy:    .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: false
+  tasks:
+    - name: Upgrade system
+      yum:
+        name: '*'
+        state: latest
+      environment: "{{ proxy_env }}"
+    - name: Install oracle-epel-release-el7
+      yum:
+        name: 
+          - oracle-epel-release-el7
+        state: latest
+      environment: "{{ proxy_env }}"
+
+    - name: Install minimal programs
+      yum:
+        name:
+          - mc
+          - nano
+          - htop
+          - atop
+          - iotop
+          - net-tools
+          - git
+          - tig
+          - jq
+          - curl
+          - wget
+          - yum-utils
+          - bind-utils
+          - mlocate
+          - sysstat
+          - bash-completion
+          - tar
+          - unzip
+          - tcpdump
+          - chrony
+          - ncdu
+          - yum-utils
+          - smem
+        state: present
+      environment: "{{ proxy_env }}"

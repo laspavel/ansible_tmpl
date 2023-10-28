@@ -1,0 +1,9 @@
+---
+- name: Create RKE Config
+  template:
+    src: cluster.yml.j2
+    dest: "{{ rke_cluster_config }}"
+    mode: 0666
+  vars:
+    cluster: "{{ groups[cluster_name] }}"
+  changed_when: false

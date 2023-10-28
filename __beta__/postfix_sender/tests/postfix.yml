@@ -1,0 +1,10 @@
+- name: config postfix
+  hosts: all
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+  - temp_proxy
+  - postfix_sender
+  environment: "{{ proxy_env }}"
+

@@ -1,0 +1,298 @@
+- name: Get services
+  service_facts:
+
+- set_fact: lower_hostname={{ inventory_hostname | lower }}
+- set_fact: lower_tasks={{ exclude_tasks | lower }}
+- debug: var=lower_tasks
+  when: inventory_hostname == 'bastion-main-p01' | lower 
+# - meta: end_play
+- name: backup
+  shell: |
+    backup_dir=/root/pib/backup_`date '+%Y.%m.%d-%H.%M.%S'`/
+    mkdir -p $backup_dir
+    echo "{{ services }}" > $backup_dir/services 
+    if test -f /etc/rsyncd.conf; then cp -a /etc/rsyncd.conf $backup_dir; fi
+    if test -f /etc/sysctl.d/pib.conf; then cp -a /etc/sysctl.d/pib.conf $backup_dir; fi
+    if test -d /etc/cron.d; then cp -a /etc/cron.d $backup_dir; fi
+    files_list=`echo {{ files }} | sed s/,//g | sed s/'\['//g | sed s/'\]'//g`
+    for file in $files_list; do if test -f $file; then cp -a $file $backup_dir; fi; done
+
+- name: Check /etc/rsyncd.conf
+  lineinfile:
+    path: /etc/rsyncd.conf
+    regexp: '^RSYNC_ENABLE='
+    line: 'RSYNC_ENABLE=false'
+  when: not (inventory_hostname in exclude_tasks and 'Check /etc/rsyncd.conf' in exclude_tasks[inventory_hostname]) and 'rsyncd.service' in services
+
+- name: disable rsyncd
+  service:
+    state: stopped
+    enabled: no
+    name: rsyncd
+  when: not (inventory_hostname in exclude_tasks and 'disable rsyncd' in exclude_tasks[inventory_hostname]) and 'rsyncd.service' in services
+
+- name: disable atd
+  service:
+    state: stopped
+    enabled: no
+    name: atd
+  when: not (inventory_hostname in exclude_tasks and 'disable atd' in exclude_tasks[inventory_hostname]) and 'atd.service' in services
+
+- name: enable crond
+  service:
+    state: started
+    enabled: yes
+    name: crond
+  when: not (inventory_hostname in exclude_tasks and 'enable crond' in exclude_tasks[inventory_hostname])
+
+- name: enable iptables
+  service:
+    state: started
+    enabled: yes
+    name: iptables
+  when: not (inventory_hostname in exclude_tasks and 'enable iptables' in exclude_tasks[inventory_hostname]) and 'iptables' in services
+
+- name: enable firewalld
+  systemd:
+    state: started
+    enabled: yes
+    name: firewalld
+  when: not (inventory_hostname in exclude_tasks and 'enable firewalld' in exclude_tasks[inventory_hostname]) and 'iptables' not in services
+
+- name: set net.ipv4.conf.all.send_redirects = 0
+  sysctl:
+    name: net.ipv4.conf.all.send_redirects
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.all.send_redirects = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.default.send_redirects = 0
+  sysctl:
+    name: net.ipv4.conf.default.send_redirects
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.default.send_redirects = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.all.accept_source_route = 0
+  sysctl:
+    name: net.ipv4.conf.all.accept_source_route
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.all.accept_source_route = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.default.accept_source_route = 0
+  sysctl:
+    name: net.ipv4.conf.default.accept_source_route
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.default.accept_source_route = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.all.accept_redirects = 0
+  sysctl:
+    name: net.ipv4.conf.all.accept_redirects
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.all.accept_redirects = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.default.accept_redirects = 0
+  sysctl:
+    name: net.ipv4.conf.default.accept_redirects
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.default.accept_redirects = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.all.secure_redirects = 0
+  sysctl:
+    name: net.ipv4.conf.all.secure_redirects
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.all.secure_redirects = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.default.secure_redirects = 0
+  sysctl:
+    name: net.ipv4.conf.default.secure_redirects
+    value: 0
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.default.secure_redirects = 0' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.all.log_martians = 1
+  sysctl:
+    name: net.ipv4.conf.all.log_martians
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.all.log_martians = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.default.log_martians = 1
+  sysctl:
+    name: net.ipv4.conf.default.log_martians
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.default.log_martians = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.icmp_echo_ignore_broadcasts = 1
+  sysctl:
+    name: net.ipv4.icmp_echo_ignore_broadcasts
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.icmp_echo_ignore_broadcasts = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.icmp_ignore_bogus_error_responses = 1
+  sysctl:
+    name: net.ipv4.icmp_ignore_bogus_error_responses
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.icmp_ignore_bogus_error_responses = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.all.rp_filter = 1
+  sysctl:
+    name: net.ipv4.conf.all.rp_filter
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.all.rp_filter = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.conf.default.rp_filter = 1
+  sysctl:
+    name: net.ipv4.conf.default.rp_filter
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.conf.default.rp_filter = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv4.tcp_syncookies = 1
+  sysctl:
+    name: net.ipv4.tcp_syncookies
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv4.tcp_syncookies = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv6.conf.all.disable_ipv6 = 1
+  sysctl:
+    name: net.ipv6.conf.all.disable_ipv6
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv6.conf.all.disable_ipv6 = 1' in exclude_tasks[inventory_hostname])
+
+- name: set net.ipv6.conf.default.disable_ipv6 = 1
+  sysctl:
+    name: net.ipv6.conf.default.disable_ipv6
+    value: 1
+    sysctl_file: /etc/sysctl.d/pib.conf
+  when: not (inventory_hostname in exclude_tasks and 'set net.ipv6.conf.default.disable_ipv6 = 1' in exclude_tasks[inventory_hostname])
+
+
+- name: check /etc/crontab
+  shell: touch /etc/crontab
+  args:
+    creates: /etc/crontab
+  when: not (inventory_hostname in exclude_tasks and 'check /etc/crontab' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0644 to /etc/crontab
+  file:
+    path: /etc/crontab
+    owner: root
+    group: root
+    mode: '0644'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0644 to /etc/crontab' in exclude_tasks[inventory_hostname])
+
+- name: check /etc/passwd
+  shell: touch /etc/passwd
+  args:
+    creates: /etc/passwd
+  when: not (inventory_hostname in exclude_tasks and 'check /etc/passwd' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0644 to /etc/passwd
+  file:
+    path: /etc/passwd
+    owner: root
+    group: root
+    mode: '0644'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0644 to /etc/passwd' in exclude_tasks[inventory_hostname])
+
+- name: check /etc/group
+  shell: touch /etc/group
+  args:
+    creates: /etc/group
+  when: not (inventory_hostname in exclude_tasks and 'check /etc/group' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0644 to /etc/group
+  file:
+    path: /etc/group
+    owner: root
+    group: root
+    mode: '0644'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0644 to /etc/group' in exclude_tasks[inventory_hostname])
+
+- name: check /etc/ssh/sshd_config
+  shell: touch /etc/ssh/sshd_config
+  args:
+    creates: /etc/ssh/sshd_config
+  when: not (inventory_hostname in exclude_tasks and 'check /etc/ssh/sshd_config' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0644 to /etc/ssh/sshd_config
+  file:
+    path: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: '0644'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0644 to /etc/ssh/sshd_config' in exclude_tasks[inventory_hostname])
+
+- name: check /etc/cron.deny
+  shell: touch /etc/cron.deny
+  args:
+    creates: /etc/cron.deny
+  when: not (inventory_hostname in exclude_tasks and 'check /etc/cron.deny' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0600 to /etc/cron.deny
+  file:
+    path: /etc/cron.deny
+    owner: root
+    group: root
+    mode: '0600'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0600 to /etc/cron.deny' in exclude_tasks[inventory_hostname])
+
+- name: check /etc/cron.allow
+  shell: touch /etc/cron.allow
+  args:
+    creates: /etc/cron.allow
+  when: not (inventory_hostname in exclude_tasks and 'check /etc/cron.allow' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0600 to /etc/cron.allow
+  file:
+    path: /etc/cron.allow
+    owner: root
+    group: root
+    mode: '0600'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0600 to /etc/cron.allow' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0000 to /etc/shadow
+  file:
+    path: "/etc/shadow"
+    owner: root
+    group: root
+    mode: '0000'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0000 to /etc/shadow' in exclude_tasks[inventory_hostname])
+
+- name: chmod 0751 permissions to /etc/cron.d
+  file:
+    path: "/etc/cron.d"
+    owner: root
+    group: root
+    mode: '0751'
+  when: not (inventory_hostname in exclude_tasks and 'chmod 0751 permissions to /etc/cron.d' in exclude_tasks[inventory_hostname])
+
+- name: check PermitUserEnvironment is sshd_config
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: 'PermitUserEnvironment'
+    line: 'PermitUserEnvironment no'
+  when: not (inventory_hostname in exclude_tasks and 'check PermitUserEnvironment is sshd_config' in exclude_tasks[inventory_hostname])
+
+- name: check root id in /etc/passwd
+  shell: if grep "^root:x:0:0:root:" /etc/passwd >> /dev/null; then exit 0; else exit 1; fi
+  changed_when: no
+  when: not (inventory_hostname in exclude_tasks and 'check root id in /etc/passwd' in exclude_tasks[inventory_hostname])
+
+- name: check users id 0 in /etc/passwd
+  shell: "if [[ `cat /etc/passwd | awk -F: '($3 == 0) { print $1 }'` == root ]]; then exit 0; else exit 1; fi"
+  changed_when: no
+  when: not (inventory_hostname in exclude_tasks and 'check users id 0 in /etc/passwd' in exclude_tasks[inventory_hostname])
+

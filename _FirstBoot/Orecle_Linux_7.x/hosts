@@ -1,0 +1,12 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+  proxy_env={"http_proxy" : "http://proxy.example.com:8080", "https_proxy" : "http://proxy.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+#  proxy_env={"http_proxy" : "", "https_proxy" : "", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+
+[start]
+#SH-HA-KYIV-P01    ansible_host=10.1.6.88 ip=10.1.6.88 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#BASTION-MAIN-P01  ansible_host=10.0.6.137 ip=10.0.6.137 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+

@@ -1,0 +1,53 @@
+- name: Template configuration file for backup share
+  template:
+    src: '.backup_credentials.j2'
+    dest: '/root/.smb_{{ smb_share | basename }}'
+    mode: 600
+
+- name: install cifs-utils
+  yum:
+    name: cifs-utils
+    update_cache: yes
+    skip_broken: yes
+  ignore_errors: yes
+  environment: "{{ proxy_env }}"
+
+- name: "mount backup share"
+  mount:
+    state: "mounted"
+    fstype: "cifs"
+    name: "{{ backups_dir }}"
+    src: "{{ smb_share }}"
+    opts: "credentials=/root/.smb_{{ smb_share | basename }},file_mode=0640,dir_mode=0750,gid=zabbix,uid=zabbix,vers=3.0,cache=loose,noperm"
+
+- name: Create a scripts directory if it does not exist
+  file:
+    path: '{{ scripts_dir }}'
+    state: directory
+    mode: '0775'
+
+- name: create scripts
+  copy:
+    src: '{{ item }}'
+    dest: /{{ scripts_dir }}/{{ item | basename }}
+    mode: '0755'
+  with_fileglob:
+    - files/scripts/*
+
+- name: create config
+  template:
+    src: 'backup.conf.j2'
+    dest: /{{ scripts_dir }}/backup.conf
+    mode: '0640'
+    force: no 
+  register: first_install
+
+- name: Creates cron job for backup in /etc/cron.d
+  cron:
+    name: backup
+    minute: "{{ backup_min }}"
+    hour: "{{ backup_hour }}"
+    user: root
+    job: "{{ scripts_dir }}/backup.sh"
+    cron_file: backup
+  when: first_install.changed

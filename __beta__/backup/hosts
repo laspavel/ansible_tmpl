@@ -1,0 +1,110 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+  proxy_env={"http_proxy" : "http://bastion-main-p01.atbmarket.com:8080", "https_proxy" : "http://bastion-main-p01.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[git-project]
+git-project-p01 ansible-host=git-project-p01
+[git-project:vars]
+backup_min=00
+backup_hour=01
+project_name=git-project
+#excluded_db=information_schema performance_schema
+dirs_for_tar=/home/git/gitlab/data/opt/backups/
+
+
+[git-erp]
+docker-main-p01 ansible-host=docker-main-p01
+[git-project:vars]
+backup_min=00
+backup_hour=01
+project_name=git-erp
+#excluded_db=information_schema performance_schema
+dirs_for_tar=/var/_dockdata/git-erp/data/opt/backups/
+
+
+[suplier_dev]
+sp-db-main-d04 ansible_host=sp-db-main-d04
+[suplier_dev:vars]
+backup_min=00
+backup_hour=01
+project_name=suplier_dev
+excluded_db=information_schema performance_schema
+dirs_for_tar=/var/www
+
+[tz-psql-recover]
+tz-psql-recover ansible-host=tz-psql-recover
+
+[etp]
+etp-main-p01 ansible_host=etp-main-p01
+[etp:vars]
+backup_min=00
+backup_hour=01
+project_name=etp
+excluded_db=information_schema performance_schema
+dirs_for_tar=/home/centos/etp/
+
+[supplier]
+sp-web-main-p01 ansible_host=10.0.6.185
+sp-web-res-p01 ansible_host=10.1.6.183
+sp-db-main-p01 ansible_host=10.0.6.189
+sp-db-res-p01 ansible_host=10.1.6.105
+[supplier:vars]
+backup_min=00
+backup_hour=01
+project_name=supplier
+excluded_db=information_schema performance_schema
+dirs_for_tar=/var/www/
+
+
+[atb_ua]
+atb.ua-res ansible_host=10.0.7.20
+[atb_ua:vars]
+backup_min=00
+backup_hour=01
+project_name=atb.ua
+pg_database=atbua
+POSTGRES_USER=odoo
+POSTGRES_PASSWORD=odoo
+dirs_for_tar=/var/lib/docker/volumes/odoo_atbua-odoo10-data/_data/filestore
+
+[map_atb_ua]
+odoo-app1 ansible_host=10.0.6.217
+[map_atb_ua:vars]
+backup_min=00
+backup_hour=04
+project_name=map.atb.ua
+dirs_for_tar=/var/lib/docker/volumes/map_map-odoo10-data /var/lib/docker/volumes/map_map-odoo10-config /root/atbcorp/map
+
+[portal_atb_ua]
+odoo-app1 ansible_host=10.0.6.217
+[portal_atb_ua:vars]
+backup_min=00
+backup_hour=04
+project_name=portal.atb.ua
+dirs_for_tar=/var/lib/docker/volumes/portal_portal-odoo10-data /var/lib/docker/volumes/portal_portal-odoo10-config /root/atbcorp/portal
+
+[shopadv]
+shopadv ansible_host=10.10.11.4
+[shopadv:vars]
+backup_min=00
+backup_hour=01
+project_name=shopadv
+
+[sannav]
+sannav-p01 ansible_host=10.0.24.252
+[sannav:vars]
+backup_min=00
+backup_hour=06
+project_name=sannav
+
+
+[harbor-aspo]
+dockerhub-p01 ansible_host=dockerhub-p01
+[harbor-aspo:vars]
+backup_min=00
+backup_hour=01
+project_name=harbor-aspo
+dirs_for_tar=/docker/harbor

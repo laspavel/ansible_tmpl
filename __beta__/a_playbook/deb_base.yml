@@ -1,0 +1,40 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+      http_proxy: http://172.16.200.30:8888
+      https_proxy: http://172.16.200.30:8888
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: false
+  tasks:
+    - name: Update cache
+      apt:
+        update_cache: yes
+      environment: "{{ proxy_env }}"
+
+    - name: Upgrade system
+      apt:
+        upgrade: dist
+        force_apt_get: yes
+      environment: "{{ proxy_env }}"
+    - name: Install minimal programs
+      apt:
+        name:
+          - mc
+          - nano
+          - htop
+          - atop
+          - iotop
+          - sudo
+          - net-tools
+          - git
+          - tig
+          - jq
+          - curl
+          - wget
+#          - bind-utils
+          - mlocate
+        state: present
+      environment: "{{ proxy_env }}"

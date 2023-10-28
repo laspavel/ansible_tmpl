@@ -1,0 +1,36 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+  proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+
+[kafka_stretch:children]
+kafka_dc1
+kafka_dc2
+
+[kafka_dc1]
+sh-kafka-d01    ansible_host=10.0.9.96  ip=10.0.9.96 node_id=1
+sh-kafka-d02    ansible_host=10.0.9.97  ip=10.0.9.97 node_id=2
+sh-kafka-d03    ansible_host=10.0.9.98  ip=10.0.9.98 node_id=3
+
+[kafka_dc2]
+
+[ha]
+ps-ha-main-d01	ansible_host=10.0.9.100
+#ps-ha-main-d02	ansible_host=10.0.9.100
+
+[rke-worker]
+sh-k8w-main-d01 ansible_host=sh-k8w-main-d01   ip=10.0.9.75
+sh-k8w-main-d02 ansible_host=sh-k8w-main-d02   ip=10.0.9.76
+sh-k8w-main-d03 ansible_host=sh-k8w-main-d03   ip=10.0.9.77
+sh-k8w-main-d04 ansible_host=sh-k8w-main-d04   ip=10.0.9.78
+sh-k8w-main-d05 ansible_host=sh-k8w-main-d05   ip=10.0.9.79
+sh-k8w-main-d06 ansible_host=sh-k8w-main-d06   ip=10.0.9.80
+sh-k8w-main-d07 ansible_host=sh-k8w-main-d07   ip=10.0.9.81
+sh-k8w-main-d08 ansible_host=sh-k8w-main-d08   ip=10.0.9.53
+sh-k8w-main-d09 ansible_host=sh-k8w-main-d09   ip=10.0.9.54
+sh-k8w-main-d10 ansible_host=sh-k8w-main-d10   ip=10.0.9.55
+# ----------------------

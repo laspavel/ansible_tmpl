@@ -1,0 +1,12 @@
+---
+- name: PIB Playbook
+  hosts: all
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: pib
+  vars_files:
+#    - ./vars.yml
+#    - /Ansible-Project-ATB/Start_Ansible/-First_Boot-/PIB/vars.yml
+    - /Ansible-Project-ATB/PIB_only_for_create_reports/vars.yml

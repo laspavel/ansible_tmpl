@@ -1,0 +1,8 @@
+---
+- name: Install GCC packages
+  yum:
+    name:
+        - gcc 
+        - gcc-c++
+        - make 
+    state: present

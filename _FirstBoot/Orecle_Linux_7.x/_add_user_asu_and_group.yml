@@ -1,0 +1,41 @@
+---
+- hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: false
+
+  vars:
+    # created with:
+    # python -c 'import crypt; print crypt.crypt("This is my Password", "$1$SomeSalt$")'
+
+    uusername: asu
+    # pass - uzaemai3aeT7
+    # password:  $6$mysecretsalt$rezxsnh2VhLFgGzFpSkQKLNZXJItA43zqQwR7SiMuxN7F8VFF.2NKHfYBDhqStgnGOQGtgzVDDULSv2qkQpU31
+    password: "{{ 'uzaemai3aeT7' | password_hash('sha512') }}"
+
+  tasks:
+#    - name: Wait for ssh to be up
+#      become: false
+#      wait_for:
+#        port: 22
+#        delay: 5
+#        connect_timeout: 5
+#        timeout: 360
+#        host: "{{ ansible_host }}"
+#      delegate_to: localhost
+
+    - name: Creating user "{{ uusername }}" with admin access
+      user:
+        name: "{{ uusername }}"
+        password: "{{ password }}"
+        groups: wheel
+        append: yes
+
+#    - name: Expiring password for user "{{ uusername }}"
+#      shell: chage -d 0 "{{ uusername }}"
+
+#    - name: Final greeting
+#      pause:
+#        seconds: 1
+#        echo: false
+#        prompt: "Finish !"

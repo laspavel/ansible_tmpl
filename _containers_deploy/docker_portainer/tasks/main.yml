@@ -1,0 +1,32 @@
+---
+- name: Generate SSL certificate hosts
+  shell: certbot certonly --email {{ certbot_default_email }} --webroot -w {{ certbot_default_webroot }} --agree-tos --keep --expand -d {{ portainer_vhost }}
+  when: ((portainer_vhost is defined) and (portainer_vhost_type=='https'))
+  ignore_errors: true
+
+- name: Install Nginx config {{ portainer_vhost }}
+  become: true
+  template:
+    src: templates/vhost.conf.j2
+    dest: "/etc/nginx/conf.d/{{ portainer_vhost }}.conf"
+    force: yes
+    owner: root
+    group: root
+    mode: '644'
+  when: (portainer_vhost is defined)
+
+- name: Reload nginx to activate letsencrypt site
+  service: 
+    name: nginx
+    state: restarted
+
+- name: Copy Portainer server_files
+  copy:
+    src: "portainer/"
+    dest: "{{ work_dir }}/portainer"
+    mode: "0755"
+    owner: "{{ work_user }}"
+    group: "{{ work_user }}"
+
+- name: Start Portainer container
+  shell: "cd {{ work_dir }}/portainer && docker compose up -d"

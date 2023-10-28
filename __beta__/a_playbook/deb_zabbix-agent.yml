@@ -1,0 +1,90 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  vars:
+    debian9_link: https://repo.zabbix.com/zabbix/4.4/debian/pool/main/z/zabbix-release/zabbix-release_4.4-1+stretch_all.deb
+    debian9_file: zabbix-release_4.4-1+stretch_all.deb
+    debian10_link: https://repo.zabbix.com/zabbix/4.4/debian/pool/main/z/zabbix-release/zabbix-release_4.4-1+buster_all.deb
+    debian10_file: zabbix-release_4.4-1+buster_all.deb
+    proxy_env:
+      http_proxy: http://172.16.200.30:8888
+      https_proxy: http://172.16.200.30:8888
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: false
+  tasks:
+    - name: Update cache
+      apt:
+        update_cache: yes
+      environment: "{{ proxy_env }}"
+
+    - name: Install GIT
+      apt:
+        name:
+          - git
+          - mc
+        state: present
+      environment: "{{ proxy_env }}"
+
+    ### Debian 9
+    - name: download zabbix deb file for Debian 9
+      get_url:
+        url: "{{ debian9_link }}"
+        dest: "/tmp/{{ debian9_file }}"
+      environment: "{{ proxy_env }}"
+      when: ansible_distribution_release == 'stretch'
+
+    - name: install zabbix deb in Debian 9
+      apt:
+        deb: "/tmp/{{ debian9_file }}"
+      when: ansible_distribution_release == 'stretch'
+
+    - name: install zabbix-agent 4.4 Debian 9
+      apt:
+        name: zabbix-agent
+        state: latest
+        update_cache: yes
+      environment: "{{ proxy_env }}"
+      when: ansible_distribution_release == 'stretch'
+
+    ### Debian 10
+    - name: download zabbix deb file for Debian 10
+      get_url:
+        url: "{{ debian10_link }}"
+        dest: "/tmp/{{ debian10_file }}"
+      environment: "{{ proxy_env }}"
+      when: ansible_distribution_release == 'buster'
+
+    - name: install zabbix deb in Debian 10
+      apt:
+        deb: "/tmp/{{ debian10_file }}"
+      when: ansible_distribution_release == 'buster'
+
+    - name: install zabbix-agent 4.4 Debian 10
+      apt:
+        name: zabbix-agent
+        state: latest
+        update_cache: yes
+      environment: "{{ proxy_env }}"
+      when: ansible_distribution_release == 'buster'
+
+    - name: Remove default config
+      file:
+        path: /etc/zabbix
+        state: absent
+
+    - name: Git clone configs
+      command: git clone -c http.sslVerify=false https://zabbix_deploy:g2M5P7pZSm@git.atbmarket.com/Zabbix-Agent-Linux/zabbix-agent.git /etc/zabbix
+
+    - name: Zabbix deploy
+      command: /etc/zabbix/zabbix_agentd.d/scripts/deploy_zabbix_agent.sh
+
+    - name: Open port 10050/TCP
+      firewalld:
+        port: 10050/tcp
+        immediate: yes
+        permanent: yes
+        state: enabled
+
+    - name: Starting the Zabbix Agent
+      service: name=zabbix-agent state=started enabled=yes

@@ -1,0 +1,59 @@
+---
+ - name: Download epel-release
+   yum:
+     name: https://dev.mysql.com/get/mysql80-community-release-el7-1.noarch.rpm
+     state: present
+
+ - name: Delete mariadb
+   yum:
+     name: mariadb-libs
+     state: removed
+
+ - name: Install mysql
+   yum:
+     name: "{{ item }}"
+     state: present
+   with_items:
+     - mysql-community-devel*
+     - mysql-community-server*
+     - MySQL-python
+
+ - name: Copy my.cnf
+   template:
+     src: /root/playbooks/mysql/roles/mysql8/templates/my.cnf.j2
+     dest: /etc/my.cnf
+     owner: root
+     group: root      
+     mode: 0644            
+
+ - name: Enable mysql
+   systemd:
+     name: mysqld
+     state: started     #Надо сперва стартануть или через хендлер
+     enabled: yes
+
+ - name: Get root password
+   shell: "grep 'A temporary password is generated for root@localhost' /var/log/mysqld.log | awk -F ' ' '{print $(NF)}'"
+   register: root_password
+
+ - name: Change password policy
+   command: mysql --user root --password={{ root_password.stdout }} --connect-expired-password --execute="SET GLOBAL validate_password.policy = 0;"
+
+ - name: Change password length
+   command: mysql --user root --password={{ root_password.stdout }} --connect-expired-password --execute="SET GLOBAL validate_password.length = 4;"
+
+ - name: Update expired root user password
+   command: mysql --user root --password={{ root_password.stdout }} --connect-expired-password --execute="ALTER USER 'root'@'localhost' IDENTIFIED BY '{{ mysql_root_password }}';"
+   ignore_errors: yes
+
+ - name: Create mysql client user
+   mysql_user:
+     login_user: root
+     login_password: "{{ mysql_root_password }}"
+     name: "{{ item_name }}"
+     password: "{{ item_password }}"
+     priv: "{{ item_privileges }}"
+     state: present
+     host: '%'
+##   with_items:
+##     - "{{ mysql.users }}"

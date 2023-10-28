@@ -1,0 +1,19 @@
+# Module: kafka
+# Docs: https://www.elastic.co/guide/en/beats/filebeat/7.9/filebeat-module-kafka.html
+
+- module: kafka
+  # All logs
+  log:
+    enabled: true
+
+    # Set custom paths for Kafka. If left empty,
+    # Filebeat will look under /opt.
+    var.kafka_home: /home/kafka/kafka
+
+    # Set custom paths for the log files. If left empty,
+    # Filebeat will choose the paths depending on your OS.
+    var.paths:
+      - "/home/kafka/kafka/logs/controller.log*"
+      - "/home/kafka/kafka/logs/server.log*"
+      - "/home/kafka/kafka/logs/state-change.log*"
+      - "/home/kafka/kafka/logs/kafka-*.log*"

@@ -1,0 +1,20 @@
+percona_repo_url: https://repo.percona.com/yum/percona-release-latest.noarch.rpm
+percona_ver: 80
+percona_xtradb: percona-xtradb-cluster-0:8.0.23-14.1.el7.x86_64
+percona_xtrabackup: percona-xtrabackup-80-0:8.0.25-17.1.el7.x86_64
+mysql_root_password: ASwq23.,1234
+db_name: pp_web1
+
+mysql_app_user: web_db2
+mysql_app_pass: password_for_web_db2
+mysql_app_priv: "*"
+
+proxysql_user: proxysql_user
+proxysql_pass: password_for_proxysql_user
+proxysql_priv: "*"
+
+mysql_repl_user: repl_user
+mysql_repl_pass: repl_pass
+
+
+backup_dir: /tmp/backup

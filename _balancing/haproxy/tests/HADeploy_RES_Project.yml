@@ -1,0 +1,13 @@
+---
+- name: HAPlaybook Project
+  hosts: ha_RES_Project
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/RES_Project.yml
+  roles:
+#    - role: keepalived
+    - role: haproxy
+  environment: "{{ proxy_env }}"
+

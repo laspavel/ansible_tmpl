@@ -1,0 +1,161 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+   is_production=yes
+   ansible_user=root
+   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+   elastic_host=elastic-pos-plus.store-plus.atbmarket.com:443
+   proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   # postgres_pass=$6$mysecretsalt$rezxsnh2VhLFgGzFpSkQKLNZXJItA43zqQwR7SiMuxN7F8VFF.2NKHfYBDhqStgnGOQGtgzVDDULSv2qkQpU31
+   postgres_pass="{{ 'uzaemai3aeT7' | password_hash('sha512') }}"
+
+# PostgeSQL Path to log file for filebeat module
+   psql_log=/var/lib/pgsql/12/data/log/*.log*
+   psql_username=postgres
+   psql_password=P3fG32mPp7
+# Папка для архивлогов
+   archive_path=/var/lib/pgsql/wal_archive
+
+[pg:vars]
+
+server_group = 'pg'
+
+pgpassword=P3fG32mPp7
+reppassword=S85fK7sruy
+
+# https://pgtune.leopard.in.ua/#/
+# DB Version: 12
+# OS Type: linux
+# DB Type: mixed
+# Total Memory (RAM): 8 GB
+# CPUs num: 16
+# Connections num: 3000
+# Data Storage: san
+
+max_connections = 3000
+shared_buffers = 2GB
+effective_cache_size = 6GB
+maintenance_work_mem = 512MB
+checkpoint_completion_target = 0.9
+wal_buffers = 16MB
+default_statistics_target = 100
+random_page_cost = 1.1
+effective_io_concurrency = 300
+work_mem = 87kB
+min_wal_size = 1GB
+max_wal_size = 4GB
+max_worker_processes = 16
+max_parallel_workers_per_gather = 4
+max_parallel_workers = 16
+max_parallel_maintenance_workers = 4
+
+[pg_big:vars]
+
+server_group = 'pg_big'
+
+pgpassword=P3fG32mPp7
+reppassword=S85fK7sruy
+
+# https://pgtune.leopard.in.ua/#/
+# DB Version: 12
+# OS Type: linux
+# DB Type: mixed
+# Total Memory (RAM): 32 GB
+# CPUs num: 16
+# Connections num: 3000
+# Data Storage: san
+
+max_connections = 3000
+shared_buffers = 8GB
+effective_cache_size = 24GB
+maintenance_work_mem = 2GB
+checkpoint_completion_target = 0.9
+wal_buffers = 16MB
+default_statistics_target = 100
+random_page_cost = 1.1
+effective_io_concurrency = 300
+work_mem = 349kB
+min_wal_size = 1GB
+max_wal_size = 4GB
+max_worker_processes = 16
+max_parallel_workers_per_gather = 4
+max_parallel_workers = 16
+max_parallel_maintenance_workers = 4
+
+[ha:vars]
+#PS-HA-MAIN-PCL [10.0.6.222]
+virtual_ip=10.0.6.222/23
+telerik_host=telerikreporting.store-plus.atbmarket.com 
+
+# ### ??????????????????????????????????????? ####
+[efk_hosts]
+host1 ansible_host=rancher-efk.store-plus.atbmarket.com
+host2 ansible_host=apm-prod.store-plus.atbmarket.com
+host3 ansible_host=efk.store-plus.atbmarket.com
+host4 ansible_host=elastic.store-plus.atbmarket.com
+
+[telerik]
+sh-tel-main-p01 ansible_host=sh-tel-main-p01 ip=10.0.6.32
+sh-tel-main-p02 ansible_host=sh-tel-main-p02 ip=10.0.6.33
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+
+[kafka_stretch:children]
+kafka_dc1
+kafka_dc2
+
+[kafka_dc1]
+ps-kaf-main-p01 ansible_host=ps-kaf-main-p01 ip=10.0.6.244 node_id=1
+ps-kaf-main-p02 ansible_host=ps-kaf-main-p02 ip=10.0.6.245 node_id=2
+ps-kaf-main-p03 ansible_host=ps-kaf-main-p03 ip=10.0.6.246 node_id=3
+
+[kafka_dc2]
+ps-kaf-kyiv-p01 ansible_host=ps-kaf-kyiv-p01 ip=10.1.6.244 node_id=4
+ps-kaf-kyiv-p02 ansible_host=ps-kaf-kyiv-p02 ip=10.1.6.245 node_id=5
+ps-kaf-kyiv-p03 ansible_host=ps-kaf-kyiv-p03 ip=10.1.6.246 node_id=6
+
+[sonar]
+#sh-sonar-p01 ansible_host=sh-sonar-p01 ip=10.0.6.152
+
+[ha]
+ps-ha-main-p01  ansible_host=10.0.6.157 ip=10.0.6.157 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' interface=eth0
+ps-ha-main-p02  ansible_host=10.0.6.158 ip=10.0.6.158 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' interface=eth0
+
+[pg]
+# (8CPU/16GiB/200GiB)
+ps-db-main-p01  ansible_host=10.0.6.232 ip=10.0.6.232 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' master=true
+ps-db-kyiv-p01  ansible_host=10.1.6.232 ip=10.1.6.232 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[pg_big]
+# (16CPU/32GiB/2000GiB)
+ps-db-main-p02  ansible_host=10.0.6.233 ip=10.0.6.233 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' master=true
+ps-db-kyiv-p02  ansible_host=10.1.6.233 ip=10.1.6.233 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-cli]
+#sh-ra-main-p01  ansible_host=sh-ra-main-p01  ip=10.0.6.80 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-master]
+#sh-k8m-main-p01 ansible_host=sh-k8m-main-p01 ip=10.0.6.68 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8m-main-p02 ansible_host=sh-k8m-main-p02 ip=10.0.6.69 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8m-main-p03 ansible_host=sh-k8m-main-p03 ip=10.0.6.70 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-worker]
+#sh-k8w-main-p01 ansible_host=sh-k8w-main-p01 ip=10.0.6.73 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-main-p02 ansible_host=sh-k8w-main-p02 ip=10.0.6.74 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-main-p03 ansible_host=sh-k8w-main-p03 ip=10.0.6.75 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-main-p04 ansible_host=sh-k8w-main-p04 ip=10.0.6.76 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-main-p05 ansible_host=sh-k8w-main-p05 ip=10.0.6.77 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-main-p06 ansible_host=sh-k8w-main-p06 ip=10.0.6.78 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-main-p07 ansible_host=sh-k8w-main-p07 ip=10.0.6.79 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-master-efk]
+#sh-k8m-efk-p01  ansible_host=sh-k8m-efk-p01 ip=10.0.6.110 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8m-efk-p02  ansible_host=sh-k8m-efk-p02 ip=10.0.6.111 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8m-efk-p03  ansible_host=sh-k8m-efk-p03 ip=10.0.6.112 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke-worker-efk]
+#sh-k8w-efk-p01  ansible_host=sh-k8w-efk-p01 ip=10.0.6.113 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-efk-p02  ansible_host=sh-k8w-efk-p02 ip=10.0.6.114 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-efk-p03  ansible_host=sh-k8w-efk-p03 ip=10.0.6.115 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-efk-p04  ansible_host=sh-k8w-efk-p04 ip=10.0.6.116 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#sh-k8w-efk-p05  ansible_host=sh-k8w-efk-p05 ip=10.0.6.117 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'

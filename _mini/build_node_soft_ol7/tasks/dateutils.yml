@@ -1,0 +1,11 @@
+---
+- name: Download RKE Binary from Github
+  get_url:
+    url: "https://download-ib01.fedoraproject.org/pub/epel/8/Everything/x86_64/Packages/d/dateutils-0.4.9-1.el8.x86_64.rpm"
+    dest: "/tmp/dateutils-0.4.9-1.el8.x86_64.rpm"
+    mode: 0644
+
+- name: Install Microsoft prod rpm package
+  yum:
+    name: /tmp/dateutils-0.4.9-1.el8.x86_64.rpm
+    state: present

@@ -1,0 +1,11 @@
+---
+- name: playbook to Deploy Rancher and K8S utilites to Bastion Host
+  hosts: bastion
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/velero.yml
+  roles:
+    - role: velero
+  environment: "{{ proxy_env }}"

@@ -1,0 +1,4 @@
+---
+- name: Restart splunk
+  shell: /opt/splunkforwarder/bin/splunk restart
+  ignore_errors: yes.

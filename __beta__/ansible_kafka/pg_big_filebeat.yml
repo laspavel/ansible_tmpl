@@ -1,0 +1,6 @@
+---
+- hosts: pg_big
+  remote_user:
+    root
+  roles:
+   - pg_filebeat

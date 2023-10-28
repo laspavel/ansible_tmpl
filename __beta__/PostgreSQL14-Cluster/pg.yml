@@ -1,0 +1,8 @@
+---
+- hosts: pg
+  remote_user:
+    root
+#  gather_facts: true
+
+  roles:
+   - postgres_for_OracleLinux8

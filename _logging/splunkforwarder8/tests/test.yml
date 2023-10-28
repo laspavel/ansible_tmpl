@@ -1,0 +1,8 @@
+---
+- name: SplunkPlaybook
+  hosts: splunkhosts
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - ansible-splunk

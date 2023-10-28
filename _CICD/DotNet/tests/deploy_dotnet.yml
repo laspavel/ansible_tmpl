@@ -1,0 +1,11 @@
+---
+- name: DotNetPlaybook
+  hosts: dotnethosts
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/dotnet.yml
+  roles:
+     - role: DotNet
+  environment: "{{ proxy_env }}"

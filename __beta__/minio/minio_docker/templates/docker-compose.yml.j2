@@ -1,0 +1,17 @@
+minio:
+    image: minio/minio
+    environment:
+#      - MINIO_ACCESS_KEY=minioadmin
+#      - MINIO_SECRET_KEY=minioadminminioadmin
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadminminioadmin
+#      - HOST_HOSTNAME={{ ansible_host }}.xip.io "--address :9000"
+    hostname: minio
+    container_name: minio
+    command: server {% for host in groups['minio'] %}http://{{ hostvars[host]['ansible_host'] }}/data{% if not loop.last %} {% endif %}{% endfor %} 
+    volumes:
+      - {{ data_dir }}:/data
+    ports:
+      - 0.0.0.0:9000:9000
+    restart: always
+ 

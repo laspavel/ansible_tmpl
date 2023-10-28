@@ -1,0 +1,32 @@
+---
+- name: install libselinux-python
+  yum:
+    name: libselinux-python
+    state: present
+  when: ansible_os_family == 'RedHat' and ansible_distribution_major_version == '6'
+
+- name: Configure splunk forwarder directory
+  file:
+    path: /opt/splunkforwarder
+    owner: "{{ splunk_forwarder_user }}"
+    group: "{{ splunk_forwarder_group }}"
+    state: directory
+  
+- name: Copy file with owner and permissions
+  copy:
+    src: "splunkforwarder.rpm"
+    dest: /opt/splunkforwarder/splunkforwarder.rpm
+    owner: "{{ splunk_forwarder_user }}"
+    group: "{{ splunk_forwarder_group }}"
+    mode: 0775
+
+- name: Install splunk
+  yum:
+    name: /opt/splunkforwarder/splunkforwarder.rpm
+    state: present
+  ignore_errors: yes
+
+- name: Cleanup
+  file:
+    path: /opt/splunkforwarder/splunkforwarder.rpm
+    state: absent

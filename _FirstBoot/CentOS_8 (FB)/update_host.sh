@@ -1,0 +1,12 @@
+#!/bin/bash
+
+GROUP="comp"
+
+ansible-playbook -i hosts 00.sshkeycopy.yml                 --ask-pass  --extra-vars "variable_host=$GROUP"
+ansible-playbook -i hosts 01.selinux_configuration.yml                  --extra-vars "variable_host=$GROUP"
+ansible-playbook -i hosts 04.base.yml                                   --extra-vars "variable_host=$GROUP"
+ansible-playbook -i hosts 05.reboot.yml                                 --extra-vars "variable_host=$GROUP"
+ansible-playbook -i hosts 06.zabbix-agent.yml                           --extra-vars "variable_host=$GROUP"
+ansible-playbook -i hosts 07.timezone.yml                               --extra-vars "variable_host=$GROUP"
+ansible-playbook -i hosts 10.edit_dns.yml                               --extra-vars "variable_host=$GROUP"
+ansible-playbook -i hosts 11.rsyslog.yml                                --extra-vars "variable_host=$GROUP"

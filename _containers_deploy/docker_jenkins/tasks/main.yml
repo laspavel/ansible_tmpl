@@ -1,0 +1,24 @@
+---
+- name: Copy Jenkins server_files
+  copy:
+    src: "jenkins/"
+    dest: "{{ jenkins_path }}/jenkins"
+    mode: "0755"
+    owner: "{{ jenkins_user }}"
+    group: "{{ jenkins_user }}"
+
+- name: Copy docker-compose.yml
+  template:
+    src: 'docker-compose.yml.j2'
+    dest: "{{ jenkins_path }}/jenkins/docker-compose.yml"
+    owner: "{{ jenkins_user }}"
+    group: "{{ jenkins_user }}"
+    mode: '0755'
+  ignore_errors: true
+
+- name: Start Jenkins container
+  command: "{{ docker_compose_path }} -f {{ jenkins_path }}/jenkins/docker-compose.yml up -d"
+  become: yes
+  become_user: "{{ jenkins_user }}"
+  ignore_errors: true
+

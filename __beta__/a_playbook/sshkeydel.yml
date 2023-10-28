@@ -1,0 +1,18 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+      http_proxy: http://squid-kiv2.atbmarket.com:8080
+      https_proxy: http://squid-kiv2.atbmarket.com:8080
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: false
+  tasks:
+     - name: Delete SSH Key
+       authorized_key:
+         user: root
+         state: absent
+         key: "{{ lookup('file', 'del.pub') }}"
+         path: /root/.ssh/authorized_keys
+         manage_dir: False

@@ -1,0 +1,14 @@
+---
+splunk_forwarder_user: "root"
+splunk_forwarder_group: "root"
+
+##For outputs.conf
+splunk_forwarder_indexer: "splunk-index-02.atbmarket.com:9997"
+    
+##Проверить наличие на индексере в Settings\Indexers
+##Проверить наличие на индексере в Settings\Source types
+splunk_forwarder_logs: 
+  - name: "/var/www/suitecrm.log"
+    disabled: false
+    index: eis-docker-tz_deb
+    recursive: true

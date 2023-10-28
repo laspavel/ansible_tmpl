@@ -1,0 +1,90 @@
+---
+- name: Copy Agent installer package
+  copy:
+    src: agent_installer-x86_64.sh
+    dest: /opt/agent_installer-x86_64.sh
+    owner: root
+    group: root
+    mode: "0744"
+  tags:
+    - install
+    - reinstall
+    - uninstall
+
+- name: Checking if the installation exists
+  stat:
+    path: /opt/rapid7/ir_agent
+  register:  rapid7_status
+  tags:
+    - always
+
+- name: Install Rapid7 Agent from a local file
+  shell: "/opt/agent_installer-x86_64.sh install_start --token {{ rapid7_token }} --https-proxy={{ rapid7_proxy }} --attributes {{ rapid7_tags }}"
+  when: not rapid7_status.stat.exists
+  tags:
+    - install
+
+- name: Reinstall Rapid7 Agent from a local file (Reinstall)
+  shell: "/opt/agent_installer-x86_64.sh reinstall_start --token {{ rapid7_token }} --https-proxy={{ rapid7_proxy }} --attributes {{ rapid7_tags }}"
+  when: rapid7_status.stat.exists
+  tags: 
+    - reinstall
+    - never
+
+- name: Start Rapid7 service
+  service:
+    name: ir_agent
+    state: started
+    enabled: yes
+  tags:
+    - start
+    - install
+
+- name: Stop Rapid7 service
+  service:
+    name: ir_agent
+    state: stopped
+    enabled: no
+  tags:
+    - stop
+    - never
+
+- name: checking Rapid7 agent service status
+  service_facts:
+  tags:
+    - status
+    - never
+- debug:
+    var: ansible_facts.services['ir_agent.service']
+  tags:
+    - status
+    - never
+
+- name: Uninstall Rapid7 Agent
+  shell: "/opt/agent_installer-x86_64.sh uninstall --token {{ rapid7_token }} --https-proxy={{ rapid7_proxy }}"
+  when: rapid7_status.stat.exists
+  tags:
+    - uninstall
+    - never
+
+- name: Delete installer package
+  file:
+    state: absent
+    path: /opt/agent_installer-x86_64.sh
+  tags:
+    - install
+    - reinstall
+    - uninstall
+
+- name: Delete old files
+  file:
+    state: absent
+    path: "{{ item }}"
+  with_items:
+    - /opt/cafile.pem
+    - /opt/client.crt
+    - /opt/client.key
+    - /opt/config.json
+  tags:
+    - uninstall
+

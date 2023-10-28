@@ -1,0 +1,31 @@
+---    
+splunk_forwarder_user: "root"
+splunk_forwarder_group: "root" 
+
+##For splunkforwarder admin-user (user-seed.conf)
+username_for_sf: "admin"
+pass_for_sf_user: "P@ssw0rd"
+   
+##For outputs.conf
+splunk_forwarder_indexer: "splunk.example.com:9997"
+    
+##For deploymentclient.conf 
+splunk_forwarder_deploy_client: "splunk.example.com:8089"    
+
+##Проверить наличие на индексере в Settings\Indexers
+##Проверить наличие на индексере в Settings\Source types
+splunk_forwarder_logs: 
+  - name: "/var/log/audit/audit.log"
+    disabled: false
+    index: linux
+    sourcetype: linux_audit
+  - name: "/var/log/message.log"
+    disabled: false
+    index: linux
+    sourcetype: linux_messages_syslog
+  - name: "/var/log/secure.log"
+    disabled: false
+    index: linux
+    sourcetype: linux_secure
+
+    

@@ -1,0 +1,11 @@
+---
+- name: Import a key from repo
+  ansible.builtin.rpm_key:
+    state: present
+    key: https://packages.microsoft.com/keys/microsoft.asc
+    
+- name: Install Powershell
+  yum:
+    name: "https://github.com/PowerShell/PowerShell/releases/download/v{{ powershell_version }}/powershell-{{ powershell_version }}-1.rh.x86_64.rpm"
+    state: present
+#    disable_gpg_check: True

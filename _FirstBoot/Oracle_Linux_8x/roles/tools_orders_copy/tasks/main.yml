@@ -1,0 +1,19 @@
+---
+- name: Creates order script directory
+  file:
+    path: "{{ tools_order_local_dir }}"
+    state: directory
+    mode: "0775"
+    owner: "root"
+    group: "root"
+
+- name: Copy order scripts
+  become: true
+  copy:
+    src: "{{ item }}"
+    dest: "{{ tools_order_local_dir }}"
+    group: root
+    mode: '0775'
+    owner: root
+  with_fileglob:
+      - "*.sh"

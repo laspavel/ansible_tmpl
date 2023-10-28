@@ -1,0 +1,11 @@
+---
+- name: CA Cert Playbook
+  hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/main.yml
+  roles:
+    - role: ca-certificates
+  environment: "{{ proxy_env }}"

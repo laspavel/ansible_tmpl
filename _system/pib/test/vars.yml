@@ -1,0 +1,29 @@
+exclude_tasks:
+  ASPO1-K8M-T01:
+    - 'enable iptables'
+    - 'enable firewalld'
+    - 'set net.ipv6.conf.default.disable_ipv6 = 1'
+    - 'set net.ipv6.conf.all.disable_ipv6 = 1'
+  ASPO1-K8M-T02:
+    - 'enable iptables'
+    - 'enable firewalld'
+    - 'set net.ipv6.conf.default.disable_ipv6 = 1'
+    - 'set net.ipv6.conf.all.disable_ipv6 = 1'
+  ASPO1-K8M-T03:
+    - 'enable iptables'
+    - 'enable firewalld'
+    - 'set net.ipv6.conf.default.disable_ipv6 = 1'
+    - 'set net.ipv6.conf.all.disable_ipv6 = 1'
+  ASPO1-K8W-T01:
+    - 'enable iptables'
+    - 'enable firewalld'
+    - 'set net.ipv6.conf.default.disable_ipv6 = 1'
+    - 'set net.ipv6.conf.all.disable_ipv6 = 1'
+  ASPO1-K8W-T02:
+    - 'enable iptables'
+    - 'enable firewalld'
+    - 'set net.ipv6.conf.default.disable_ipv6 = 1'
+    - 'set net.ipv6.conf.all.disable_ipv6 = 1'
+  TEST1:
+    - 'enable iptables'
+    - 'enable firewalld'

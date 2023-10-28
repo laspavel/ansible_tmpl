@@ -1,0 +1,2 @@
+#!/bin/bash
+/usr/bin/rsync -vuroght --delete-before --password-file=/etc/rsyncd.scrt /var/log/squid/access.log*gz squidbkp@172.16.68.112::squid_logs/{{ ansible_hostname }}/

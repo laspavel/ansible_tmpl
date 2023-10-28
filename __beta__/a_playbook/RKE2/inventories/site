@@ -1,0 +1,30 @@
+### Special Groups for RKE & Rancher cluster ###
+# Dummy Hosts representing a cluster
+
+[custom_k8s_clusters]
+# rancher_mycluster # Belongs to Ansible Group mycluster
+
+[rke_rancher_clusters]
+cluster_rancher # Belongs to Ansible Group rke_cluster_rancher
+
+### Hosts
+
+[rancher_k8s_nodes:children]
+rke_cluster_rancher
+mycluster
+
+[mycluster:children]
+mycluster_master
+ycluster_worker
+
+[mycluster_master]
+sh-k8m-main-p05
+
+[mycluster_worker]
+sh-k8w-main-p06
+sh-k8w-main-p07
+
+[rke_cluster_rancher]
+sh-k8m-main-p05
+sh-k8w-main-p06
+sh-k8w-main-p07

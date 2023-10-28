@@ -1,0 +1,131 @@
+- debug: var=ansible_host
+- name: Generate RSA host key
+  shell: ssh-keygen -q -t rsa  -C "" -N "" -f /root/.ssh/id_rsa
+  args:
+    creates: /root/.ssh/id_rsa
+    chdir: /root/.ssh
+  when: ansible_host == hostvars[groups[server_group][0]]['ansible_host']
+  tags:
+    - reconfigure
+
+- name: Store file into /root/.ssh/id_rsa
+  fetch:
+    src: /root/.ssh/id_rsa
+    dest: /tmp/id_rsa
+    flat: yes
+  when: ansible_host == hostvars[groups[server_group][0]]['ansible_host']
+  tags:
+    - reconfigure
+
+- name: copy key to all hosts
+  copy: 
+    src: /tmp/id_rsa
+    dest: /root/.ssh/id_rsa
+    mode: '0600'
+  tags:
+    - reconfigure
+
+- name: Store file into /root/.ssh/id_rsa.pub
+  fetch:
+    src: /root/.ssh/id_rsa.pub
+    dest: /tmp/id_rsa.pub
+    flat: yes
+  when: ansible_host == hostvars[groups[server_group][0]]['ansible_host']
+  tags:
+    - reconfigure
+
+- name: Set authorized key taken from file
+  authorized_key:
+    user: root
+    state: present
+    key: "{{ lookup('file', '/tmp/id_rsa.pub') }}"
+  tags:
+    - reconfigure
+
+- name: ensures backup dirs exists
+  file:
+    path: '{{ item }}'
+    state: directory
+  with_items:
+    - "{{ archive_path }}"
+    - "{{ backup_path }}"
+    - "{{ scripts_dir }}"
+  tags:
+    - reconfigure
+
+- name: Install EPEL Repo
+  yum:
+    name=epel-release
+    state=present
+  environment: "{{ proxy_env }}"
+  tags:
+    - reconfigure
+
+- name: Install lsyncd
+  yum:
+     name: "lsyncd"
+  environment: "{{ proxy_env }}"
+  tags:
+    - reconfigure
+
+- name: Template configuration file for /etc/lsyncd.conf
+  template:
+    src:  lsyncd.conf.j2
+    dest: '/etc/lsyncd.conf'
+  notify:
+    - restart lsyncd
+  tags:
+    - reconfigure
+
+- name: Template configuration file for pgsql_backup.sh
+  template:
+    src:  pgsql_backup.sh.j2
+    dest: '{{ scripts_dir }}/pgsql_backup.sh'
+    mode: '0755'
+  tags:
+    - reconfigure
+
+- name: Creates a cron file for full db backup in /etc/cron.d for MASTER
+  cron:
+    name: pgsql_backup
+    minute: "{{ pgsql_backup_min }}"
+    hour: "{{ pgsql_backup_hour }}"
+    user: root
+    job: "{{ scripts_dir }}/pgsql_backup.sh"
+    cron_file: pgsql_backup
+  tags:
+    - reconfigure
+  when: master in ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+
+- name: Creates a cron file for full db backup in /etc/cron.d for SLAVE
+  cron:
+    name: pgsql_backup
+    minute: "#{{ pgsql_backup_min }}"
+    hour: "{{ pgsql_backup_hour }}"
+    user: root
+    job: "{{ scripts_dir }}/pgsql_backup.sh"
+    cron_file: pgsql_backup
+  tags:
+    - reconfigure
+  when: master not in ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+
+- name: Template configuration file for clean_wal_archive.sh
+  template:
+    src:  clean_wal_archive.sh.j2
+    dest: '{{ scripts_dir }}/clean_wal_archive.sh'
+    mode: '0755'
+  when: archivemod == "on"
+  tags:
+    - reconfigure
+
+- name: Creates a cron file for clean wal archive in /etc/cron.d
+  cron:
+    name: clean_wal_archive
+    minute: "*/10"
+    hour: "*"
+    user: root
+    job: "{{ scripts_dir }}/clean_wal_archive.sh"
+    cron_file: clean_wal_archive
+  when: archivemod == "on"
+  tags:
+    - reconfigure

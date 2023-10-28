@@ -1,0 +1,7 @@
+#!/bin/bash
+
+if [ ! -d "/var/run/zabbix" ]
+then
+    /usr/bin/mkdir /var/run/zabbix
+    /usr/bin/chown -R zabbix:zabbix /var/run/zabbix
+fi

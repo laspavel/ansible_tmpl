@@ -1,0 +1,33 @@
+---
+- hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+      http_proxy:  http://proxy.example.com:8080
+      https_proxy: http://proxy.example.com:8080
+      no_proxy:    .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: true
+
+  tasks:
+    - name: Install chrony
+      yum:
+        name:
+          - chrony
+        state: present
+      environment: "{{ proxy_env }}"
+
+    - name: Set timezone to Europe/Kiev
+      timezone:
+        name: Europe/Kiev
+
+    - name: Template configuration file to chronyd
+      template:
+        src: src/chrony.conf.j2
+        dest: '/etc/chrony.conf'
+
+    - name: restart chronyd service
+      systemd:
+        state: restarted
+        daemon_reload: yes
+        name: chronyd

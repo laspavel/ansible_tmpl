@@ -1,0 +1,4 @@
+[test]
+#WEBITEL-PHONE ansible_host=10.0.6.58 ip=10.0.6.58 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#ZABBIX-DB-02              ansible_host=172.16.74.35   ip=172.16.74.35
+#TEST-FARDS                ansible_host=172.16.76.77   ip=172.16.76.77

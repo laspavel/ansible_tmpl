@@ -1,0 +1,11 @@
+---
+- name: EsetPlaybook
+  hosts: esethosts
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/main.yml
+  roles:
+    - ESET
+  environment: "{{ proxy_env }}"

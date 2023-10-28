@@ -1,0 +1,7 @@
+---
+- hosts: pg
+  remote_user:
+    root
+  roles:
+   - pg
+  

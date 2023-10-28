@@ -1,0 +1,16 @@
+---
+autossh_path: "/usr/bin/autossh"
+autossh_ssh_dir: "/root/.ssh"
+autossh_systemd_dir: "/etc/systemd/system"
+autossh_default_dest_server: "127.0.0.1"
+autossh_default_identity_file: "/root/.ssh/id_rsa"
+autossh_connections:
+  - id: "tu1"
+    user: "opc"
+    key: "id_rsa5"
+    server: "132.226.219.180"
+    remote_port: "52022"
+    dest_server: "127.0.0.1"
+    dest_port: "22"
+    server_key_type: "rsa"
+    identity_file: "/root/.ssh/id_rsa"

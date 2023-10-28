@@ -1,0 +1,10 @@
+---
+- name: StartPlaybook
+  hosts: linux_servers                                     #Сменить на свой сервер или группу серверов
+  become: yes
+  become_method: sudo
+  remote_user: root
+  gather_facts: true
+  roles:
+#     - role: mysql5
+    - role: mysql8

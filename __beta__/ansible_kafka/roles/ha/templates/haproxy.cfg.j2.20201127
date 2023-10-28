@@ -1,0 +1,244 @@
+global
+#   nbproc 4
+#   cpu-map 1 0
+#   cpu-map 2 1
+#   cpu-map 3 2
+#   cpu-map 4 3
+   log /dev/log local0
+   log /dev/log local1 notice
+   chroot /var/lib/haproxy
+   stats timeout 30s
+   user haproxy
+   group haproxy
+   daemon
+   pidfile /var/run/haproxy.pid
+   stats socket /var/run/haproxy.sock mode 777 level admin expose-fd listeners
+#   stats bind-process 1
+
+defaults
+   log global
+   mode http
+   option dontlognull
+   timeout connect 5000
+   timeout client 50000
+   timeout server 50000
+
+frontend stat-1
+   bind *:9001
+   mode http
+#   bind-process 1
+   stats enable
+   stats uri /haproxy?stats
+   stats realm Haproxy\ Statistics
+   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+   stats admin if TRUE
+
+#frontend stat-2
+#   bind *:9002
+#   mode http
+#   bind-process 2
+#   stats enable
+#   stats uri /haproxy?stats
+#   stats realm Haproxy\ Statistics
+#   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+#   stats admin if TRUE
+
+#frontend stat-3
+#   bind *:9003
+#   mode http
+#   bind-process 3
+#   stats enable
+#   stats uri /haproxy?stats
+#   stats realm Haproxy\ Statistics
+#   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+#   stats admin if TRUE
+
+#frontend stat-4
+#   bind *:9004
+#   mode http
+#   bind-process 4
+#   stats enable
+#   stats uri /haproxy?stats
+#   stats realm Haproxy\ Statistics
+#   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+#   stats admin if TRUE
+
+
+frontend zookeeper
+   bind *:2181
+   mode tcp
+   default_backend zookeeper
+
+frontend kafka
+    bind :9092
+    mode tcp
+    default_backend kafka
+
+
+backend zookeeper
+    balance     source
+    hash-type   consistent
+    mode        tcp
+    option      tcp-check
+    tcp-check   connect port 9092
+    {% for host in groups['kafka'] %}
+    server zookeeper{{hostvars[host]['node_id']}} {{hostvars[host]['ansible_host']}}:2181 check
+    {% endfor %}
+
+
+backend kafka
+    balance     source
+    hash-type   consistent
+    mode        tcp
+    option      tcp-check
+    tcp-check   connect port 2181
+    {% for host in groups['kafka'] %}
+    server kafka{{hostvars[host]['node_id']}} {{hostvars[host]['ansible_host']}}:9092 check
+    {% endfor %}
+
+frontend http_front
+    bind *:80
+    mode http
+    option forwardfor except 127.0.0.0/8
+
+    #### Setup virtual host routing for HTTP
+
+      # TELERIK {{ telerik_host }}
+    acl is_telerik_80 hdr_end(host) -i {{ telerik_host }}
+    use_backend HTTP_telerik_80 if is_telerik_80
+
+      # EFK on K8S Cluster {{ efk_host }}
+    acl is_efk_80 hdr_end(host) -i {{ efk_host }}
+    use_backend HTTP_efk_80 if is_efk_80
+
+      # Rancer EFK on K8S Cluster {{ rancher_efk_host }}
+    acl is_rancher_efk_80 hdr_end(host) -i {{ rancher_efk_host }}
+    use_backend HTTP_rancher_efk_80 if is_rancher_efk_80
+
+    #### -----------------------------------
+
+    default_backend http_back
+
+# Telerik HTTP config in HAProxy
+    backend HTTP_telerik_80
+      balance roundrobin
+      mode http
+      {% for host in groups['telerik'] %}
+      server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:80 check
+      {% endfor %}
+
+# EFK HTTP config in HAProxy
+    backend HTTP_efk_80
+      balance roundrobin
+      mode http
+      {% for host in groups['rke-worker-efk'] %}
+      server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:80 check
+      {% endfor %}
+
+# Rancher EFK HTTP config in HAProxy
+    backend HTTP_rancher_efk_80
+      balance roundrobin
+      mode http
+      {% for host in groups['rke-worker-efk'] %}
+      server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:80 check
+      {% endfor %}
+
+backend http_back
+   balance roundrobin
+   mode http
+   {% for host in groups['rke-worker'] %}
+   server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:80
+   {% endfor %}
+
+frontend HTTPS_front_443
+   bind *:443
+   mode tcp
+
+#### Setup virtual host routing for HTTPS
+    # telerikreporting.store-plus.atbmarket.com
+
+    option tcplog
+    option socket-stats
+
+    tcp-request inspect-delay 5s
+    tcp-request content accept if { req_ssl_hello_type 1 }
+
+    use_backend HTTPS_telerik_443     if { req_ssl_sni -i {{ telerik_host }} }
+    use_backend HTTPS_rancher_efk_443 if { req_ssl_sni -i {{ rancher_efk_host }} }
+
+    default_backend HTTPS_back_443
+
+backend HTTPS_back_443
+   balance roundrobin
+   mode tcp
+   option ssl-hello-chk
+   option log-health-checks
+   {% for host in groups['rke-worker'] %}
+   server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:443 check
+   {% endfor %}
+
+# Telerik HTTPS config in HAProxy
+backend HTTPS_telerik_443
+    balance roundrobin
+    mode tcp
+    hash-type consistent
+    option srvtcpka
+
+    # maximum SSL session ID length is 32 bytes.
+    stick-table type binary len 32 size 30k expire 30m
+
+    # make sure we cover type 1 (fallback)
+    acl clienthello req_ssl_hello_type 1
+    acl serverhello rep_ssl_hello_type 2
+
+    # use tcp content accepts to detects ssl client and server hello.
+    tcp-request inspect-delay 5s
+    tcp-request content accept if clienthello
+
+    # no timeout on response inspect delay by default.
+    tcp-response content accept if serverhello
+
+    # SSL session ID (SSLID) may be present on a client or server hello.
+    # Its length is coded on 1 byte at offset 43 and its value starts
+    # at offset 44.
+    # Match and learn on request if client hello.
+    stick on payload_lv(43,1) if clienthello
+
+    # Learn on response if server hello.
+    stick store-response payload_lv(43,1) if serverhello
+    {% for host in groups['telerik'] %}
+    server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:443 check
+    {% endfor %}
+
+# Rancher EFK HTTPS config in HAProxy
+backend HTTPS_rancher_efk_443
+    balance roundrobin
+    mode tcp
+    hash-type consistent
+    option srvtcpka
+
+    # maximum SSL session ID length is 32 bytes.
+    stick-table type binary len 32 size 30k expire 30m
+
+    # make sure we cover type 1 (fallback)
+    acl clienthello req_ssl_hello_type 1
+    acl serverhello rep_ssl_hello_type 2
+
+    # use tcp content accepts to detects ssl client and server hello.
+    tcp-request inspect-delay 5s
+    tcp-request content accept if clienthello
+
+    # no timeout on response inspect delay by default.
+    tcp-response content accept if serverhello
+
+    # SSL session ID (SSLID) may be present on a client or server hello.
+    # Its length is coded on 1 byte at offset 43 and its value starts
+    # at offset 44.
+    # Match and learn on request if client hello.
+    stick on payload_lv(43,1) if clienthello
+
+    # Learn on response if server hello.
+    stick store-response payload_lv(43,1) if serverhello
+    {% for host in groups['rke-worker-efk'] %}
+    server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:443 check
+    {% endfor %}

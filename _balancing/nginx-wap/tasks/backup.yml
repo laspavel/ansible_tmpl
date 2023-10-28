@@ -1,0 +1,40 @@
+- name: Create backup dirs
+  file:
+    path: /root/nginx_backups/{{ item }}
+    state: directory
+    owner: "root"
+    group: "root"
+  with_items:
+    - '1'
+    - '2'
+    - '3'
+
+- name: move backup #2 to backup #3
+  synchronize:
+    src: /root/nginx_backups/2/
+    dest: /root/nginx_backups/3/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+
+- name: move backup #1 to backup #2
+  synchronize:
+    src: /root/nginx_backups/1/
+    dest: /root/nginx_backups/2/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+
+- name: backup /etc/wap/ to backup #1
+  synchronize:
+    src: /tmp/wap/
+    dest: /root/nginx_backups/1/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+
+- name: Delete temp backup
+  file:
+    path: /tmp/wap
+    state: absent
+

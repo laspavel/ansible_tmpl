@@ -1,0 +1,3 @@
+[fards]
+fards      ansible_host=172.26.74.12  ip=172.26.74.12  ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#test-fards ansible_host=172.16.76.77  ip=172.16.76.77  ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'

@@ -1,0 +1,17 @@
+work_user: kuber
+work_dir: "/home/kuber"
+velero_ver: "v1.11.0"
+velero_plugin_for_aws_ver: "v1.7.0"
+aws_access_key_id: "XXXXXXXXXXXXXXXXXXXX"
+aws_secret_access_key: "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+velero_config: "{{ work_dir }}/velero_config"
+velero_ttl: "336h0m0s"
+velero_schedule: "*/30 * * * *"
+velero_taskname: "backup-aspo1"
+s3Url: "http://minio.example.com:9000"
+bucket: "backup-aspo1"
+kube_config: "{{ work_dir }}/kube_config_config_AS1.yml"
+proxy_env:
+    http_proxy: "http://proxy.example.com:8080"
+    https_proxy: "http://proxy.example.com:8080"
+    no_proxy: ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry"

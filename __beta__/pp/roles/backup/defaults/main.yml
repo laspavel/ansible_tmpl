@@ -1,0 +1,24 @@
+backup_dir: /var/backup
+backup_user: 'be'
+backup_pass: 'Mi5ghiguoxStDc$'
+backup_path: '//atbmarket.com/backup/LINUX__IR4635/web-service/supplier'
+share_dir: '/mnt/backup'
+mount_timeout: '300'
+
+script_suite_dir: /etc/tools
+source_suite_dir: /var/www
+backup_suite_log: /var/log/backup.log
+backup_suite_hour: 00
+backup_suite_min: 00
+
+script_full_backup_db_dir: /etc/tools
+full_backup_db_log: /var/log/backup.log
+full_backup_db_hour: 00
+full_backup_db_min: 00
+
+script_diff_backup_db_dir: /etc/tools
+diff_backup_db_log: /var/log/backup.log
+diff_backup_db_hour: '*'
+diff_backup_db_min: '30'
+
+

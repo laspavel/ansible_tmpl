@@ -1,0 +1,109 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  gather_facts: false
+  vars:
+    ips:
+      # Alexey
+      - 172.16.200.160
+      # TZ-LASPAVEL-01
+      - 172.16.68.169
+      # TZ-LASPAVEL-02
+      - 172.16.69.180
+      # TZ-LASPAVEL-04
+      - 172.16.73.14 
+      # TZ-LASPAVEL-05
+      - 172.16.73.15
+      # Jenkins
+      - 172.16.73.122
+      # TEST-ETP
+      - 172.16.73.124
+      # ETP-VIRT
+      - 172.16.50.53
+      - 172.16.50.50
+      # Builder-App-01
+      - 172.16.69.133
+      # Docker
+      - 172.16.69.143
+      # Docker1
+      - 172.16.73.132
+      # Kuber-01
+      - 172.16.73.133
+      # Kuber-02
+      - 172.16.69.49
+      # Kuber-master-01
+      - 172.16.69.253
+      # ZABBIX-APP-02
+      - 172.16.74.37
+      # DOCKER-WIN-01
+      - 172.16.69.88
+      # TZ-K8S-M01
+      - 10.0.2.72
+      - 10.0.2.73
+      - 10.0.2.74
+      # TZ-K8S-N01
+      - 10.0.2.75
+      - 10.0.2.76
+      - 10.0.2.77 
+      # TZ-KBSPRAYS
+      - 10.0.2.83
+      - 10.0.2.84
+      - 10.0.2.85
+      - 10.0.2.86
+      - 10.0.2.87
+      - 10.0.2.88
+      - 10.0.2.89
+      # K8S-SPRAY
+      - 10.0.2.16
+      - 10.0.2.24
+      - 10.0.2.67
+      - 10.0.2.70
+      - 10.0.2.78
+      - 10.0.2.79
+      # TEMP
+      - 10.0.6.72
+      - 10.0.6.78
+      - 10.0.6.79
+      #Группа обучения Kubernetes K8S
+      #SH-RA-MAIN-P01 
+      - 10.0.6.80
+      #SH-K8M-MAIN-P01
+      - 10.0.6.68
+      #SH-K8M-MAIN-P02
+      - 10.0.6.69
+      #SH-K8M-MAIN-P03
+      - 10.0.6.70
+      #SH-K8M-MAIN-P04
+      # - 10.0.6.71
+      #SH-K8W-MAIN-P01
+      - 10.0.6.73
+      #SH-K8W-MAIN-P02
+      - 10.0.6.74
+      #SH-K8W-MAIN-P03
+      - 10.0.6.75
+      #SH-K8W-MAIN-P04
+      - 10.0.6.76
+      #SH-K8W-MAIN-P05
+      - 10.0.6.77
+      #SH-K8W-MAIN-P06
+      - 10.0.6.78
+      #SH-K8W-MAIN-P07
+      - 10.0.6.79
+      - 10.0.2.90
+      #EKRAN-TS
+      - 172.16.78.3
+      # SUPPLY
+      - 10.0.6.63
+      - 10.0.6.64
+      - 10.0.6.65
+      - 10.0.6.66
+      - 10.0.6.67
+  tasks:
+   - name: Add IPs rich-rules from Firewalld
+     firewalld:
+       rich_rule: rule family=ipv4 source address={{ item }} port port=8888 protocol=tcp accept
+       permanent: yes
+       state: enabled
+       immediate: yes
+     with_items: "{{ ips }}"

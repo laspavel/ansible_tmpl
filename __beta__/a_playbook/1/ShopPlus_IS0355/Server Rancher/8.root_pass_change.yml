@@ -1,0 +1,10 @@
+---
+- hosts: rancher
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: root password change
+      user:
+        name: root
+        password: $6$mysecretsalt$icvuaFpnfziHnMgptHh.4EY0b5JAvhhqQ/kyhxp6g9EsUsRyIx7s/DuMVHmlEMQl4el/BDjfMmSB8pVzo7yds1

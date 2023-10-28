@@ -1,0 +1,7 @@
+[tcpout]
+defaultGroup = default-group
+
+[tcpout:default-group]
+server = {{ splunk_forwarder_indexer }}
+
+[tcpout-server://{{ splunk_forwarder_indexer }}]

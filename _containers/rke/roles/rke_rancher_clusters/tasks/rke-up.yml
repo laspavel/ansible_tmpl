@@ -1,0 +1,43 @@
+---
+- name: "check rke version"
+  command: "{{ rke_cluster_bin }} -v"
+  args:
+    chdir: "{{ cluster_files_dir }}"
+  register: rke_version_status
+
+- name: "Get rke version"
+  debug: "msg='{{ rke_version_status.stdout }}'"
+
+- name: "RUN rke up"
+#  command: "{{ rke_cluster_bin }} --trace up --config {{ rke_cluster_config }}"
+  command: "{{ rke_cluster_bin }} up --config {{ rke_cluster_config }}"
+  args:
+    chdir: "{{ cluster_files_dir }}"
+  register: rke_up_result
+  changed_when: false
+
+- name: "rke up Result"
+  debug:
+    msg: "{{ rke_up_result.stdout }}"
+  when: rke_up_result is not skipped
+
+- name: Check that KubeConfig exists
+  stat:
+    path: "{{ rke_cluster_kube_config }}"
+  register: kubeconfig_result
+
+- name: Corrected chmod kubeconfig
+  file:
+    path: "{{ rke_cluster_kube_config }}"
+    mode: 0666
+
+- name: Corrected chmod cluster config
+  file:
+    path: "{{ rke_cluster_config }}"
+    mode: 0666
+
+- name: Corrected chmod cluster config
+  file:
+    path: "{{ rke_cluster_rkestate }}"
+    mode: 0666
+

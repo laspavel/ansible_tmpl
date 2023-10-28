@@ -1,0 +1,8 @@
+---
+dotnet_user: centos
+dotnet_tools:
+  - name: GitVersion.Tool
+    ver: 5.6.8
+  - name: dotnet-sonarscanner
+    ver: 5.2.0 
+powershell_version: 7.3.0

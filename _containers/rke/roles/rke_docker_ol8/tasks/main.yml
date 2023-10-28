@@ -1,0 +1,10 @@
+---
+- name: add docker user
+  import_tasks: add_docker_user.yml
+
+- name: basic docker setup
+  import_tasks: docker_rpm8.yml
+
+- name: create k8s-storage
+  import_tasks: create_k8s_storage.yml
+

@@ -1,0 +1,41 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+  proxy_env={"http_proxy" : "http://proxy.example.com:8080", "https_proxy" : "http://proxy.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+#  proxy_env={"http_proxy" : "", "https_proxy" : "", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+
+[comp]
+#web-test-d01      ansible_host=web-test-d01 ip=10.0.12.76 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#mail-forwarding   ansible_host=172.16.4.28 ip=172.16.4.28 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[start]
+#SH-HA-KYIV-P01    ansible_host=10.1.6.88 ip=10.1.6.88 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#SH-HA-KYIV-P02    ansible_host=10.1.6.89 ip=10.1.6.89 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#BASTION-MAIN-P01  ansible_host=10.0.6.137 ip=10.0.6.137 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+
+#zabbix5-app-main   ansible_host=172.16.70.36 ip=172.16.70.36 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#zabbix5-db-main    ansible_host=172.16.70.40 ip=172.16.70.40 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+
+#far    ansible_host=172.26.74.24 ip=172.26.74.24 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#fards  ansible_host=172.26.74.25 ip=172.26.74.25 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+
+#res-far    ansible_host=172.16.76.95 ip=172.16.76.95 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#res-fards  ansible_host=172.16.76.96 ip=172.16.76.96 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#testrms-db  ansible_host=172.16.76.93 ip=172.16.76.93 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+#testrms-mom  ansible_host=172.16.76.94 ip=172.16.76.94 ansible_user=root ansible_ssh_extra_args='-o  StrictHostKeyChecking=no'
+
+#ZB-APP-MAIN-T01   ansible_host=172.16.70.43      ip=172.16.70.43 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#ZB-PRX-MAIN-T01   ansible_host=172.16.70.44      ip=172.16.70.44 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#ZB-DB-MAIN-T01    ansible_host=10.0.12.98        ip=10.0.12.98   ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+#ZB-APP-MAIN-P01   ansible_host=172.16.70.38      ip=172.16.70.38 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#ZB-PRX-MAIN-P01   ansible_host=172.16.70.39      ip=172.16.70.39 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#ZB-DB-MAIN-P01    ansible_host=10.0.6.224        ip=10.0.6.224   ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#ZB-DB-KYIV-P01    ansible_host=10.1.6.224        ip=10.1.6.224   ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+#ZB-APP-KYIV-P01   ansible_host=172.16.74.38      ip=172.16.74.38 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+#ZB-PRX-KYIV-P01   ansible_host=172.16.74.39      ip=172.16.74.39 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+GRAF-MAIN-P01   ansible_host=10.0.6.193      ip=10.0.6.193 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'

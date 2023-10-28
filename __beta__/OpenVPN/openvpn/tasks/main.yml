@@ -1,0 +1,159 @@
+---
+- name: "Check if openVPN, EasyRSA, EPEL is installed"
+  package_facts:
+    manager: "auto"
+
+- name: Install EPEL Repo
+  yum:
+    name: epel-release
+  when: "'epel-release' not in ansible_facts.packages"
+  environment: "{{ proxy_env }}"
+
+- name: Install openvpn
+  yum:
+    name: openvpn
+  when: "'openvpn' not in ansible_facts.packages"
+  environment: "{{ proxy_env }}"
+
+- name: Install easyrsa
+  yum:
+    name: easy-rsa
+  when: "'easy-rsa' not in ansible_facts.packages"
+  environment: "{{ proxy_env }}"
+
+- name: Create server directory if it does not exist
+  file:
+    path: /etc/openvpn/{{ servername }}
+    state: directory
+
+- name: Create easy-rsa directory if it does not exist
+  file:
+    path: '{{ easy_rsa_dir }}'
+    state: directory
+
+- name: Copy file with owner and permissions
+  copy:
+    remote_src: yes
+    src: /usr/share/easy-rsa/3.0/
+    dest: '{{ easy_rsa_dir }}'
+
+- name: Template a file to vars
+  template:
+    src: vars.j2
+    dest: '{{ easy_rsa_dir }}/vars'
+
+- name: force intialize PKI
+  shell: echo 'yes' | sh easyrsa init-pki
+  args:
+    chdir: "{{ easy_rsa_dir }}"
+  tags:
+    - never
+    - new_pki
+
+- name: Intialize new PKI
+  shell: echo 'yes' | sh easyrsa init-pki
+  args:
+    chdir: "{{ easy_rsa_dir }}"
+    creates: "{{ easy_rsa_dir }}/pki"
+
+
+- name: Build CA
+  shell: echo '' | sh easyrsa build-ca nopass
+  args:
+      chdir: "{{ easy_rsa_dir }}"
+      creates: "{{ easy_rsa_dir }}/pki/private/ca.key"
+
+- name: gen-req for server
+  shell: echo '' | sh easyrsa gen-req {{ servername }} nopass
+  args:
+      chdir: "{{ easy_rsa_dir }}"
+      creates: "{{ easy_rsa_dir }}/pki/private/{{ servername }}.key"
+  
+- name: sign-req for server
+  shell: echo 'yes' | sh easyrsa sign-req server {{ servername }}
+  args:
+      chdir: "{{ easy_rsa_dir }}"
+      creates: "{{ easy_rsa_dir }}/pki/issued/{{ servername }}.crt"
+  
+- name: gen-dh
+  shell: sh easyrsa gen-dh
+  args:
+      chdir: "{{ easy_rsa_dir }}"
+      creates: "{{ easy_rsa_dir }}/pki/dh.pem"
+
+- name: gen ta.key
+  shell: openvpn --genkey --secret ta.key
+  args:
+      chdir: "{{ easy_rsa_dir }}"
+      creates: "{{ easy_rsa_dir }}/ta.key"
+
+- name: Create server keys directory if it does not exist
+  file:
+    path: /etc/openvpn/{{ servername }}/keys
+    state: directory
+
+- name: Copy file with owner and permissions
+  copy:
+    remote_src: yes
+    src: '{{ item }}'
+    dest: '/etc/openvpn/{{ servername }}/keys/'
+    mode: 0640
+  with_items:
+    - '{{ easy_rsa_dir }}/pki/ca.crt'
+    - '{{ easy_rsa_dir }}/pki/private/{{ servername }}.key'
+    - '{{ easy_rsa_dir }}/pki/issued/{{ servername }}.crt'
+    - '{{ easy_rsa_dir }}/pki/dh.pem'
+    - '{{ easy_rsa_dir }}/ta.key'
+  notify:
+    - restart openvpn
+
+- name: Template for server config
+  template:
+    src: server.conf.j2
+    dest: '/etc/openvpn/{{ servername }}.conf'
+  notify:
+    - restart openvpn
+
+- name: Open ports for openvpn
+  firewalld:
+    port: "{{ ovpn_port }}/{{ proto }}"
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: Template for script add_ovpn_client.sh
+  template:
+    src: add_ovpn_client.sh.j2
+    dest: '/etc/openvpn/{{ servername }}/add_ovpn_client.sh'
+    mode: 750
+
+- name: Create clent configs directory if it does not exist
+  file:
+    path: /etc/openvpn/{{ servername }}/client_configs
+    state: directory
+#  register: output
+
+- name: enable ipv4_forward
+  sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    sysctl_set: yes
+    state: present
+    reload: yes
+
+- name: Add firewall rules for transit trafic
+  command: "{{ item }}"
+  loop:
+    - "firewall-cmd --direct --permanent --add-rule ipv4 filter FORWARD 0 -i eth0 -o tun0  -j ACCEPT"
+    - "firewall-cmd --direct --permanent --add-rule ipv4 filter FORWARD 0 -i tun0 -o eth0  -j ACCEPT"
+  register: firewall_result
+  changed_when: "firewall_result.stderr.find('ALREADY_ENABLED') < 0"
+  become: yes
+  when: ansible_distribution == 'CentOS' or ansible_distribution == 'Red Hat Enterprise Linux'
+
+- name: Reload firewall
+  command: "firewall-cmd --reload"
+  become: yes
+  when: firewall_result.changed and (ansible_distribution == 'CentOS' or ansible_distribution == 'Red Hat Enterprise Linux')
+
+#- debug: var=output

@@ -1,0 +1,18 @@
+---
+
+  - name: Check SELinux status
+    shell: getenforce
+    register: resultat
+   
+  - set_fact: selinux_status_output="{{ resultat.stdout }}"
+#   - debug: var=selinux_status_output
+
+   
+  - name: Servers name
+    shell: hostname
+    register: result
+    
+  - set_fact: hostname="{{ result.stdout }}"
+    
+  - debug: var=hostname
+    when: selinux_status_output  == "Enforcing"

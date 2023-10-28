@@ -1,0 +1,38 @@
+new_users:
+    - centos
+#    - user1
+#    - user2
+#    - dockuser
+docker_users: dockuser
+
+timezone: Europe/Kiev
+
+certbot_default_email: laspavel@gmail.com
+certbot_default_webroot: /usr/share/nginx/html/
+
+php_version: 7.2
+
+sysctl_conf: "standart"  # standart or highload
+mysql_root_password: __CHANGE_ME__
+
+proxy_env:
+      http_proxy: http://proxy-dev.store-plus.atbmarket.com:8080
+      https_proxy: http://proxy-dev.store-plus.atbmarket.com:8080
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+
+docker_vhosts:
+    - vname: myhost1.com
+      proxy_pass: http://localhost:8999
+
+    - vname: myhost2.com
+      proxy_pass: http://localhost:9999
+
+    - vname: myhost3.com
+      proxy_pass: http://localhost:3000
+
+web_vhosts:
+    - vname: myvhost4.com
+      homedir: /var/www/myhost4.com/
+
+    - vname: myvhost5.com
+      homedir: /var/www/myhost5.com/

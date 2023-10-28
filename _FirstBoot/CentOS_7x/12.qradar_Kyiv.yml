@@ -1,0 +1,11 @@
+---
+- name: QRADAR Playbook
+  hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars:
+    qradar_host: '10.1.24.20'
+  roles:
+    - role: qradar
+

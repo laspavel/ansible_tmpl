@@ -1,0 +1,86 @@
+---
+- name: install selinux-policy-devel
+  yum:
+    name: 
+      - selinux-policy-devel
+      - policycoreutils-devel
+      - deltarpm
+    update_cache: yes
+    state: present
+
+- name: Upgrade kernel
+  yum: 
+    name: kernel*
+    state: latest
+    
+- name: Unconditionally reboot the machine
+  reboot:
+    reboot_timeout: 180
+
+- name: Get system release
+  shell: uname -r
+  ignore_errors: yes
+  register: uname_result
+
+- name: install latest kernel-devel
+  yum:
+    name: 
+      - "kernel-devel-{{ uname_result.stdout }}"
+    update_cache: yes
+    state: latest
+
+- name: mkdir install Directory
+  file:
+    path: /root/eset
+    owner: root
+    group: root
+    state: directory
+  
+- name: Copy eset install file with owner and permissions
+  copy:
+    src: efs.x86_64.bin
+    dest: /root/eset/efs.x86_64.bin
+    owner: root
+    group: root
+    mode: 0775
+
+- name: Install ESET Antivirus
+  shell: cd /root/eset/ && ./efs.x86_64.bin -y -f -g
+
+- name: Copy eset install file with owner and permissions
+  copy:
+    src: "{{ LOCAL_CERT_PATH }}"
+    dest: /root/eset/agent.pfx
+    owner: root
+    group: root
+    mode: 0664
+
+- name: Copy eset install file with owner and permissions
+  copy:
+    src: "{{ LOCAL_CA_PATH }}"
+    dest: /root/eset/CA.der
+    owner: root
+    group: root
+    mode: 0664
+
+- name: Copy eset agent bin file with owner and permissions
+  copy:
+    src: "agent-linux-x86_64.sh"
+    dest: /root/eset/agent-linux-x86_64.sh
+    owner: root
+    group: root
+    mode: 0775
+    force: yes
+
+- name: Install ESET Agent
+  shell: cd /root/eset/ && ./agent-linux-x86_64.sh --skip-license --cert-path=/root/eset/agent.pfx --cert-auth-path=/root/eset/CA.der --cert-password={{ ERAA_CERT_PASSWORD }} --hostname={{ ERAA_SERVER }} --port={{ ERAA_PORT }}
+
+- name: Cleanup
+  file:
+    path: /root/eset
+    state: absent
+
+- name: Unconditionally reboot the machine
+  reboot:
+    reboot_timeout: 180
+

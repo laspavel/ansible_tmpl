@@ -1,0 +1,71 @@
+- name: Install zabbix repo.
+  dnf:
+     name: "{{ zabbix_repo_url}}"
+     state: present
+     update_cache: yes
+     disable_gpg_check: yes
+  register: install_status
+
+- name: clean dnf
+  shell: dnf clean all;
+  changed_when: no
+
+- name: install zabbix
+  dnf:
+    name:
+      - zabbix-agent
+      - zabbix-proxy-pgsql
+    state: latest
+
+- name: "PostgreSQL | Delegated | Create database"
+  postgresql_db:
+    name: "{{ zabbix_server_dbname }}"
+    port: "{{ zabbix_server_dbport }}"
+    state: present
+  become: yes
+  become_user: postgres
+  register: database_creation
+
+- name: "PostgreSQL | Delegated | Create database user"
+  postgresql_user:
+    db: "{{ zabbix_server_dbname }}"
+    name: "{{ zabbix_server_dbuser }}"
+    password: "md5{{ (zabbix_server_dbpassword + zabbix_server_dbuser)|hash('md5') }}"
+    port: "{{ zabbix_server_dbport }}"
+    priv: ALL
+    state: present
+    encrypted: yes
+  become: yes
+  become_user: postgres
+  
+
+- name: load zabbix db
+  shell: zcat /usr/share/doc/zabbix-server-pgsql*/schema.sql.gz | sudo -u zabbix psql {{ zabbix_server_dbname }}
+  when: database_creation.changed
+
+  
+- name: Open ports for zabbix
+  firewalld:
+    port: "{{ item }}/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+  with_items:
+    - 10050
+    - 10051
+
+- name: start and enabled services
+  systemd:
+    state: started
+    enabled: yes
+    name: '{{ item }}'
+  with_items:
+    - zabbix-proxy
+
+- name: Template configuration file for /etc/zabbix/zabbix_proxy.conf
+  template:
+    src: zabbix_proxy.conf.j2
+    dest: /etc/zabbix/zabbix_proxy.conf
+  notify:
+    - restart zabbix-proxy
+

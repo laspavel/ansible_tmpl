@@ -1,0 +1,9 @@
+---
+
+- name: Configure SysCtl
+#  import_tasks: "sysctl_{{ sysctl_conf }}.yml"
+  import_tasks: "sysctl.yml"
+
+- name: Configure SysCtl2
+#  import_tasks: "sysctl_{{ sysctl_conf }}.yml"
+  import_tasks: "sysctl_configure.yml"

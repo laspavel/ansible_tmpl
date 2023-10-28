@@ -1,0 +1,9 @@
+---
+- hosts: zabbix_pg
+  remote_user:
+    root
+  roles:
+   - backup
+  environment: "{{ proxy_env }}"
+  
+#tags: reconfigure; clean; backup;

@@ -1,0 +1,142 @@
+---
+- name: Check link status
+  shell: "/opt/nessus_agent/sbin/nessuscli agent status; true"
+  register: nessus_link_status
+  tags: always
+
+- name: install Nesus Agent
+  vars:
+    linked_marker: "Linked to: {{ Tenable_host }}"
+  import_tasks: install_agent.yml
+  when: "nessus_link_status.stdout.find(linked_marker) == -1"
+  tags:
+    - install
+
+- name: Start service nessusagent (RedHat)
+  service:
+    name: nessusagent
+    state: started
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - reconfigure
+    - install
+
+- name: Start service nessusagent (Debian)
+  shell: "/etc/init.d/nessusagent start"
+  when: ansible_os_family == 'Debian'
+  tags:
+    - reconfigure
+    - install
+
+- name: Configure Nesus Agent
+  shell: "/opt/nessus_agent/sbin/nessuscli fix --set {{ item.key }}='{{ item.value }}'"
+  with_dict: "{{ Tenable_settings }}"
+  tags:
+    - reconfigure
+    - install
+
+#- name: Unlink Nesus Agent
+#  vars:
+#    linked_marker: "Linked to: {{ Tenable_host }}"
+#  shell: "/opt/nessus_agent/sbin/nessuscli agent unlink"
+#  when: "nessus_link_status.stdout.find(linked_marker) != -1"
+##  when: "'Linked to: {{ Tenable_host }}' in nessus_link_status.stdout"
+#  tags:
+#    - install
+#    - uninstall
+
+- name: Stop service nessusagent (RedHat)
+  service:
+    name: nessusagent
+    state: stopped
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - uninstall
+
+
+
+
+- name: Link Nessus Agent to tenable
+  shell: "/opt/nessus_agent/sbin/nessuscli agent link --key={{ Tenable_X_Key }} --groups={{ Tenable_groups }} --host={{ Tenable_host }} --port={{ Tenable_port }}"
+  tags:
+    - install
+
+- name: Stop service nessusagent (RedHat)
+  service:
+    name: nessusagent
+    state: stopped
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - reconfigure
+    - install
+
+- name: Start service nessusagent (RedHat)
+  service:
+    name: nessusagent
+    state: started
+  when: ansible_os_family == 'RedHat'
+  tags:
+    - reconfigure
+    - install
+
+- name: Stop service nessusagent (Debian)
+  shell: "/etc/init.d/nessusagent stop"
+  when: ansible_os_family == 'Debian'
+  tags:
+    - reconfigure
+    - install
+
+- name: Start service nessusagent (Debian)
+  shell: "/etc/init.d/nessusagent start"
+  when: ansible_os_family == 'Debian'
+  tags:
+    - reconfigure
+    - install
+
+- name: get nessusagent package (RedHat)
+  shell: "rpm -qa | grep -i NessusAgent"
+  register: result
+  when: ansible_os_family == 'RedHat'
+  args:
+    warn: false
+  tags:
+    - uninstall
+    - never
+
+- name: remove nessusagent package (RedHat)
+  shell: "rpm -e {{ item }}"
+  loop: "{{ result.stdout_lines }}"
+  when: ansible_os_family == 'RedHat'
+  args:
+    warn: false
+  tags:
+    - uninstall
+    - never
+
+- name: get nessusagent package (Debian)
+  shell: "dpkg -l | grep -i NessusAgent"
+  register: result
+  when: ansible_os_family == 'Debian'
+  args:
+    warn: false
+  tags:
+    - uninstall
+    - never
+
+- name: remove nessusagent package (Debian)
+  shell: "dpkg -r {{ item }}"
+  loop: "{{ result.stdout_lines }}"
+  when: ansible_os_family == 'Debian'
+  args:
+    warn: false
+  tags:
+    - uninstall
+    - never
+
+- name: remove config folder nessusagent
+  file:
+    state: absent
+    path: /opt/nessus_agent
+  tags:
+    - uninstall
+    - never

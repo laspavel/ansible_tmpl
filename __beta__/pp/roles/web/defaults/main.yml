@@ -1,0 +1,37 @@
+root_path: /var/www
+rms_path: '//192.168.121.226/rms'
+rms_user: rmsuser
+rms_pass: '11111111'
+
+oebs_path: '//192.168.121.226/oebs'
+oebs_user: oebsuser
+oebs_pass: '11111111'
+
+#/etc/php-fpm.d/www.conf
+php_user: nginx
+php_group: nginx
+pm: dynamic
+pm_max_children: 1000
+pm_start_servers: 325
+pm_min_spare_servers: 150
+pm_max_spare_servers: 500
+pm_max_requests: 500
+pm_process_idle_timeout: 30s;
+session_save_handler: Redis
+session_save_path: 'tcp://127.0.0.1:6379'
+
+#php.ini
+max_execution_time: 300
+max_input_time: 600
+max_input_vars: 200000000
+memory_limit: -1
+upload_max_filesize: 50M
+max_file_uploads: 200
+display_errors: Off
+session_gc_maxlifetime: 21600
+post_max_size: 100M
+
+ssh_user: root
+
+cert: supplier.atbmarket.com.crt
+key: supplier.atbmarket.com.key

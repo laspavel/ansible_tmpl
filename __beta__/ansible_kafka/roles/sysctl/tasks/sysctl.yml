@@ -1,0 +1,11 @@
+---
+
+###################### SYSCTL.CONF ############################
+
+- name: vm.max_map_count=262144  => sysctl.conf
+  sysctl:
+    name: vm.max_map_count
+    value: '262144'
+    sysctl_set: yes
+
+###################### / SYSCTL.CONF ############################

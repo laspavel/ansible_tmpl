@@ -1,0 +1,92 @@
+---
+- name: get hosts facts
+  hosts: all
+  become: true
+  remote_user: root
+  gather_facts: true
+  tasks:
+  - name: Gather info
+    setup:
+  tags: 
+    - always
+
+- name: install/prepare k8s nodes for Rancher
+  hosts: mycluster
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: disable_filewall
+    - role: disable_swap
+    - role: grub-reconf
+    - role: ca-certificates
+    - role: add_rke_dns
+    - role: sysctld
+    - role: rke_docker_ol8
+  environment: "{{ proxy_env }}"
+  vars_files:
+    - vars.yml
+  tags: 
+    - prepare
+    - all
+
+- name: RUN force clean cluster
+  hosts: mycluster
+  become: true
+#  remote_user: root
+  gather_facts: false
+  vars_files:
+    - vars.yml
+  tasks:
+  - name: clean cluster
+    shell: "{{ rke_cluster_bin }} remove --force --config {{ rke_cluster_config }} && rm -rf {{ cluster_files_dir }}/*"
+    args:
+      chdir: "{{ cluster_files_dir }}"
+    delegate_to: localhost
+    run_once: true
+  - name: clean cluster files
+    shell: "rm -rf {{ item }}/*"
+    args:
+      creates: "{{ item }}"
+    with_items:
+    - /etc/kubernetes/ssl
+    - /var/lib/etcd
+    - /etc/cni
+    - /opt/cni
+    - /var/run/calico
+  - name: Reboot node
+    reboot:
+      reboot_timeout: 120
+  tags:
+  - clean
+  - never
+
+- name: install a k8s cluster with rke and deploy Rancher Control Plane
+  hosts: localhost
+  become: true
+  remote_user: root
+  gather_facts: false
+  roles:
+    - role: rke_rancher_clusters
+  vars_files:
+    - vars.yml
+  tags: 
+    - cluster
+    - all
+
+- name: Deploy Rancher and K8S utilites to Bastion Host
+  hosts: bastion
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: ca-certificates
+    - role: rke_docker_ol8
+    - role: rke_bastion
+  environment: "{{ proxy_env }}"
+  vars_files:
+    - vars.yml
+  tags: 
+    - bastion
+    - all
+    - cluster

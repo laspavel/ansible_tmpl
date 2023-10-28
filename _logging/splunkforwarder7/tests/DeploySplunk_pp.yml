@@ -1,0 +1,10 @@
+---
+- name: HAPlaybook POSPlus
+  hosts: splunk_pp
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/pp.yml
+  roles:
+    - role: splunkforwarder7

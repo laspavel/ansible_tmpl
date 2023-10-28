@@ -1,0 +1,14 @@
+---
+- name: Install Nginx config {{ item.vname }}
+  become: true
+  template:
+    src: templates/vhost.conf.j2
+    dest: "/etc/nginx/conf.d/{{ item.vname }}.conf"
+    force: yes
+    owner: root
+    group: root
+    mode: '644'
+  with_items: "{{ docker_vhosts }}"
+  when: (vhosts is defined)
+
+    

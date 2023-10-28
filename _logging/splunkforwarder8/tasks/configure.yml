@@ -1,0 +1,40 @@
+---
+- name: Copy inputs file
+  template:
+    src: inputs.conf.j2
+    dest: /opt/splunkforwarder/etc/system/local/inputs.conf
+    backup: yes
+  notify:
+    - Restart splunk
+
+- name: Copy outputs file
+  template:
+    src: outputs.conf.j2
+    dest: /opt/splunkforwarder/etc/system/local/outputs.conf
+    backup: yes
+  notify:
+    - Restart splunk
+
+- name: Copy deployment client file
+  template:
+    src: deploymentclient.conf.j2
+    dest: /opt/splunkforwarder/etc/system/local/deploymentclient.conf
+    backup: yes
+  notify:
+    - Restart splunk
+
+- name: Copy user-seed file
+  template:
+    src: user-seed.conf.j2
+    dest: /opt/splunkforwarder/etc/system/local/user-seed.conf
+    backup: yes
+  notify:
+    - Restart splunk
+
+- name: Start splunk
+  shell: /opt/splunkforwarder/bin/splunk start --accept-license
+  ignore_errors: yes 
+  
+- name: Add splunk to startup
+  shell: /opt/splunkforwarder/bin/splunk enable boot-start
+  ignore_errors: yes 

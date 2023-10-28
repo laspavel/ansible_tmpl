@@ -1,0 +1,10 @@
+- hosts: all
+  remote_user: root
+  roles:
+    - qradar
+    
+#- hosts: qradar_nginx
+#  remote_user: root
+#  roles:
+#    - qradar_nginx
+

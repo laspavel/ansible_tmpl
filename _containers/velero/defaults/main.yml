@@ -1,0 +1,12 @@
+docker_user: centos
+velero_ver: "v1.5.2"
+velero_plugin_for_aws_ver: "v1.7.0"
+aws_access_key_id: "xxxxxxxxxxxxxxxxxxxx"
+aws_secret_access_key: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+velero_config: "/home/{{ docker_user }}/velero_config"
+velero_ttl: "336h0m0s"
+velero_schedule: "*/30 * * * *"
+velero_taskname: "backup-example"
+s3Url: "http://minio.example.com:9000"
+bucket: "backup-example2"
+kube_config: "/home/{{ docker_user }}/.kube/kube_config_config-cluster_rancher.yml"

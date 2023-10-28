@@ -1,0 +1,11 @@
+---
+- hosts: ha
+  remote_user:
+    root
+  roles:
+   - ha_https
+#  vars: 
+#    proxy_env:
+#      http_proxy: http://tz-proxy-test.atbmarket.com:9999
+#      https_proxy: http://tz-proxy-test.atbmarket.com:9999
+#      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16

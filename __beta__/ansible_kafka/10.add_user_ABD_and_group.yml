@@ -1,0 +1,54 @@
+---
+- hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: true
+
+  vars:
+    # created with:
+    # python -c 'import crypt; print crypt.crypt("This is my Password", "$1$SomeSalt$")'
+
+##    uusername: asu
+    # pass - uzaemai3aeT7
+    # password:  $6$mysecretsalt$rezxsnh2VhLFgGzFpSkQKLNZXJItA43zqQwR7SiMuxN7F8VFF.2NKHfYBDhqStgnGOQGtgzVDDULSv2qkQpU31
+##    password: "{{ 'uzaemai3aeT7' | password_hash('sha512') }}"
+
+    uusername: abd
+    password: "{{ 'y7kPGjH7' | password_hash('sha512') }}"
+
+  tasks:
+#    - name: Wait for ssh to be up
+#      become: false
+#      wait_for:
+#        port: 22
+#        delay: 5
+#        connect_timeout: 5
+#        timeout: 360
+#        host: "{{ ansible_host }}"
+#      delegate_to: localhost
+
+    - name: Creating user "{{ uusername }}" with admin access for CentOS 7
+      user:
+        name: "{{ uusername }}"
+        password: "{{ password }}"
+        groups: wheel
+        append: yes
+      when: ansible_distribution == 'CentOS' and ansible_distribution_major_version == '7'
+
+    - name: Creating user "{{ uusername }}" with admin access for Debian
+      user:
+        name: "{{ uusername }}"
+        password: "{{ password }}"
+        shell: /bin/bash
+        groups: sudo
+        append: yes
+      when: ansible_distribution == 'Debian' and ansible_distribution_major_version == '9'
+
+#    - name: Expiring password for user "{{ uusername }}"
+#      shell: chage -d 0 "{{ uusername }}"
+
+#    - name: Final greeting
+#      pause:
+#        seconds: 1
+#        echo: false
+#        prompt: "Finish !"

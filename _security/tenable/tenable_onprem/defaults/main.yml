@@ -1,0 +1,8 @@
+Tenable_X_Key: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+Tenable_agent_version: "10.2.0"
+Tenable_groups: "EXAMPLE-LINUX"
+Tenable_host: "ib-tenable-am.example.com"
+Tenable_port: "8834"
+Tenable_settings:
+    ms_proxy: "false"
+

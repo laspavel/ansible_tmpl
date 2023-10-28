@@ -1,0 +1,448 @@
+#'You are going to configure SQUID proxy'
+#  - 'Prerequisites and Requirements:'
+#              - '- Configure hostname and IP settings'
+#              - '- Register DNS name'
+#                   Add-DnsServerResourceRecordA -Name "HOSTNAME" -ZoneName "atbmarket.com" -IPv4Address "IP" -CreatePtr
+#              - '- Create Active Directory user'
+#              - '- Create keytab and place it to files/keytabs/hostname.keytab'
+#                   ktpass -princ HTTP/squid-main-p03.atbmarket.com@ATBMARKET.COM -mapuser ATBMARKET\squid-main-p03 -pass USER_PASS_HERE -crypto All -ptype KRB5_NT_PRINCIPAL -out C:\Users\adm.kalinichenko\Desktop\squid-main-p03.keytab
+#              - '- Provide pass-through internet access'
+#              - '- Add allow host to rsync server'
+
+
+- hosts: 172.16.72.105
+  user: root
+
+  vars_prompt:
+    - name: "ad_user"
+      prompt: "Active Directory username to join domain (ex: adm.kalinichenko)"
+      private: no
+
+    - name: "ad_passwd"
+      prompt: "Password"
+      private: yes
+      unsafe: yes
+
+    - name: "squid_passwd"
+      prompt: "Password for Squid Active Directory user"
+      private: yes
+      unsafe: yes
+
+  tasks:
+
+    - name: Hostname check
+      pause:
+          prompt: "Hostname is {{ansible_hostname}}. Is it OK? (yes/no)"
+      register: confirm_hostname
+
+    - name: Fail if hostname is incorrect
+      fail: msg="Change hostname and run playbook again"
+      when: not confirm_hostname.user_input | bool
+
+    - name: Check if keytab exists
+      delegate_to: localhost
+      stat:
+           path=files/keytabs/{{ansible_hostname}}.keytab
+      register: keytab
+
+    - name: Fail if keytab does not exists
+      fail: msg="Create keytab for {{ansible_hostname}} and place it to files/keytabs/{{ansible_hostname}}.keytab"
+      when: not keytab.stat.exists
+
+    - name: Disable SELinux
+      ansible.posix.selinux:
+          state: disabled
+
+    - name: Copy proxy.atbmarket.com root CA
+      copy:
+          src: files/proxy.atbmarket.com_CA.crt
+          dest: /etc/pki/ca-trust/source/anchors
+          owner: root
+          group: root
+          mode: 0644
+
+    - name: Update trusted root CA
+      shell: /bin/update-ca-trust
+
+    - name: Check if proxy set for yum
+      shell: grep -c "^proxy=" /etc/yum.conf || true
+      register: test_yum_proxy
+
+    - name: Add proxy to yum.conf
+      lineinfile:
+          dest: /etc/yum.conf
+          line: proxy=http://squid-dn:123456Aa@proxy.atbmarket.com:8080
+      when: test_yum_proxy.stdout == "0"
+
+    - name: Enable EPEL and SCL Repos on CentOS 7
+      yum:
+          name: ['epel-release', 'centos-release-scl']
+          state: latest
+      become: True
+
+    - name: Add local Squid Repo
+      yum_repository:
+          name: Squid_Local
+          description: Local Squid repo
+          baseurl: http://tz-squid-ha.atbmarket.com/repo/centos/$releasever/$basearch/
+          gpgcheck: no
+          enabled: yes
+          proxy: _none_
+
+    - name: Upgrade all packages
+      yum:
+          name: '*'
+          state: latest
+
+    - name: Reboot
+      shell: "sleep 5 && reboot"
+      async: 1
+      poll: 0
+
+    - name: Wait for the reboot to complete
+      wait_for_connection:
+        connect_timeout: 20
+        sleep: 5
+        delay: 60
+        timeout: 300
+
+    - name: Install packages
+      yum:
+          name: ['mc', 'wget', 'squid', 'squid-helpers', 'samba-client-libs', 'samba-client', 'samba-winbind-modules', 'samba', 'samba-common-libs', 'samba-common-tools', 'samba-winbind', 'samba-winbind-clients', 'samba-common', 'samba-libs', 'krb5-workstation', 'krb5-libs', 'psmisc', 'splunkforwarder', 'glibc.i686', 'ed', 'httpd', 'rsync', 'hyperv-daemons', 'htop', 'rh-haproxy18-haproxy', 'rh-haproxy18-haproxy-syspaths', 'telnet', 'iotop', 'iftop', 'net-tools']
+          state: latest
+          update_cache: True
+
+    - name: "Copy WPAD config"
+      copy:
+          src: files/proxy-config.dat
+          dest: /var/www/html/
+
+    - name: "Copy HAProxy config"
+      copy:
+          src: files/haproxy.cfg
+          dest: /etc/opt/rh/rh-haproxy18/haproxy/
+
+    - name : "Enable Splunk Boot-StartAgent"
+      shell: /opt/splunkforwarder/bin/splunk enable boot-start --accept-license --answer-yes --no-prompt
+
+    - name: Change Splunk outputs.conf
+      ansible.builtin.template:
+          src: templates/outputs.conf.j2
+          dest: /opt/splunkforwarder/etc/system/local/outputs.conf
+          owner: splunk
+          group: splunk
+          mode: '0644'
+
+    - name: Change Splunk inputs.conf
+      ansible.builtin.template:
+          src: templates/inputs.conf.j2
+          dest: /opt/splunkforwarder/etc/system/local/inputs.conf
+          owner: splunk
+          group: splunk
+          mode: '0644'
+
+    - name: "Copy ESET Agent"
+      copy:
+          src: files/eset/agent-linux-8.0.2216.0-x86_64.sh
+          dest: /root/squid_setup/
+          mode: a+x
+
+    - name: "Copy ESET Agent Cert"
+      copy:
+          src: files/eset/agent_cert.pfx
+          dest: /root/squid_setup/
+
+    - name: "Copy ESET Cert"
+      copy:
+          src: files/eset/cert.cer
+          dest: /root/squid_setup/
+
+    - name : "Install ESET Agent"
+      shell: bash /root/squid_setup/agent-linux-8.0.2216.0-x86_64.sh --skip-license --cert-path=/root/squid_setup/agent_cert.pfx --cert-auth-path=/root/squid_setup/cert.cer --hostname=172.16.68.11 --port=2222
+
+    - name: "Copy ESET Gateway"
+      copy:
+          src: files/eset/esets-4.5.16.0.x86_64.rpm.bin
+          dest: /root/squid_setup/
+          mode: a+x
+
+    - name : "Install ESET Agent"
+      shell: bash /root/squid_setup/esets-4.5.16.0.x86_64.rpm.bin --skip-license
+
+    - name: "Copy ESET Gateway License"
+      copy:
+          src: files/eset/ESET_GW_2022.lic
+          dest: /root/squid_setup/
+
+    - name : "Install ESET Gateway License"
+      shell: /opt/eset/esets/sbin/esets_lic --import=/root/squid_setup/ESET_GW_2022.lic
+
+    - name: "Copy ESET config"
+      copy:
+          src: files/eset/esets.cfg
+          dest: /etc/opt/eset/esets/
+
+    - name: Change /etc/samba/smb.conf
+      ansible.builtin.template:
+          src: templates/smb.conf.j2
+          dest: /etc/samba/smb.conf
+          owner: root
+          group: root
+          mode: '0644'
+
+    - name: Change /etc/krb5.conf
+      ansible.builtin.template:
+          src: templates/krb5.conf.main.j2
+          dest: /etc/krb5.conf
+          owner: root
+          group: root
+          mode: '0644'
+      when: ansible_default_ipv4.address | ipaddr('10.0.6.0/24') | ipaddr('bool')
+
+    - name: Change /etc/krb5.conf
+      ansible.builtin.template:
+          src: templates/krb5.conf.kyiv.j2
+          dest: /etc/krb5.conf
+          owner: root
+          group: root
+          mode: '0644'
+      when: ansible_default_ipv4.address | ipaddr('10.1.6.0/24') | ipaddr('bool')
+
+    - name: Change /etc/krb5.conf
+      ansible.builtin.template:
+          src: templates/krb5.conf.kyiv.j2
+          dest: /etc/krb5.conf
+          owner: root
+          group: root
+          mode: '0644'
+      when: ansible_default_ipv4.address | ipaddr('172.16.72.0/24') | ipaddr('bool')
+
+    - name: Change /etc/sysctl.conf
+      ansible.builtin.template:
+          src: templates/sysctl.conf.j2
+          dest: /etc/sysctl.conf
+          owner: root
+          group: root
+          mode: '0644'
+
+    - name: Change /etc/security/limits.conf
+      ansible.builtin.template:
+          src: templates/limits.conf.j2
+          dest: /etc/security/limits.conf
+          owner: root
+          group: root
+          mode: '0644'
+
+    - name: Change /usr/lib/systemd/system/squid.service
+      ansible.builtin.template:
+          src: templates/squid.service.j2
+          dest: /usr/lib/systemd/system/squid.service
+          owner: root
+          group: root
+          mode: '0644'
+
+    - name : "Create SSL_DB directory"
+      shell: /usr/lib64/squid/security_file_certgen -c -s /var/lib/ssl_db -M 4MB
+
+    - name: Change SSL_DB owner
+      file:
+          dest: /var/lib/ssl_db/
+          owner: squid
+          group: squid
+          recurse: yes
+
+    - name: Change /etc/nsswitch.conf passwd
+      ansible.builtin.lineinfile:
+          path: /etc/nsswitch.conf
+          regexp: '^passwd\:     files sss$'
+          line: 'passwd:     files sss winbind'
+
+    - name: Change /etc/nsswitch.conf shadow
+      ansible.builtin.lineinfile:
+          path: /etc/nsswitch.conf
+          regexp: '^shadow\:     files sss$'
+          line: 'shadow:     files sss winbind'
+
+    - name: Change /etc/nsswitch.conf group
+      ansible.builtin.lineinfile:
+          path: /etc/nsswitch.conf
+          regexp: '^group\:      files sss$'
+          line: 'group:      files sss winbind'
+
+    - name: Run systemctl daemon-reload
+      ansible.builtin.systemd:
+          daemon_reload: yes
+
+#    - name: Change /etc/squid/squid.conf
+#      ansible.builtin.template:
+#          src: templates/squid.conf.j2
+#          dest: /etc/squid/squid.conf
+#          owner: root
+#          group: root
+#          mode: '0644'
+
+    - name: "Copy SQUID directory"
+      copy:
+          src: files/squid/
+          dest: /etc/squid/
+          directory_mode: yes
+
+    - name: "Copy rsyslog directory"
+      copy:
+          src: files/rsyslog/
+          dest: /etc/rsyslog.d/
+          directory_mode: yes
+
+    - name: "Copy logrotate directory"
+      copy:
+          src: files/logrotate/
+          dest: /etc/logrotate.d/
+          directory_mode: yes
+
+    - name: "Copy keytab"
+      copy:
+          src: files/keytabs/{{ ansible_hostname }}.keytab
+          dest: /etc/squid/
+          owner: root
+          group: root
+          mode: '0644'
+
+    - name: Set LDAP pass for Squid Basic Auth
+      ansible.builtin.lineinfile:
+          path: /etc/squid/ldappass.txt
+          line: "{{ squid_passwd }}"
+          create: yes
+          owner: root
+          group: root
+          mode: '0644'
+
+    - name: Create target directory
+      file:
+        path=/etc/tools
+        state=directory
+        mode=0700
+
+    - name: Create copy_squid_logs script
+      ansible.builtin.template:
+        src: templates/copy_squid_logs.sh.j2
+        dest: /etc/tools/copy_squid_logs.sh
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Create zabbix_check script
+      ansible.builtin.template:
+        src: templates/zabbix_check.sh.j2
+        dest: /etc/tools/zabbix_check.sh
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Set RSYNC pass
+      ansible.builtin.lineinfile:
+        path: /etc/rsyncd.scrt
+        line: "DrVVsn5h2xxQ"
+        create: yes
+        owner: root
+        group: root
+        mode: '0600'
+
+    - name: Create crontab entry copy_squid_logs
+      ansible.builtin.cron:
+        name: "copy_squid_logs"
+        cron_file: "/etc/crontab"
+        user: root
+        minute: "2"
+        job: "/etc/tools/copy_squid_logs.sh"
+
+    - name: Create crontab entry zabbix_check
+      ansible.builtin.cron:
+        name: "zabbix_check"
+        cron_file: "/etc/crontab"
+        user: root
+        minute: "*/10"
+        job: "/etc/tools/zabbix_check.sh"
+
+    - name: Open SSH 22 port
+      ansible.posix.firewalld:
+          port: 22/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open http 80 port
+      ansible.posix.firewalld:
+          port: 80/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open http 81 port
+      ansible.posix.firewalld:
+          port: 81/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open SNMP 3401 port
+      ansible.posix.firewalld:
+          port: 3401/udp
+          permanent: yes
+          state: enabled
+
+    - name: Open Squid 8080 port
+      ansible.posix.firewalld:
+          port: 8080/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open HAProxy 8081 port
+      ansible.posix.firewalld:
+          port: 8081/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open Zabbix 10050 port
+      ansible.posix.firewalld:
+          port: 10050/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open ESET 9999 port
+      ansible.posix.firewalld:
+          port: 9999/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Enable Squid service
+      ansible.builtin.systemd:
+          name: squid
+          enabled: yes
+
+    - name: Enable winbind service
+      ansible.builtin.systemd:
+          name: winbind
+          enabled: yes
+
+    - name: Enable ESETs service
+      ansible.builtin.systemd:
+          name: esets
+          enabled: yes
+
+    - name: Enable ERAagent service
+      ansible.builtin.systemd:
+          name: eraagent
+          enabled: yes
+
+    - name: Enable Apache service
+      ansible.builtin.systemd:
+          name: httpd
+          enabled: yes
+
+    - name: Enable HAProxy service
+      ansible.builtin.systemd:
+          name: haproxy
+          enabled: yes
+
+    - name: Join to domain
+      shell: net ads join ATBMARKET.COM -U '{{ ad_user }}'%'{{ ad_passwd }}'
+
+    - name: Reboot system
+      reboot:

@@ -1,0 +1,9 @@
+---
+- hosts: rancher
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Unconditionally reboot the machine
+      reboot:
+        reboot_timeout: 120

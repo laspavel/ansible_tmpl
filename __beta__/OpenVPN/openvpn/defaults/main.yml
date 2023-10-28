@@ -1,0 +1,14 @@
+servername: server
+server_address: '{{ external_server_ip }}'
+easy_rsa_dir: /etc/openvpn/{{ servername }}/easy-rsa
+proto: udp
+proto_ver: 4
+dev: tun
+ovpn_port: 1194
+external_server_ip: 1.1.1.1
+vpn_net: '10.111.0.0 255.255.255.0'
+server_nets: 
+  - '10.112.0.0 255.255.255.0'
+  - '10.113.0.0 255.255.255.0'
+  - '10.114.0.0 255.255.255.0'
+metric: 300

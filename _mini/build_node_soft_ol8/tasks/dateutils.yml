@@ -1,0 +1,5 @@
+---
+- name: Install dateutils package
+  yum:
+    name: dateutils
+    state: present

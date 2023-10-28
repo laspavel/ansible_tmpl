@@ -1,0 +1,9 @@
+*.key
+*.crt
+*.pem
+id_rsa.pub
+dist/
+.idea/
+.DS_Store
+Thumbs.db
+_not_tested/squid1_with_AD_\[R\]/

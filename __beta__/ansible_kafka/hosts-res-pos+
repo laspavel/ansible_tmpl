@@ -1,0 +1,31 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+   ansible_user=root
+   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+   proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+
+[ha:vars]
+#PS-HA-KYIV-PCL [10.1.6.223]
+#VRRPD settings
+virtual_router_id=56
+virtual_ip=10.1.6.223/23
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+
+[ha]
+ps-ha-kyiv-p01  ansible_host=10.1.6.157 ip=10.1.6.157
+ps-ha-kyiv-p02  ansible_host=10.1.6.158 ip=10.1.6.158
+
+[rke-cli]
+
+[rke-master]
+
+[rke-worker]
+ps-k8w-kyiv-p01 ansible_host=10.1.6.234 ip=10.1.6.234
+ps-k8w-kyiv-p02 ansible_host=10.1.6.235 ip=10.1.6.235
+ps-k8w-kyiv-p03 ansible_host=10.1.6.236 ip=10.1.6.236
+ps-k8w-kyiv-p04 ansible_host=10.1.6.237 ip=10.1.6.237
+ps-k8w-kyiv-p05 ansible_host=10.1.6.238 ip=10.1.6.238
+ps-k8w-kyiv-p06 ansible_host=10.1.6.239 ip=10.1.6.239
+ps-k8w-kyiv-p07 ansible_host=10.1.6.240 ip=10.1.6.240

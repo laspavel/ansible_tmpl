@@ -1,0 +1,8 @@
+---
+- name: Sysctl configure
+  sysctl:
+    name: fs.inotify.max_user_instances
+    value: '524288'
+    reload: yes
+    state: present
+    sysctl_file: /etc/sysctl.conf

@@ -1,0 +1,29 @@
+---
+- hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Wait for ssh to be up
+      become: false
+      wait_for:
+        port: 22
+        delay: 5
+        connect_timeout: 5
+        timeout: 10
+        host: "{{ ansible_host }}"
+      delegate_to: localhost
+
+    - name: Add rsa key to root's
+      authorized_key:
+        user: root
+        state: present
+        key: "{{ lookup('file', 'ssh-key/id_rsa.pub') }}"
+        path: /root/.ssh/authorized_keys
+        manage_dir: no
+
+    - name: Final greeting
+      pause:
+        seconds: 1
+        echo: false
+        prompt: "Finish !"

@@ -1,0 +1,53 @@
+---
+- name: Retrieve Velero binary archive and repack it
+  unarchive:
+    src: "https://github.com/vmware-tanzu/velero/releases/download/{{ velero_ver }}/velero-{{ velero_ver }}-linux-amd64.tar.gz"
+    dest: "/tmp/"
+    remote_src: yes
+    mode: 0777
+  changed_when: false
+  check_mode: no
+
+- name: Copy Velero binary file to /usr/bin
+  copy:
+    src: "/tmp/velero-{{ velero_ver }}-linux-amd64/velero"
+    dest: /usr/bin/velero
+    remote_src: yes
+    owner: root
+    group: root
+    mode: 0755
+
+- name: Create Velero Config
+  template:
+    src: velero_config.j2
+    dest: "{{ velero_config }}"
+    mode: 0666
+  changed_when: false
+
+- name: Delete old Velero namespaces
+  shell: "kubectl delete namespace velero"
+  ignore_errors: true
+  environment:
+    - KUBECONFIG: "{{ kube_config }}"
+
+- name: Start Velero Deploy
+  shell: "velero install --provider aws --plugins velero/velero-plugin-for-aws:{{ velero_plugin_for_aws_ver }} --velero-pod-cpu-limit 1000m --velero-pod-cpu-request 500m --velero-pod-mem-limit 512Mi --velero-pod-mem-request 256Mi --bucket {{ bucket }} --backup-location-config region=minio,s3ForcePathStyle=\"true\",s3Url={{ s3Url }} --snapshot-location-config region=minio --secret-file {{ velero_config }}"
+  environment:
+    - KUBECONFIG: "{{ kube_config }}"
+
+- name: Delete old Velero schedule
+  shell: "velero schedule delete {{ velero_taskname }} --confirm"
+  ignore_errors: true
+  environment:
+    - KUBECONFIG: "{{ kube_config }}"
+
+- name: Create Velero schedule
+  shell: "velero schedule create {{ velero_taskname }} --schedule=\"{{ velero_schedule }}\" --ttl {{ velero_ttl }}"
+  ignore_errors: true
+  environment:
+    - KUBECONFIG: "{{ kube_config }}"
+
+- name: Remove old download files
+  file:
+    path: "/tmp/velero-{{ velero_ver }}-linux-amd64"
+    state: absent

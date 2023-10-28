@@ -1,0 +1,26 @@
+function FindProxyForURL(url, host)
+{
+      if (isPlainHostName(host))
+         return "DIRECT";
+      if (shExpMatch(url, "http://oebs.atbmarket.com:8080"))
+	 return "DIRECT";
+      if (shExpMatch(url, "*.atbmarket.com"))
+	 return "DIRECT";
+      if (isInNet(host, "172.16.0.0", "255.240.0.0"))
+         return "DIRECT";
+      if (isInNet(dnsResolve(host), "127.0.0.0", "255.255.255.0"))
+         return "DIRECT";
+      if (isInNet(host, "10.0.0.0", "255.0.0.0"))
+         return "DIRECT";
+      if (isInNet(host, "192.168.0.0", "255.255.0.0"))
+          return "DIRECT";
+ 
+      else if (shExpMatch(url, "http:*"))
+         return "PROXY squid-kiv2.atbmarket.com:8080";
+      else if (shExpMatch(url, "https:*"))
+         return "PROXY squid-kiv2.atbmarket.com:8080";
+      else if (shExpMatch(url, "ftp:*"))
+         return "PROXY squid-kiv2.atbmarket.com:8080";
+      return "DIRECT";
+}
+

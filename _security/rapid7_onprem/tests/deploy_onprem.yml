@@ -1,0 +1,9 @@
+---
+- name: RAPID7 DEPLOY
+  hosts: WAVE1
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: rapid7_onprem
+

@@ -1,0 +1,236 @@
+#'You are going to configure EX haproxy'
+
+- hosts: 10.1.6.210
+  user: root
+
+  tasks:
+    - name: Hostname check
+      pause:
+          prompt: "Hostname is {{ansible_hostname}}. Is it OK? (yes/no)"
+      register: confirm_hostname
+
+    - name: Fail if hostname is incorrect
+      fail: msg="Change hostname and run playbook again"
+      when: not confirm_hostname.user_input | bool
+
+    - name: Disable SELinux
+      ansible.posix.selinux:
+          state: disabled
+
+    - name: Copy proxy.atbmarket.com root CA
+      copy:
+          src: files/proxy.atbmarket.com_CA.crt
+          dest: /etc/pki/ca-trust/source/anchors
+          owner: root
+          group: root
+          mode: 0644
+
+    - name: Update trusted root CA
+      shell: /bin/update-ca-trust
+
+    - name: Check if proxy set for yum
+      shell: grep -c "^proxy=" /etc/yum.conf || true
+      register: test_yum_proxy
+
+    - name: Add proxy to yum.conf
+      lineinfile:
+          dest: /etc/yum.conf
+          line: proxy=http://squid-dn:123456Aa@proxy.atbmarket.com:8080
+      when: test_yum_proxy.stdout == "0"
+
+    - name: Enable EPEL and SCL Repos on CentOS 7
+      yum:
+          name: ['epel-release', 'centos-release-scl']
+          state: latest
+      become: True
+
+    - name: Add local Squid Repo
+      yum_repository:
+          name: Squid_Local
+          description: Local Squid repo
+          baseurl: http://tz-squid-ha.atbmarket.com/repo/centos/$releasever/$basearch/
+          gpgcheck: no
+          enabled: yes
+          proxy: _none_
+
+    - name: Upgrade all packages
+      yum:
+          name: '*'
+          state: latest
+
+    - name: Reboot
+      shell: "sleep 5 && reboot"
+      async: 1
+      poll: 0
+
+    - name: Wait for the reboot to complete
+      wait_for_connection:
+        connect_timeout: 20
+        sleep: 5
+        delay: 60
+        timeout: 300
+
+    - name: Install packages
+      yum:
+          name: ['mc', 'wget', 'psmisc', 'splunkforwarder', 'rsync', 'hyperv-daemons', 'htop', 'rh-haproxy18-haproxy', 'rh-haproxy18-haproxy-syspaths', 'telnet', 'iotop', 'iftop', 'net-tools']
+          state: latest
+          update_cache: True
+
+#    - name : "Enable Splunk Boot-StartAgent"
+#      shell: /opt/splunkforwarder/bin/splunk enable boot-start --accept-license --answer-yes --no-prompt
+
+#    - name: Change Splunk outputs.conf
+#      ansible.builtin.template:
+#          src: templates/outputs.conf.j2
+#          dest: /opt/splunkforwarder/etc/system/local/outputs.conf
+#          owner: splunk
+#          group: splunk
+#          mode: '0644'
+
+#    - name: Change Splunk inputs.conf
+#      ansible.builtin.template:
+#          src: templates/inputs.conf.j2
+#          dest: /opt/splunkforwarder/etc/system/local/inputs.conf
+#          owner: splunk
+#          group: splunk
+#          mode: '0644'
+
+#    - name: Change /etc/sysctl.conf
+#      ansible.builtin.template:
+#          src: templates/sysctl.conf.j2
+#          dest: /etc/sysctl.conf
+#          owner: root
+#          group: root
+#          mode: '0644'
+
+#    - name: Change /etc/security/limits.conf
+#      ansible.builtin.template:
+#          src: templates/limits.conf.j2
+#          dest: /etc/security/limits.conf
+#          owner: root
+#          group: root
+#          mode: '0644'
+
+    - name: Run systemctl daemon-reload
+      ansible.builtin.systemd:
+          daemon_reload: yes
+
+    - name: Create zabbix_check script
+      ansible.builtin.template:
+        src: templates/zabbix_check.sh.j2
+        dest: /etc/tools/zabbix_check.sh
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Create crontab entry zabbix_check
+      ansible.builtin.cron:
+        name: "zabbix_check"
+        cron_file: "/etc/crontab"
+        user: root
+        minute: "*/10"
+        job: "/etc/tools/zabbix_check.sh"
+
+    - name: Open SSH 22 port
+      ansible.posix.firewalld:
+          port: 22/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 25 port
+      ansible.posix.firewalld:
+          port: 25/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 80 port
+      ansible.posix.firewalld:
+          port: 80/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 110 port
+      ansible.posix.firewalld:
+          port: 110/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 135 port
+      ansible.posix.firewalld:
+          port: 135/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 139 port
+      ansible.posix.firewalld:
+          port: 139/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 143 port
+      ansible.posix.firewalld:
+          port: 143/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 443 port
+      ansible.posix.firewalld:
+          port: 443/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 587 port
+      ansible.posix.firewalld:
+          port: 587/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 993 port
+      ansible.posix.firewalld:
+          port: 993/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 995 port
+      ansible.posix.firewalld:
+          port: 995/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 6001 port
+      ansible.posix.firewalld:
+          port: 6001/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 3268 port
+      ansible.posix.firewalld:
+          port: 3268/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 30583 port
+      ansible.posix.firewalld:
+          port: 30583/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open 8080 port
+      ansible.posix.firewalld:
+          port: 8080/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Open Zabbix 10050 port
+      ansible.posix.firewalld:
+          port: 10050/tcp
+          permanent: yes
+          state: enabled
+
+    - name: Enable HAProxy service
+      ansible.builtin.systemd:
+          name: haproxy
+          enabled: yes
+
+    - name: Reboot system
+      reboot:

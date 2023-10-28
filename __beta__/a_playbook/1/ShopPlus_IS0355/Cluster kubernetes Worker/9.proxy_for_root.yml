@@ -1,0 +1,17 @@
+---
+- hosts: k8worker
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Ensure virtualenv is sourced from the .bashrc
+      blockinfile:
+        dest: "/root/.bashrc"
+        block: |
+          export {http,https,ftp}_proxy="http://172.16.200.160:9999"
+#          export WORKON_HOME=~/TestEnvs
+#          source /usr/local/bin/virtualenvwrapper.sh
+#          workon my_virtual_env
+        marker: '# {mark} ANSIBLE PROXY BLOCK'
+        insertbefore: BOF
+        create: yes

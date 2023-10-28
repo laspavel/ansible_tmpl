@@ -1,0 +1,8 @@
+---
+# Set pass fo root login
+mysql_root_password: "33Rjhjds$&$"
+
+#Set auth info for new DB user
+item_name: "test"
+item_password: "33Rjhjds$*$"
+item_privileges: "*.*:ALL,GRANT"

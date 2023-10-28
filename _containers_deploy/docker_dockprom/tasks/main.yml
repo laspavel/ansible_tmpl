@@ -1,0 +1,40 @@
+---
+- name: Generate SSL certificate hosts
+  shell: certbot certonly --email {{ certbot_default_email }} --webroot -w {{ certbot_default_webroot }} --agree-tos --keep --expand -d {{ dockprom_vhost }}
+  when: ((dockprom_vhost is defined) and (dockprom_vhost_type=='https'))
+  ignore_errors: true
+
+- name: Install Nginx config {{ dockprom_vhost }}
+  become: true
+  template:
+    src: templates/vhost.conf.j2
+    dest: "/etc/nginx/conf.d/{{ dockprom_vhost }}.conf"
+    force: yes
+    owner: root
+    group: root
+    mode: '644'
+  when: (dockprom_vhost is defined)
+
+- name: Reload nginx to activate letsencrypt site
+  service: 
+    name: nginx
+    state: restarted
+
+- name: Copy DockProm server_files
+  copy:
+    src: "monitor/"
+    dest: "{{ work_dir }}/monitor"
+    mode: "0755"
+    owner: "{{ work_user }}"
+    group: "{{ work_user }}"
+
+- name: Set permission on data DockProm 
+  file:
+    path: "{{ work_dir }}/monitor/data"
+    mode: "0777"
+    recurse: yes
+    owner: "{{ work_user }}"
+    group: "{{ work_user }}"
+
+- name: Start DockProm containers
+  shell: "cd {{ work_dir }}/monitor && docker compose up -d"

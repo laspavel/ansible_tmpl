@@ -1,0 +1,11 @@
+---
+- hosts: pg-kafka-connect
+  remote_user:
+    root
+#  gather_facts: true
+
+  roles:
+#   - pg_kafka_connect
+#   - pg_filebeat
+#   - pg_metricbeat
+   - '{{ ROLE }}'

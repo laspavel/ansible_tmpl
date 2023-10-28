@@ -1,0 +1,15 @@
+---
+- name: Import a key corretto from a url
+  ansible.builtin.rpm_key:
+    state: present
+    key: https://yum.corretto.aws/corretto.key 
+
+- name: add corretto repository
+  get_url:
+    url: "https://yum.corretto.aws/corretto.repo"
+    dest: /etc/yum.repos.d/corretto.repo
+
+- name: install corretto java
+  yum:
+    name: "java-11-amazon-corretto-devel"
+    state: present

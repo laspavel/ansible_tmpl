@@ -1,0 +1,60 @@
+---
+- hosts: k8master
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+      http_proxy: http://172.16.200.160:9999
+      https_proxy: http://172.16.200.160:9999
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: false
+  tasks:
+     - name: Install EPEL-RELEASE
+       yum:
+         name:
+           - epel-release
+         state: latest
+       environment: "{{ proxy_env }}"
+
+     - name: Install GIT
+       yum:
+         name:
+           - git
+           - mc
+         state: present
+       environment: "{{ proxy_env }}"
+
+     - name: Installing repo the Zabbix Agent
+       yum:
+         name:
+           - http://repo.zabbix.com/zabbix/3.4/rhel/7/x86_64/zabbix-release-3.4-2.el7.noarch.rpm
+         state: present
+       environment: "{{ proxy_env }}"
+
+     - name: Installing Zabbix Agent
+       yum:
+         name:
+           - zabbix-agent
+         state: present
+       environment: "{{ proxy_env }}"
+
+     - name: Remove default config
+       file:
+         path: /etc/zabbix
+         state: absent
+
+     - name: Git clone configs
+       command: git clone -c http.sslVerify=false https://zabbix_deploy:g2M5P7pZSm@git.atbmarket.com/Zabbix-Agent-Linux/zabbix-agent.git /etc/zabbix
+
+     - name: Zabbix deploy
+       command: /etc/zabbix/zabbix_agentd.d/scripts/deploy_zabbix_agent.sh
+
+     - name: Open port 10050/TCP
+       firewalld:
+         port: 10050/tcp
+         immediate: yes
+         permanent: yes
+         state: enabled
+
+     - name: Starting the Zabbix Agent
+       service: name=zabbix-agent state=started enabled=yes

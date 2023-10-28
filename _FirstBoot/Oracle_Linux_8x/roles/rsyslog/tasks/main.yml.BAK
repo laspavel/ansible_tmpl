@@ -1,0 +1,12 @@
+- name: install soft
+  yum:
+    name: "rsyslog"
+  environment: "{{ proxy_env }}"
+  notify:
+    - start rsyslog
+
+- name: enable and start rsyslog.service
+  systemd:
+    name: rsyslog
+    state: started
+    enabled: yes

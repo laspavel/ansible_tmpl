@@ -1,0 +1,20 @@
+---
+    - name: sonar
+      hosts: sonar
+      become: true
+      remote_user: root
+      gather_facts: true
+      vars:
+#        docker_compose_version: "1.26.0"
+        docker_compose_version: "1.29.2"
+        docker_users: asu
+      roles:
+#        - role: base
+#        - role: add_users
+        - role: sysctl
+#        - role: nginx
+#        - role: certbot
+##        - role: docker
+#        - role: docker_vhost_add
+#        - role: php-fpm
+#        - role: mysql

@@ -1,0 +1,13 @@
+nodejs_version: "14.x"
+nodejs_install_npm_user: "{{ ansible_ssh_user }}"
+npm_config_prefix: "/usr/"
+npm_config_unsafe_perm: "true"
+nodejs_npm_global_packages: 
+  - name: gulp-cli 
+  - name: yarn
+nodejs_package_json_path: ""
+
+proxy_env:
+    http_proxy: http://proxy-dev:8080
+    https_proxy: http://proxy-dev:8080
+    no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry

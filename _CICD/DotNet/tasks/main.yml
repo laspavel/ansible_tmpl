@@ -1,0 +1,3 @@
+---
+- name: "Install dotnet {{ dotnet_version }}"
+  import_tasks: "dotnet_install_{{ dotnet_version }}.yml"

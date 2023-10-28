@@ -1,0 +1,47 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+      http_proxy: http://squid-kiv2.atbmarket.com:8080
+      https_proxy: http://squid-kiv2.atbmarket.com:8080
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  gather_facts: false
+  tasks:
+    - name: "Installing Docker Prerequisite packages"
+      yum:
+        name: 
+          - yum-utils
+          - device-mapper-persistent-data
+          - lvm2
+        state: latest
+      environment: "{{ proxy_env }}"
+    - name: Add Docker repo
+      get_url:
+        url: https://download.docker.com/linux/centos/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+      environment: "{{ proxy_env }}"
+
+    - name: Install Docker
+      yum:
+        name:
+          - docker-ce 
+          - docker-ce-cli
+          - containerd.io
+        state: present
+      environment: "{{ proxy_env }}"
+
+    - name: Start Docker service
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Download and install Docker Compose
+      get_url:
+        url: https://github.com/docker/compose/releases/download/1.26.0/docker-compose-Linux-x86_64
+        dest: /usr/local/bin/docker-compose
+        mode: 0755
+      environment: "{{ proxy_env }}"
+

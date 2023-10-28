@@ -1,0 +1,51 @@
+---
+- hosts: k8master
+  become: true
+  remote_user: root
+  gather_facts: false
+  proxy_env:
+    http_proxy: http://172.16.200.30:8888
+    https_proxy: http://172.16.200.30:8888
+    no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  tasks:
+    - name: Set timezone to Europe/Kiev
+      timezone:
+        name: Europe/Kiev
+
+    - name: delete ntpdate
+      package:
+        name: 'ntpdate'
+        state: absent
+
+    - name: install chrony
+      package:
+        name: chrony
+        state: present
+      environment: "{{ proxy_env }}"
+
+    - name: Mask NTP service
+      systemd:
+        name: ntpd
+        enabled: no
+        masked: yes
+        state: stopped
+      ignore_errors: yes
+
+    - name: Remplace chronyd pool
+      lineinfile:
+        path: /etc/chrony.conf
+        regexp: "{{ item.regexp }}"
+        line: "{{ item.line }}"
+      with_items:
+#        - { regexp: '(server|pool) (*) iburst', line: '' }
+#        - { regexp: '(server|pool) RedSea iburst', line: 'server 192.168.88.1 iburst' }
+        - { regexp: '(server|pool) 0.centos.pool.ntp.org iburst', line: 'server 192.168.88.1 iburst' }
+        - { regexp: '(server|pool) 1.centos.pool.ntp.org iburst', line: '' }
+        - { regexp: '(server|pool) 2.centos.pool.ntp.org iburst', line: '' }
+        - { regexp: '(server|pool) 3.centos.pool.ntp.org iburst', line: '' }
+
+    - name: Start chronyd is active
+      systemd:
+        name: chronyd
+        enabled: yes
+        state: restarted

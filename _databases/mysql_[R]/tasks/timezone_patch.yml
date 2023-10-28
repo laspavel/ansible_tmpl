@@ -1,0 +1,9 @@
+---
+- name: Add timezone to services mysql database
+  shell: "mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root mysql"
+  become: yes
+  become_user: "root"
+  args:
+    executable: /bin/bash
+  ignore_errors: true
+

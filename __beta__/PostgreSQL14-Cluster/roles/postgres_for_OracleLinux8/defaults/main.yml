@@ -1,0 +1,43 @@
+allow_ip:
+  - 192.168.0.0/16
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - localhost
+
+# Название группы с которой берутся данные о кластере, по умолчанию [pg]
+server_group: 'pg'
+
+pgpassword: pgmasterPassword
+reppassword: pgrepPassword
+ver: 14
+master: False
+
+archive_path: /tmp/backup_log
+backup_path: /tmp/backup_base
+
+archive_timeout: 60
+
+shared_preload_libraries_line: shared_preload_libraries = 'pg_stat_statements'
+
+# https://pgtune.leopard.in.ua/
+
+max_connections: 400
+shared_buffers: 1280MB
+effective_cache_size: 3840MB
+maintenance_work_mem: 320MB
+checkpoint_completion_target: 0.9
+wal_buffers: 16MB
+default_statistics_target: 100
+random_page_cost: 1.1
+effective_io_concurrency: 200
+work_mem: 819kB
+min_wal_size: 1GB
+max_wal_size: 4GB
+max_worker_processes: 8
+max_parallel_workers_per_gather: 4
+max_parallel_workers: 8
+max_parallel_maintenance_workers: 4
+
+ok_list: ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+pgdata: /var/lib/pgsql/14/data/
+recovery_target_time: '2020-10-28 21:56:18.849196+02'

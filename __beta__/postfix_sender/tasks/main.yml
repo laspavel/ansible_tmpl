@@ -1,0 +1,27 @@
+- name: Download the nginx package but do not install it
+  yum:
+    name:
+      - cyrus-sasl
+      - cyrus-sasl-lib
+      - cyrus-sasl-plain
+      - mailx
+
+- name: create scripts
+  copy:
+    src: '{{ item }}'
+    dest: /etc/postfix/{{ item | basename }}
+  with_fileglob:
+    - files/*
+
+- name: delete ipv6 from /etc/hosts
+  lineinfile:
+    path: /etc/hosts
+    regexp: '^::1'
+    state: absent
+
+- name: restart postfix
+  systemd:
+    name: postfix
+    state: restarted
+    daemon_reload: yes
+    enabled: yes

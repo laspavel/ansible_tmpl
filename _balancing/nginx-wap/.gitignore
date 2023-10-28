@@ -1,0 +1,9 @@
+_*.key
+_*.crt
+_*.pem
+*.bak
+id_rsa.pub
+dist/
+.idea/
+.DS_Store
+Thumbs.db

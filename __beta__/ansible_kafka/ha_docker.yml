@@ -1,0 +1,16 @@
+---
+- name: KeepalivedAndHAPlaybook
+  hosts: ha
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/ha_docker.yml
+  roles:
+    - role: add_users
+    - role: sysctl
+    - role: docker
+    - role: keepalived
+    - role: docker-haproxy
+  environment: "{{ proxy_env }}"
+

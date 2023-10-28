@@ -1,0 +1,31 @@
+- name: install filebeat-7.12.1
+  yum:
+    name: filebeat-7.12.1
+  environment: "{{ proxy_env }}"
+
+- name: Template configuration file to postgresql.yml
+  template:
+    src: postgresql.yml.j2
+    dest: '/etc/filebeat/modules.d/postgresql.yml'
+  notify:
+    - restart filebeat
+
+- name: Template configuration file to filebeat.yml
+  template:
+    src: filebeat.yml.j2
+    dest: '/etc/filebeat/filebeat.yml'
+  notify:
+    - restart filebeat
+
+- name: Configuration ILM Policy - ilm-policy-pg.json
+  template:
+    src: ilm-policy-pg.json.j2
+    dest: '/etc/filebeat/ilm-policy-pg.json'
+  notify:
+    - restart filebeat
+
+- name: enable and start filebeat.service
+  systemd:
+    name: filebeat
+    state: started
+    enabled: yes

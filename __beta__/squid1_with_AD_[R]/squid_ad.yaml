@@ -1,0 +1,50 @@
+- hosts: 10.1.6.211
+  user: root
+
+  vars_prompt:
+    - name: "ad_user"
+      prompt: "Active Directory username to join domain (ex: adm.kalinichenko)"
+      private: no
+
+    - name: "ad_password"
+      prompt: "Password"
+      private: yes
+
+  tasks:
+    - name: Install packages
+      yum:
+          name: ['mc', 'wget', 'squid', 'squid-helpers', 'samba-client-libs', 'samba-client', 'samba-winbind-modules', 'samba', 'samba-common-libs', 'samba-common-tools', 'samba-winbind', 'samba-winbind-clients', 'samba-common', 'samba-libs', 'krb5-workstation', 'krb5-libs', 'psmisc', 'splunkforwarder', 'glibc.i686', 'ed', 'python-setuptools', 'python2-pip']
+          state: present
+          update_cache: True
+
+#    - name: ensure setuptools is installed in the playbook python
+#      pip:
+#          name: setuptools
+#          state: present
+
+#    - name: ensure pexpect is installed in the playbook python
+#      pip:
+#          name: pexpect
+#          state: present
+
+
+#    - name: Join system to domain
+#      expect:
+#        command: /bin/bash -c "/usr/bin/net ads join -U {{ ad_user }}"
+#        responses:
+#          Enter {{ ad_user }}'s password: "{{ ad_password }}"
+##          Password for *: "{{ bind_password }}"
+
+    - name: Join to domain
+      command: "net ads join ATBMARKET.COM
+                -U {{ ad_user }}@ATBMARKET.COM%{{ ad_password|quote }}
+                --request-timeout=120"
+
+
+#- name: Template a file, using symbolic modes (equivalent to 0644)
+#ansible.builtin.template:
+#src: /mytemplates/foo.j2
+#dest: /etc/file.conf
+#owner: bin
+#group: wheel
+#mode: u=rw,g=r,o=r

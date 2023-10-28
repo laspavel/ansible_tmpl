@@ -1,0 +1,51 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+  proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+# PostgeSQL Path to log file for filebeat module
+   psql_log=/var/lib/pgsql/12/data/log/*.log*
+   psql_username=postgres
+   psql_password=sHgdy64k
+# Папка для архивлогов
+   archive_path=/var/lib/pgsql/wal_archive
+
+[pg:vars]
+
+pgpassword=sHgdy64k
+reppassword=shfJkd7H
+
+# https://pgtune.leopard.in.ua/#/
+# DB Version: 12
+# OS Type: linux
+# DB Type: mixed
+# Total Memory (RAM): 5 GB
+# CPUs num: 3
+# Connections num: 700
+# Data Storage: san
+
+max_connections = 700
+shared_buffers = 1280MB
+effective_cache_size = 3840MB
+maintenance_work_mem = 320MB
+checkpoint_completion_target = 0.9
+wal_buffers = 16MB
+default_statistics_target = 100
+random_page_cost = 1.1
+effective_io_concurrency = 300
+work_mem = 468kB
+min_wal_size = 1GB
+max_wal_size = 4GB
+max_worker_processes = 3
+max_parallel_workers_per_gather = 2
+max_parallel_workers = 3
+max_parallel_maintenance_workers = 2
+
+# Hosts -------------------------------------------------------------------------------------------------------------------------------------
+[pg]
+zabbix5-db-main  ansible_host=172.16.70.40 ip=172.16.70.40 master=true
+
+[app]
+zabbix5-app-main ansible_host=172.16.70.36 ip=172.16.70.36

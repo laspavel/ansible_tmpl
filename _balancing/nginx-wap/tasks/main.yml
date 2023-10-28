@@ -1,0 +1,130 @@
+- name: install nginx
+  yum:
+    name: nginx
+    
+- name: install epel-release
+  yum:
+    name: 
+      - epel-release
+    
+- name: install rsync, sshpass
+  yum:
+    name: 
+      - rsync
+      - sshpass
+
+- name: Open ports for nginx
+  firewalld:
+    service: "https"
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: Generate DH Parameters with a different size (2048 bits)
+  openssl_dhparam:
+    path: /etc/ssl/certs/dhparam.pem
+    size: 2048
+    
+- name: backup /etc/nginx/ to /tmp/wap
+  synchronize:
+    src: /etc/nginx
+    dest: /tmp/wap/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+
+- name: Create SSL WAP Folder
+  file: 
+    path: /etc/ssl/wap
+    state: directory
+
+- name: backup /etc/ssl/wap/ to /tmp/wap
+  synchronize:
+    src: /etc/ssl/wap
+    dest: /tmp/wap/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+  
+- name: Template configuration file for /etc/nginx/nginx.conf
+  copy:
+    src:  nginx.conf
+    dest: '/etc/nginx/nginx.conf'
+  register: nginx_conf
+
+- name: Correct chmod & chown SSL certificates
+  file:
+    path: "{{ item }}"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  with_fileglob:
+    - "keys/*"
+  delegate_to: "localhost"
+
+- name: Copy SSL certificate hosts
+  synchronize:
+    src: "keys/"
+    dest: "/etc/ssl/wap/"
+    delete: yes
+  register: ssl
+
+- name: Correct chmod & chown nginx configs
+  file:
+    path: "{{ item }}"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  with_fileglob:
+    - "conf/*.conf"
+  delegate_to: "localhost"
+
+- name: Copy All nginx configs to site
+  synchronize:
+    src: "conf/"
+    dest: "/etc/nginx/conf.d/"
+    delete: yes
+  register: conf_d
+
+- name: Delete temp backup (No changes)
+  file:
+    path: /tmp/wap
+    state: absent
+  when: not ssl.changed and not conf_d.changed and not nginx_conf.changed
+
+- name: stop if no changes
+  meta: end_play
+  when: not ssl.changed and not conf_d.changed and not nginx_conf.changed
+
+- name: test nginx
+  shell: nginx -t
+  register: nginx_config_status
+  ignore_errors: true
+
+- name: enable and start nginx
+  systemd:
+    name: nginx
+    state: restarted
+    enabled: yes
+  when: nginx_config_status.rc == 0
+
+- name: restore backup /etc/nginx/ to /tmp/wap
+  synchronize:
+    src: /tmp/wap/nginx/
+    dest: /etc/nginx/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+  when: nginx_config_status.rc != 0
+
+- name: restore backup /etc/ssl/wap/ to /tmp/wap
+  synchronize:
+    src: /tmp/wap/wap/
+    dest: /etc/ssl/wap/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+  when: nginx_config_status.rc != 0
+
+- name: backup configuration
+  include_tasks: backup.yml

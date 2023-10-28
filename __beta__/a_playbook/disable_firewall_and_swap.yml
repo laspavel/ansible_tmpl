@@ -1,0 +1,22 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Stop and disable firewalld
+      service:
+        name: firewalld
+        state: stopped
+        enabled: False
+
+    - name: Disable SWAP
+      shell: |
+        swapoff -a
+
+    - name: Disable SWAP in fstab
+      mount:
+        name: swap
+        fstype: swap
+        state: absent
+

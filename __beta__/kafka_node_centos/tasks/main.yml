@@ -1,0 +1,29 @@
+---
+- name: install java
+  yum:
+    name: "{{ packages }}"
+  environment: "{{ proxy_env }}"
+
+  vars:
+    packages:
+    - java-1.8.0-openjdk 
+    - java-1.8.0-openjdk-devel
+
+- name: Create kafka group
+  group:
+    name: '{{ kafka_group }}'
+    state: present
+  
+
+- name: Create kafka user
+  user:
+    name: '{{ kafka_user }}'
+    group: '{{ kafka_group }}'
+    state: present
+    createhome: yes
+
+- name: install zookeeper
+  include_tasks: zoo.yml
+
+- name: install kafka
+  include_tasks: kafka.yml

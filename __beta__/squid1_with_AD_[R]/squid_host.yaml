@@ -1,0 +1,21 @@
+- hosts: 10.1.6.211
+  user: root
+
+  tasks:
+    - name: Reboot
+      shell: "sleep 5 && reboot"
+      async: 1
+      poll: 0
+
+    - name: Wait for the reboot to complete
+      wait_for_connection:
+        connect_timeout: 20
+        sleep: 5
+        delay: 60
+        timeout: 300
+
+    - name: Create target directory
+      file:
+        path=/etc/tools3
+        state=directory
+        mode=0700

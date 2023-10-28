@@ -1,0 +1,92 @@
+- name: install haproxy
+  yum:
+    name: "haproxy"
+    update_cache: yes
+    
+- name: install epel-release
+  yum:
+    name: 
+      - epel-release
+    
+- name: install rsync, sshpass
+  yum:
+    name: 
+      - rsync
+      - sshpass
+
+- name: firewall - open ports 
+  firewalld:
+    port: "{{ item }}/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+  loop: "{{ ha_ports }}"
+
+- name: copy sysctl.conf
+  copy:
+    src: "sysctl.conf"
+    dest: /etc/sysctl.conf
+
+- name: backup /etc/haproxy/ to /tmp/haproxy
+  synchronize:
+    src: /etc/haproxy
+    dest: /tmp/haproxy/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+
+- name: Correct chmod & chown configuration folder
+  file:
+    path: "{{ item }}"
+    owner: "root"
+    group: "root"
+    mode: "0644"
+  with_fileglob:
+    - "{{ ha_config_dir }}/*"
+  delegate_to: "localhost"
+
+- name: Copy haproxy configs to xerver
+  synchronize:
+    src: "{{ ha_config_dir }}/"
+    dest: "/etc/haproxy/"
+    delete: yes
+  register: ha_d
+
+- name: create directory conf.d
+  file:
+    path: /etc/haproxy/conf.d
+    state: directory
+
+- name: Delete temp backup (No changes)
+  file:
+    path: /tmp/haproxy
+    state: absent
+  when: not ha_d.changed
+
+- name: stop if no changes
+  meta: end_play
+  when: not ha_d.changed
+
+- name: test haproxy
+  shell: haproxy -f /etc/haproxy/haproxy.cfg -c
+  register: haproxy_config_status
+  ignore_errors: true
+
+- name: enable and start haproxy
+  systemd:
+    name: haproxy
+    state: restarted
+    enabled: yes
+  when: haproxy_config_status.rc == 0
+
+- name: restore backup /etc/haproxy/ from /tmp/haproxy
+  synchronize:
+    src: /tmp/haproxy/
+    dest: /etc/haproxy/
+    delete: yes
+    recursive: yes
+  delegate_to: "{{ inventory_hostname }}"
+  when: haproxy_config_status.rc != 0
+
+- name: backup configuration
+  include_tasks: backup.yml

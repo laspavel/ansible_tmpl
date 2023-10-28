@@ -1,0 +1,6 @@
+---
+docker_compose_path: /usr/local/bin/docker-compose
+MINIO_HOMEVOLUME: ./data
+MINIO_ACCESS_KEY: __CHANGE_ME__
+MINIO_SECRET_KEY: __CHANGE_ME__
+MINIO_S3URL: http://minio.example.com

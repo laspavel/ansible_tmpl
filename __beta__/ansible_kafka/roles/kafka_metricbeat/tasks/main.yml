@@ -1,0 +1,42 @@
+- name: install metricbeat-7.9.2
+  yum:
+    name: metricbeat-7.9.2
+  environment: "{{ proxy_env }}"
+
+- name: Template configuration file to kafka.yml
+  template:
+    src: kafka.yml.j2
+    dest: '/etc/metricbeat/modules.d/kafka.yml'
+
+  notify:
+    - restart metricbeat
+
+- name: Template configuration file to jolokia.yml
+  template:
+    src: jolokia.yml.j2
+    dest: '/etc/metricbeat/modules.d/jolokia.yml'
+
+  notify:
+    - restart metricbeat
+
+- name: Template configuration file to metricbeat.yml
+  template:
+    src: metricbeat.yml.j2
+    dest: '/etc/metricbeat/metricbeat.yml'
+
+  notify:
+    - restart metricbeat
+
+- name: Configuration ILM Policy - ilm-policy-kafka.json
+  template:
+    src: ilm-policy-kafka.json.j2
+    dest: '/etc/metricbeat/ilm-policy-kafka.json'
+
+  notify:
+    - restart metricbeat
+
+- name: enable and start metricbeat.service
+  systemd:
+    name: metricbeat
+    state: started
+    enabled: yes

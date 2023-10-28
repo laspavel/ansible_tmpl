@@ -1,0 +1,69 @@
+global
+   maxconn {{ global_maxconn }}
+   log /dev/log local0
+   log /dev/log local1 notice
+   chroot /var/lib/haproxy
+   stats timeout 30s
+   user haproxy
+   group haproxy
+   daemon
+   tune.ssl.cachesize 1000000
+   pidfile /var/run/haproxy.pid
+   stats bind-process 1
+   tune.bufsize 65536
+
+defaults
+   maxconn {{ defaults_maxconn }}
+   log global
+   mode http
+   option dontlognull
+   timeout connect 50000
+   timeout client 500000
+   timeout server 500000
+
+frontend stat-1
+   bind *:9001
+   mode http
+   stats enable
+   stats uri /haproxy?stats
+   stats realm Haproxy\ Statistics
+   stats auth howtoforge:howtoforge            #User and Password for login to the monitoring dashboard
+   stats admin if TRUE
+
+frontend http_front
+   maxconn {{ http_front_maxconn }}
+   bind *:80
+   mode http
+   acl headers-modify                    src -f /etc/haproxy/{{ test_store_list }}
+   http-request set-header {{ test_header }} if headers-modify
+   default_backend http_back
+
+backend http_back
+   balance roundrobin
+   mode http
+##   option forwardfor header X-Real-IP
+   option forwardfor header X-Forwarded-For
+#   option forwardfor header X-Real-IP
+   {% for host in groups['rke-worker'] %}
+   server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:80 check 
+   {% endfor %}
+
+frontend https_front
+   mode http
+   acl headers-modify                    src -f /etc/haproxy/{{ test_store_list }}
+   http-request set-header {{ test_header }} if headers-modify
+   bind *:443 ssl crt /etc/haproxy/{{ cert }}
+#   option forwardfor header X-Real-IP
+   option forwardfor header X-Forwarded-For
+#   option forwardfor header X-Real-IP
+   default_backend https_back
+
+backend https_back
+   mode http
+   balance roundrobin
+ #  option forwardfor header X-Real-IP
+#   option forwardfor header X-Real-IP
+   option forwardfor header X-Forwarded-For
+   {% for host in groups['rke-worker'] %}
+   server {{hostvars[host]['ansible_host']}} {{hostvars[host]['ip']}}:443  check ssl verify none
+   {% endfor %}

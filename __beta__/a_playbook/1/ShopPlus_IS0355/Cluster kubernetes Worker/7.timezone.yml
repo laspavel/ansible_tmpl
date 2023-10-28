@@ -1,0 +1,9 @@
+---
+- hosts: k8worker
+  become: true
+  remote_user: root
+  gather_facts: false
+  tasks:
+    - name: Set timezone to Europe/Kiev
+      timezone:
+        name: Europe/Kiev

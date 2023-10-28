@@ -1,0 +1,1 @@
+!!! В папку nginx-jenkins/files/keys нужно положить CRT & KEY файлы для HTTPS.

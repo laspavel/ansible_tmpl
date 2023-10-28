@@ -1,0 +1,31 @@
+- name: install filebeat-7.9.2
+  yum:
+    name: filebeat-7.9.2
+  environment: "{{ proxy_env }}"
+
+- name: Template configuration file to kafka.yml
+  template:
+    src: kafka.yml.j2
+    dest: '/etc/filebeat/modules.d/kafka.yml'
+  notify:
+    - restart filebeat
+
+- name: Template configuration file to filebeat.yml
+  template:
+    src: filebeat.yml.j2
+    dest: '/etc/filebeat/filebeat.yml'
+  notify:
+    - restart filebeat
+
+- name: Configuration ILM Policy - ilm-policy-kafka.json
+  template:
+    src: ilm-policy-kafka.json.j2
+    dest: '/etc/filebeat/ilm-policy-kafka.json'
+  notify:
+    - restart filebeat
+
+- name: enable and start filebeat.service
+  systemd:
+    name: filebeat
+    state: started
+    enabled: yes

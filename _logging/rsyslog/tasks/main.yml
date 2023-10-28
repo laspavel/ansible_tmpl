@@ -1,0 +1,16 @@
+- name: update yum caсhe
+  yum:
+    update_cache: true
+  environment: "{{ proxy_env }}"
+
+- name: install rsyslog
+  yum:
+    name: "rsyslog"
+  environment: "{{ proxy_env }}"
+
+- name: start rsyslog.service
+  systemd:
+    name: rsyslog
+    state: restarted
+    daemon_reload: yes
+    enabled: yes

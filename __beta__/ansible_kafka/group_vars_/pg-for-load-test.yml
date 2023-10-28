@@ -1,0 +1,30 @@
+# ==== Configuration for PSQL 12 для нагрузочного тестирования
+
+pgpassword: gHyTsdp7f9
+psql_username: postgres
+psql_password: '{{ pgpassword }}'
+
+# DB Version: 12
+# OS Type: linux
+# DB Type: mixed
+# Total Memory (RAM): 11 GB
+# CPUs num: 8
+# Connections num: 500
+# Data Storage: san
+
+max_connections: 500
+shared_buffers: 2816MB
+effective_cache_size: 8448MB
+maintenance_work_mem: 704MB
+checkpoint_completion_target: 0.9
+wal_buffers: 16MB
+default_statistics_target: 100
+random_page_cost: 1.1
+effective_io_concurrency: 300
+work_mem: 720kB
+min_wal_size: 1GB
+max_wal_size: 4GB
+max_worker_processes: 8
+max_parallel_workers_per_gather: 4
+max_parallel_workers: 8
+max_parallel_maintenance_workers: 4

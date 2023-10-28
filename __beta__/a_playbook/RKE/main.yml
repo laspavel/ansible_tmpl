@@ -1,0 +1,233 @@
+---
+- hosts: all
+  become: true
+  remote_user: root
+  vars:
+    proxy_env:
+      http_proxy: http://tz-proxy-test2.atbmarket.com:8888
+      https_proxy: http://tz-proxy-test2.atbmarket.com:8888
+      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    k8s_roles:
+      - controlplane
+      - etcd
+      - worker
+  gather_facts: true
+  tasks:
+    - name: "Installing Docker Prerequisite packages"
+      yum:
+        name: 
+          - yum-utils
+          - device-mapper-persistent-data
+          - lvm2
+        state: latest
+      environment: "{{ proxy_env }}"
+    - name: Add Docker repo
+      get_url:
+        url: https://download.docker.com/linux/centos/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+      environment: "{{ proxy_env }}"
+
+    - name: Install Docker
+      yum:
+        name:
+          - docker-ce 
+          - docker-ce-cli
+          - containerd.io
+        state: present
+      environment: "{{ proxy_env }}"
+
+    - name: Install firewalld
+      yum:
+        name: "firewalld"
+        state: present
+
+    - name: Enable and start firewalld
+      systemd:
+        state: started
+        name: firewalld
+        enabled: yes
+
+    - name: enable and start docker
+      systemd:
+        name: docker
+        daemon-reload: yes
+        enabled: yes
+        state: started
+    
+    - name: Adduser centos
+      user:
+        name: centos
+        comment: Docker centos user account
+        groups:
+            - docker
+        shell: /bin/bash
+        system: no
+        createhome: yes
+        home: /home/centos
+        state: present    
+
+    - name: Creates destination directory
+      file:
+        state: directory
+        owner: centos
+        mode: 0700
+        dest: /home/centos/.ssh/
+  
+    - name: Pushes rsa key to centos home directory
+      copy:
+        src: ~/.ssh/id_rsa.pub
+        dest: /home/centos/.ssh/authorized_keys
+        owner: centos
+        mode: 0600
+      register: rsa
+      ignore_errors: true
+
+    - name: Enable IP Forwarding
+      sysctl:
+        name: net.ipv4.ip_forward
+        value: '1'
+        sysctl_set: yes
+        state: present
+        reload: yes
+
+    
+
+    - name: Make sure that docker.service.d directory exists
+      file:
+        path: '/etc/systemd/system/docker.service.d'
+        state: 'directory'
+        owner: 'root'
+        group: 'root'
+        mode: '0755'
+      when: (ansible_service_mgr == 'systemd' and (proxy_env.http_proxy is defined or proxy_env.https_proxy is defined))
+
+    - name: Add Docker proxy
+      template:
+        src: 'http-proxy.conf.j2'
+        dest: '/etc/systemd/system/docker.service.d/http-proxy.conf'
+        owner: 'root'
+        group: 'root'
+        mode: '0644'
+      register: docker__register_systemd_proxy_present
+      when: (ansible_service_mgr == 'systemd' and (proxy_env.http_proxy is defined or proxy_env.https_proxy is defined))
+
+    - name: Restart docker
+      service: 
+        name: docker 
+        state: restarted
+        daemon_reload: yes
+      
+    # https://rancher.com/docs/rancher/v2.x/en/installation/requirements/
+    # https://rancher.com/docs/rancher/v2.x/en/installation/options/firewall/
+          
+          
+    - name: Open firewall for Nodes with role etcd
+      firewalld:
+        port: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      with_items:
+        - 2376/tcp
+        - 2379/tcp
+        - 2380/tcp
+        - 8472/udp
+        - 9099/tcp
+        - 10250/tcp
+      when:
+        - "'etcd' in k8s_roles"
+    
+    - name: Open firewall for Nodes with role control_plane
+      firewalld:
+        port: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      with_items:
+        - 80/tcp
+        - 443/tcp
+        - 2376/tcp
+        - 6443/tcp
+        - 8472/udp
+        - 9099/tcp
+        - 10250/tcp
+        - 10254/tcp
+        - 30000-32767/tcp
+        - 30000-32767/udp
+      when:
+        - "'controlplane' in k8s_roles"
+    
+    - name: Open firewall for Nodes with role worker
+      firewalld:
+        port: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      with_items:
+        - 22/tcp
+        - 80/tcp
+        - 443/tcp
+        - 2376/tcp
+        - 8472/udp
+        - 9099/tcp
+        - 10250/tcp
+        - 10254/tcp
+        - 30000-32767/tcp
+        - 30000-32767/udp
+      when:
+        - "'worker' in k8s_roles"
+    
+    - name: Open vrrp for keepalived
+      firewalld:
+        rich_rule: rule protocol value="vrrp" accept
+        permanent: yes
+        immediate: true
+        state: enabled
+      when:
+        - "'worker' in k8s_roles"
+  
+    - name: Download RKE Binary from Github
+      delegate_to: localhost
+      get_url:
+        url: "{{ rke_binary_download_url }}"
+        dest: "./{{ rke_cluster_bin }}"
+        mode: 0777
+      changed_when: false
+    
+    - name: Download kubectl binary
+      delegate_to: localhost    
+      get_url:
+        url: "{{ kubectl_binary_download_url }}"
+        dest: "{{ kubectl_binary }}"
+        mode: 0777
+      changed_when: false
+    
+    - name: Retrieve helm binary archive.
+      delegate_to: localhost
+      unarchive:
+        src: "{{ helm_binary_download_url }}"
+        dest: "./"
+        remote_src: yes
+      changed_when: false
+      check_mode: no
+    
+    - name: Move helm binary into place.
+      delegate_to: localhost
+      copy:
+        src: "linux-amd64/helm"
+        dest: "{{ helm_binary }}"
+        mode: 0755
+      changed_when: false
+
+    - name: Create RKE Config
+      delegate_to: localhost
+      template:
+        src: cluster.yml.j2
+        dest: "{{ rke_cluster_config }}"
+        mode: 0666
+      vars:
+        cluster: "{{ groups['rke_' + inventory_hostname] }}"
+      changed_when: false
+
+
+    

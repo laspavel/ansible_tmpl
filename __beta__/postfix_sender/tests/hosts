@@ -1,0 +1,7 @@
+[all:vars]
+proxy_env={"http_proxy" : "http://proxy.example.com:8080", "https_proxy" : "http://proxy.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[postfix]
+test ansible-host=10.0.12.23

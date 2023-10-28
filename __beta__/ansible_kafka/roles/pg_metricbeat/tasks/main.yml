@@ -1,0 +1,39 @@
+#- debug: var=psql_password
+#- meta: end_play
+
+- name: install metricbeat-7.9.2
+  yum:
+    name: metricbeat-7.9.2
+  environment: "{{ proxy_env }}"
+
+#- name: Get encrypted password
+#  set_fact:
+#    user_pgsql:postgre
+
+- name: Template configuration file to postgresql.yml
+  template:
+    src: postgresql.yml.j2
+    dest: '/etc/metricbeat/modules.d/postgresql.yml'
+  notify:
+    - restart metricbeat
+
+- name: Template configuration file to metricbeat.yml
+  template:
+    src: metricbeat.yml.j2
+    dest: '/etc/metricbeat/metricbeat.yml'
+
+  notify:
+    - restart metricbeat
+
+- name: Configuration ILM Policy - ilm-policy-pg.json
+  template:
+    src: ilm-policy-pg.json.j2
+    dest: '/etc/metricbeat/ilm-policy-pg.json'
+  notify:
+    - restart metricbeat
+
+- name: enable and start metricbeat.service
+  systemd:
+    name: metricbeat
+    state: started
+    enabled: yes

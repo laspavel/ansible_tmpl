@@ -1,0 +1,6 @@
+[kafka]
+sh-kaf-main-p01 ansible_host=sh-kaf-main-p01.atbmarket.com ip=10.0.6.83 ansible_user=root node_id=1 ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-kaf-main-p02 ansible_host=sh-kaf-main-p02.atbmarket.com ip=10.0.6.84 ansible_user=root node_id=2 ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-kaf-main-p03 ansible_host=sh-kaf-main-p03.atbmarket.com ip=10.0.6.85 ansible_user=root node_id=3 ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-kaf-main-p04 ansible_host=sh-kaf-main-p04.atbmarket.com ip=10.0.6.86 ansible_user=root node_id=4 ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+sh-kaf-main-p05 ansible_host=sh-kaf-main-p05.atbmarket.com ip=10.0.6.87 ansible_user=root node_id=5 ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
