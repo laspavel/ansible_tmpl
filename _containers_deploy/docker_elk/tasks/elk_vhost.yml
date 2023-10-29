@@ -1,0 +1,37 @@
+---
+- name: Generate SSL certificate  {{ kibana_vhost }}
+  shell: certbot certonly --email {{ certbot_default_email }} --webroot -w {{ certbot_default_webroot }} --agree-tos --keep --expand -d {{ kibana_vhost }}
+  when: ((kibana_vhost is defined) and (kibana_vhost_type=='https'))
+  ignore_errors: true
+
+- name: Generate SSL certificate hosts {{ elastic_vhost }}
+  shell: certbot certonly --email {{ certbot_default_email }} --webroot -w {{ certbot_default_webroot }} --agree-tos --keep --expand -d {{ elastic_vhost }}
+  when: ((elastic_vhost is defined) and (elastic_vhost_type=='https'))
+  ignore_errors: true
+
+- name: Install Nginx config {{ kibana_vhost }}
+  become: true
+  template:
+    src: templates/vhost_kibana.conf.j2
+    dest: "/etc/nginx/conf.d/{{ kibana_vhost }}.conf"
+    force: yes
+    owner: root
+    group: root
+    mode: '644'
+  when: (kibana_vhost is defined)
+
+- name: Install Nginx config {{ elastic_vhost }}
+  become: true
+  template:
+    src: templates/vhost_elastic.conf.j2
+    dest: "/etc/nginx/conf.d/{{ elastic_vhost }}.conf"
+    force: yes
+    owner: root
+    group: root
+    mode: '644'
+  when: (elastic_vhost is defined)
+
+- name: Reload nginx to activate letsencrypt site
+  service: 
+    name: nginx
+    state: restarted

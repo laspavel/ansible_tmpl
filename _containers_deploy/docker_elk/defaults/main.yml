@@ -1,0 +1,9 @@
+base_user: user
+kibana_vhost_type: https
+kibana_vhost: kibana.example.com
+kibana_proxy_pass: http://localhost:5601
+elastik_vhost_type: https
+elastik_vhost: elastic.example.com
+elastik_proxy_pass: http://localhost:9200
+certbot_default_email: certbot@gmail.com
+certbot_default_webroot: /usr/share/nginx/html

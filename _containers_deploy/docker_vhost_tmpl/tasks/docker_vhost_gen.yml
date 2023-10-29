@@ -1,0 +1,24 @@
+---
+- name: Generate SSL certificate hosts
+  shell: certbot certonly --email {{ certbot_default_email }} --webroot -w {{ certbot_default_webroot }} --agree-tos --keep --expand -d {{ item.vname }}
+  with_items: "{{ docker_vhosts }}"
+  when: (vhosts is defined)
+
+- name: Install Nginx config {{ item.vname }}
+  become: true
+  template:
+    src: templates/vhost.conf.j2
+    dest: "/etc/nginx/conf.d/{{ item.vname }}.conf"
+    force: yes
+    owner: root
+    group: root
+    mode: '644'
+  with_items: "{{ docker_vhosts }}"
+  when: (vhosts is defined)
+
+- name: Reload nginx to activate letsencrypt site
+  service: 
+    name: nginx 
+    state: restarted
+
+    

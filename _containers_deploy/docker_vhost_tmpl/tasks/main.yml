@@ -1,0 +1,7 @@
+---
+- name: Create virtual_hosts
+  import_tasks: docker_vhost_gen.yml
+
+- name: Deploy service containers
+  import_tasks: docker_service_deploy.yml
+

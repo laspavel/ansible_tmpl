@@ -1,0 +1,5 @@
+---
+work_user: "root"
+ssh_keys:
+  - name: "{{ work_user }}"
+    key: "id_rsa.pub"

@@ -1,0 +1,11 @@
+---
+- name: Copy ELK server_files
+  copy:
+    src: "ELK/"
+    dest: "/home/{{ base_user }}/ELK"
+    mode: "0755"
+    owner: "{{ base_user }}"
+    group: "{{ base_user }}"
+
+- name: Start ELK containers
+  shell: "cd /home/{{ base_user }}/ELK && docker-compose up -d"

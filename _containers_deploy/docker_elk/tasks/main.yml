@@ -1,0 +1,7 @@
+---
+- name: Create virtual_host
+  import_tasks: elk_vhost.yml
+
+- name: Deploy ELK container
+  import_tasks: elk_deploy.yml
+

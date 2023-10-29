@@ -1,0 +1,35 @@
+---
+- name: Copy splunk server_files
+  copy:
+    src: "splunk/"
+    dest: "/home/{{ docker_user }}/splunk"
+    mode: "0755"
+    owner: "{{ docker_user }}"
+    group: "{{ docker_user }}"
+
+- name: Start splunk container
+  shell: "cd /home/{{ docker_user }}/splunk && docker-compose up -d"
+
+- name: Copy Monitor (AlertManager - Prometheus - Grafana ) server_files
+  copy:
+    src: "monitor/"
+    dest: "/home/{{ docker_user }}/monitor"
+    mode: "0755"
+    owner: "{{ docker_user }}"
+    group: "{{ docker_user }}"
+
+- name: Start Monitor (AlertManager - Prometheus - Grafana ) containers
+  shell: "cd /home/{{ docker_user }}/jenkins && docker-compose up -d"
+
+- name: Copy portainer server_files
+  copy:
+    src: "portainer/"
+    dest: "/home/{{ docker_user }}/portainer"
+    mode: "0755"
+    owner: "{{ docker_user }}"
+    group: "{{ docker_user }}"
+
+- name: Start Portainer container
+  shell: "cd /home/{{ docker_user }}/portainer && docker-compose up -d"
+
+
