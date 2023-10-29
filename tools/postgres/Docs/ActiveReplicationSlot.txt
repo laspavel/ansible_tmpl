@@ -1,0 +1,23 @@
+cd /var/lib/pgsql/12/backups
+dd if=/dev/zero of=file2gb bs=4k iflag=fullblock,count_bytes count=2G [создать файл пустышку (содает там где находишься)]
+
+-----------------------------------------------------------------------------
+
+df -h [размер дискового пространства]
+
+-----------------------------------------------------------------------------
+
+#Delete file пустышку, для того что бы освободить место и запустить psql
+systemctl start postgresql-12 [старт постгрес сервера]
+
+-----------------------------------------------------------------------------
+
+SELECT * FROM pg_replication_slots WHERE active = 'f'; 					 [проверка текущих слотов репликации]
+
+SELECT pg_drop_replication_slot('slot_name'); 						 [удаление конкретного слота]
+SELECT pg_drop_replication_slot(slot_name) FROM pg_replication_slots WHERE active = 'f'; [удаление всех не активных слотов]
+
+
+
+SELECT pg_drop_replication_slot('debezium_productaccounting_documents'); 
+SELECT pg_drop_replication_slot('debezium_productaccounting_dictionaries'); 

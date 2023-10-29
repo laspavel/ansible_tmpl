@@ -1,0 +1,25 @@
+# для открытия прокси (инет)
+export {http,https,ftp}_proxy="http://proxy-dev.store-plus.atbmarket.com:8080"
+# должен быть disabled
+sestatus
+# версия Linux
+cat /etc/*release* 
+# дистрибутив (генератор команд инсталла)
+https://www.postgresql.org/download/linux/redhat/
+
+# Пример установки 12-го postgres на сервере TZ-PSQL-RECOVER
+yum install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-7-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+yum install -y postgresql12-server
+
+# проверка фаервола:
+iptables -L -n -v
+
+# добавление правила:
+firewall-cmd --permanent --add-port=5432/tcp
+firewall-cmd --reload
+
+# должно быть tcp dpt:5432 ctstate NEW,UNTRACKED
+
+# Проверка наличия листнера
+netstat -tulpn | grep 5432 
+

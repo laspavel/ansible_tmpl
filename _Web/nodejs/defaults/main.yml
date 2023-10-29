@@ -1,6 +1,6 @@
 ---
 # Nodejs version
-nodejs_version: "14.x"
+nodejs_version: "18.x"
 
 # The user for whom the npm packages will be installed.
 nodejs_install_npm_user: root

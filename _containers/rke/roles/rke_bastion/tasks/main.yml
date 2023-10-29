@@ -3,8 +3,11 @@
 - name: Deploy Utils
   import_tasks: deploy_utils.yml
 
-- name: Deploy nginx congigmap
-  import_tasks: deploy_conf_cluster.yml
+- name: Deploy Java11 JDK
+  import_tasks: deploy_java11-jdk.yml
+
+- name: Apply last configuration
+  import_tasks: apply_conf.yml
 
 
 

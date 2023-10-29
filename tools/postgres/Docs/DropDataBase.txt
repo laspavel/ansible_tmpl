@@ -1,0 +1,19 @@
+nano DatabasePosPlus.txt - создаем файлик перечня БД
+nano DropDatabases.sh - создаем скрипт
+
+------------------------------------------------------------
+#!/bin/bash
+DATAFILE=$1
+for db in `cat $DATAFILE`; 
+do
+# вывести список перед началом дропа!!!:
+#   echo "SELECT pg_terminate_backend (pid) FROM pg_stat_activity WHERE datname = \"$db\"; DROP DATABASE \"$db\";" 
+   psql -c "DROP DATABASE IF EXISTS \"$db\";" 
+   echo "DROP DATABASE $db"
+# что изначально сделали но нормально оно не работало:
+#   psql -d $db -c "SELECT pg_terminate_backend (pid) FROM pg_stat_activity WHERE datname = \"$db\" and pid <> pg_backend_pid();" 
+done
+
+------------------------------------------------------------
+bash DropDatabases.sh DatabaseShopPlus.txt - запуск скрипта
+bash /etc/tools/del_db/DropDatabases.sh /etc/tools/del_db/DatabaseShopPlus.txt - запуск скрипта по пути где лежит файл

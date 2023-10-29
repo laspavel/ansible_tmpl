@@ -1,0 +1,7 @@
+nnt_gen7agent_version_deb: 7.0.1.1-70
+nnt_gen7agent_version_rpm: 7.0.1.9-255
+nnt_mono_version_deb: 5.2.0.224
+nnt_mono_version_rpm: 5.0.1.1-5
+nnt_gen7agent_endpoint: https://tz-ctcm-01.atbmarket.com/api
+nnt_gen7agent_login: agent2
+nnt_gen7agent_password: passWord121

@@ -1,0 +1,29 @@
+[all:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+proxy_env={"http_proxy": "http://proxy-aspo.atbmarket.com:8080","https_proxy":"http://proxy-aspo.atbmarket.com:8080", "no_proxy": ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+
+[WAVE0]
+TZ-ETP-01 ansible_host=172.16.72.106
+TZ-PSQL-RECOVER ansible_host=10.0.12.161
+
+[WAVE1]
+TEST-CMDS ansible_host=172.16.76.118
+WEB-TEST-D01 ansible_host=10.0.12.76
+SP-WEB-T01 ansible_host=10.0.12.213
+ETP-KYIV-T01 ansible_host=172.16.73.124
+TZ-MOBAPP-CMS-01 ansible_host=10.1.12.94
+DOCKER1 ansible_host=10.1.11.26
+ASPO-BST-T01 ansible_host=10.0.2.91
+TZ-MOBAPP-AUTHDB-01 ansible_host=10.1.12.99
+TZ-PSQL-RECOVER ansible_host=10.0.12.161
+ZB-CK-T01 ansible_host=10.0.12.181
+MOM-TEST2 ansible_host=172.16.76.113
+MSSQL-LINUX-T01 ansible_host=10.0.12.195
+SH-LOAD-TST-T01 ansible_host=10.0.12.102
+
+[WAVE2]
+test-cm7 ansible_host=172.16.76.86
+cmds7 ansible_host=172.26.74.19
+cm7 ansible_host=172.26.74.18
+res-cmds7 ansible_host=172.16.76.74
+res-cm7 ansible_host=172.16.76.73

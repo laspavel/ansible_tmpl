@@ -1,0 +1,66 @@
+dblink - аналог COPY, BCP, Export/Import Data
+
+CREATE EXTENSION dblink;
+
+SELECT rec.*
+FROM dblink('host=pos-plus-check-stat-db.store-plus.atbmarket.com port=5432 dbname=posplus_receipts_pos-production user=posplus_support password=__CHANGE_ME__'
+'SELECT id,day_of_year,receipt_id,shop_erp_id,kassa_id,receipt_number,position_number,product_id,bar_code,measure_id,summ,price,amount,return_amount,discount_summ,scan_type_id,division_koef,pos_id,return_position_number,scanned_at,scan_period_kassir,scan_time_all,scan_time_rro,pos_inserted_at,rro_error_id,uktzed,mark_down,rro_tax_group_id,tax,is_excise,created_by,created_at,updated_by,updated_at,imported_at,shop_number,tax_name,excise_bar,excise_tax_formula_id,excise_print_name_code,excise_tax_name,print_name_code,receipt_type_id,tax_group_id,canceller_id
+from receipt_conts limit 1')
+as rec
+(
+id bigint ,
+day_of_year bigint ,
+receipt_id bigint ,
+shop_erp_id integer ,
+kassa_id integer ,
+receipt_number integer ,
+position_number integer ,
+product_id integer ,
+bar_code text ,
+measure_id integer ,
+summ double precision ,
+price double precision ,
+amount double precision ,
+return_amount double precision,
+discount_summ double precision,
+scan_type_id integer ,
+division_koef double precision ,
+pos_id integer ,
+return_position_number integer ,
+scanned_at timestamp without time zone ,
+scan_period_kassir integer ,
+scan_time_all integer,
+scan_time_rro integer ,
+pos_inserted_at timestamp without time zone ,
+rro_error_id integer ,
+uktzed text,
+mark_down double precision,
+rro_tax_group_id integer ,
+tax double precision ,
+is_excise boolean ,
+created_by text,
+created_at timestamp without time zone ,
+updated_by text,
+updated_at timestamp without time zone ,
+imported_at timestamp without time zone,
+shop_number integer,
+tax_name text,
+excise_bar text,
+excise_tax_formula_id integer,
+excise_print_name_code integer,
+excise_tax_name text,
+print_name_code integer,
+receipt_type_id integer ,
+tax_group_id integer ,
+canceller_id integer
+);
+
+----------------------------------------------------------------
+Verify DbLink:
+SELECT pg_namespace.nspname, pg_proc.proname 
+FROM pg_proc, pg_namespace 
+WHERE pg_proc.pronamespace=pg_namespace.oid 
+   AND pg_proc.proname LIKE '%dblink%';
+
+Test connection of database:
+SELECT dblink_connect('host=localhost user=postgres password=enjoy dbname=postgres');

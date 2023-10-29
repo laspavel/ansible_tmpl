@@ -1,0 +1,48 @@
+psql
+postrgres:# CREATE DATABASE "posplus_masterdata_pos-preprod_new";
+-bach-4.2$ psql -d posplus_masterdata_pos-preprod_new -f backup-posplus_masterdata_pos-integration-2021-10-12-1317.sql
+
+
+psql
+postrgres:# CREATE DATABASE "posplus_masterdata_pos-integration-edu" TEMPLATE template0;
+-bach-4.2$ psql -d posplus_masterdata_pos-integration-edu -f backup-posplus_masterdata_pos-integration-2021-10-18-1550.sql
+-bach-4.2$ psql -d posplus_receipts_pos-store -f /var/lib/pgsql/12/backups/backup-posplus_receipts_pos2-production-2021-11-16-1037.sql
+-bach-4.2$ psql -d posplus_masterdata_pos-production -f /var/lib/pgsql/12/backups/backup-posplus_masterdata_pos-production-2022-01-27-1638.sql
+           
+
+DROP DATABASE "posplus_masterdata_pos-production";
+cd /mnt/BACKUP/PS-SH-Plus/PS-P01/tmp/
+ls
+psql -d posplus_masterdata_pos-production -f /mnt/BACKUP/PS-SH-Plus/PS-P01/tmp/backup-posplus_masterdata_pos-production-2022-03-22-1746.sql
+
+psql -d posplus_masterdata_pos-production -f backup-posplus_masterdata_pos-production-2022-01-14-1712.sql
+
+------------------------------------------------------------------
+#Если необходимо с дампа отресторить все БД, то делаем следующее (взяли дамп с сервера SH-DB-MAIN-D01 и восстановили на TZ-PSQL-RECOVEV):
+1. scp -r /var/lib/pgsql/12/backups/backup-pgsql-2022-05-09-0030.gz abd@tz-psql-recover:/var/tmp/Backup 
+   #ключ -r это рекурсивное копирование всех файлов в папке. можно не указывать. с ключами быть очень остарожным!
+2. gunzip backup-pgsql-2022-05-09-0030.gz
+3. Rename backup-pgsql-2022-05-09-0030 -> backup-pgsql-2022-05-09-0030.sql
+3. \i /var/tmp/Backup/backup-pgsql-2022-05-09-0030.sql
+
+------------------------------------------------------------------
+[16:46] Лашкевич Павел Алексеевич
+pg_restore -c -C -d postgres -v --if-exists -F d -j$(nproc) ShopPlus_ProductAccounting_Dev
+
+[16:48] Лашкевич Павел Алексеевич
+-c - Удалить (DROP) объекты базы данных, прежде чем пересоздавать их.
+
+-C - Создать базу данных, прежде чем восстанавливать данные.
+
+-F d - Задаёт формат архива (d - Каталог)
+
+-j - Количесто параллельных потоков
+
+-d - Имя контекста (postgres)
+
+-v - Включает режим подробных сообщений.
+
+--if-exists - удаление происходит только если обьект существует.
+
+
+

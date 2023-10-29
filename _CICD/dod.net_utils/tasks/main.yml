@@ -1,14 +1,25 @@
 ---
+- name: Install Powershell package
+  import_tasks: powershell_install.yml
 
 - name: Install Java
   import_tasks: java_install.yml
 
-- name: Install dotnet
-  import_tasks: dotnet_install.yml
+- name: Install dotnet 5.0
+  import_tasks: dotnet_install_5.0.yml
+
+- name: Install dotnet 6.0
+  import_tasks: dotnet_install_6.0.yml
+
+- name: Install dotnet 7.0
+  import_tasks: dotnet_install_7.0.yml
   
 - name: Install Nuget tools packages
   import_tasks: dotnet_tools_install.yml
   
 - name: Install DateUtils package
-  import_tasks: dotnet_tools_install.yml
+  import_tasks: dateutils.yml
+
+- name: Install GCC package
+  import_tasks: gcc_install.yml
 

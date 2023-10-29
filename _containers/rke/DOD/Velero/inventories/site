@@ -1,0 +1,39 @@
+### Special Groups for RKE & Rancher cluster ###
+# Dummy Hosts representing a cluster
+
+[custom_k8s_clusters]
+#rancher_mycluster # Belongs to Ansible Group mycluster
+
+[rke_rancher_clusters]
+cluster_rancher # Belongs to Ansible Group rke_cluster_rancher
+
+### Hosts
+
+[rancher_k8s_nodes:children]
+rke_cluster_rancher
+mycluster
+
+[bastion]
+aspo-bst-t01.atbmarket.com ip=10.0.2.91 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[mycluster:children]
+mycluster_master
+mycluster_worker
+
+[mycluster_master]
+aspo2-k8m-t01.atbmarket.com ansible_host=10.0.2.84 ip=10.0.2.84 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8m-t02.atbmarket.com ansible_host=10.0.2.85 ip=10.0.2.85 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8m-t03.atbmarket.com ansible_host=10.0.2.86 ip=10.0.2.86 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[mycluster_worker]
+aspo2-k8w-t01.atbmarket.com ansible_host=10.0.2.87 ip=10.0.2.87 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8w-t02.atbmarket.com ansible_host=10.0.2.88 ip=10.0.2.88 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8w-t03.atbmarket.com ansible_host=10.0.2.89 ip=10.0.2.89 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[rke_cluster_rancher]
+aspo2-k8m-t01.atbmarket.com ansible_host=10.0.2.84 ip=10.0.2.84 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8m-t02.atbmarket.com ansible_host=10.0.2.85 ip=10.0.2.85 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8m-t03.atbmarket.com ansible_host=10.0.2.86 ip=10.0.2.86 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8w-t01.atbmarket.com ansible_host=10.0.2.87 ip=10.0.2.87 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8w-t02.atbmarket.com ansible_host=10.0.2.88 ip=10.0.2.88 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+aspo2-k8w-t03.atbmarket.com ansible_host=10.0.2.89 ip=10.0.2.89 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'

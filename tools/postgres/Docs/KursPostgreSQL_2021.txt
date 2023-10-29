@@ -1,0 +1,514 @@
+1.--------------------------------------------------------------------------------------------------------------
+pg_ctl start - старт постгрес сервера второй вариант
+	# psql - зайти в постгрес
+	# select user; - под каким пользователем мы сейчас
+	# \q - выйти из psql
+ls -laht /usr/local - более детальное содержание файлов и паппок вложенных в данную папку
+sudo -i - переход в рута
+su - postgres - подключение в баш
+yum install postgresql12-server postgresql12 - установка постгре скл.
+initdb -k - создание кластера
+	#\l - список БД
+pg_ctl stop - остановка сервера постгре
+pwd - проверить где находимся
+rm -Rf /var/lib/pgsql/12/data/* - удаление всех данных в текущей папке
+cd ~/postgresql-12.0/contrib/pgcrypto; sudo make install - установка расширений
+pg_ctl -w -D /var/lib/pgsql/12/data/ stop - остановка постгре скл с вейтом и с указанным путем
+cat ~/.bash_profile - то что в баше
+	# \conninfo - посмотреть под кем присоеденились
+	# \c dbname - подключение к БД
+	# \с postgres template1 localhost 5432 - подключение к БД template1 пользователем postgres текущего сервера с указанным портом
+	# CREATE DATABASE dbname; - создание БД
+psql -d база -U роль -h узел -p порт - подключение
+psql --help - список команд
+	# \? - список команд пскл
+	# \? variables - переменные пскл
+	# \help - списко команд скл
+	# \h команда - синтаксис команды скл
+
+psqlrc - скрипты при запуске, общий системный файл (~/.psqlrc - пользовательские файлы)
+~/.psql_history - история команд, пользовательские файлы, поиск по истории с помощью readline количество хранимых команд можно изменить
+
+	# SELECT * FROM pg_tables LIMIT 5; - формат с выравниванием
+	# \a - формат вывода информации без выравнивания
+	# \t - отключение заголовка
+	# \t \a - возврат выравнивания формата
+	# SELECT * FROM pg_tables LIMIT 5; \gx - формат с выравниванием по каждой строчки вертикально
+
+	# \! pwg - запуск команд шелл на psql
+	# \seten TEST Hello - установить переменную
+	# \set - посмотреть, какие переменные сейчас есть
+	# \unset TEST - сбросить значение переменной
+	# \! echo $TEST - просмотреть переменную или \echo :TEST
+
+	# \o dba1_log_tmp - запись вывода команды в файл
+	# \select datname, pg_size_pretty(pg_database_size(datname)) from pg_database;
+	# \! cat dba1_log_tmp
+	# \o - вернуть вывод на экран
+
+	# Запись в файл скрипта нужные селекты:
+	# \t	
+	# \o dba1_log_pik
+	# SELECT 'SELECT '''||tablename||': ''|| count(*) FROM '||tablename||';'
+	# FROM pg_tables WHERE tablename IN ('pg_statistic', 'pg_user_mapping', 'pg_policy');
+	# \o
+
+	# \i dba1_log_pik - запуск этого скрипта
+	# или можно запустить скрипт с командой \gexec
+	# SELECT 'SELECT '''||tablename||': ''|| count(*) FROM '||tablename||';'
+	# FROM pg_tables WHERE tablename IN ('pg_statistic', 'pg_user_mapping', 'pg_policy'); \gexec
+
+	# SELECT 'pg_statistic: '|| count(*) FROM pg_statistic;
+	# SELECT 'pg_user_mapping: '|| count(*) FROM pg_user_mapping;
+	# SELECT 'pg_policy: '|| count(*) FROM pg_policy;
+
+	# SELECT now() AS curr_time \gset - записать значение выборки в переменную
+	# \echo :curr_time - получить значение с переменной.
+	# SELECT :SERVER_VERSION_NUM >= 100000 AS psqlversion\gset 
+	# \echo psqlversion: :psqlversion - получаем ответ t - true
+
+	# Использование команды ша
+	# \if :psqlversion 
+	# \! echo "WAL size:";du -h -s $PGDATA/pg_wal
+	# \else
+	# \! echo "WAL size:";du -h -s $PGDATA/pg_xlog
+	# \endif
+
+	!!!!!!!!!!!!!!!!!!!!!
+	# \! echo "WAL size:";du -h -s $PGDATA/pg_wal - размер WAL
+
+	# \d pg_tables - информация об объектах.
+	
+	# Например топ5 самых больших таблиц!!!
+	#\set top5 'SELECT tablename, pg_total_relation_size(schemaname||''.''||tablename) AS bytes FROM pg_tables ORDER BY bytes DESC LIMIT 5;'
+	#:top5
+
+2.--------------------------------------------------------------------------------------------------------------
+
+	# Путь конфигурационного файла постгреса
+	# SELECT setting FROM pg_settings WHERE name = 'config_file';
+	# \! sed -n '35,46p' /var/lib/pgsql/12/data/postgresql.conf - просмотреть часть файла
+
+	# !!! Просмотреть все незакоментированные строки конфигурации постгре скл:
+	# SELECT sourceline, name, setting, applied, sourcefile FROM pg_file_settings WHERE sourcefile LIKE '%postgresql.conf'; - из файла
+	# SELECT sourceline, name, setting, applied, sourcefile FROM pg_file_settings - с учетом автоконфа
+	# SELECT name, setting, unit, boot_val, reset_val, source, sourcefile, sourceline, pending_restart, context FROM pg_settings WHERE name = 'work_mem'\gx - действующие параметры
+	# SELECT name, setting FROM pg_settings WHERE name LIKE '%vacuum%'; - действующие параметры вакуума и автовакуума
+
+	# ALTER SYSTEM SET work_mem TO '16MB' - выставить определенный параметр в автоконф
+	# ALTER SYSTEM RESET work_mem - убрать параметр, удалить
+	# SET work_mem TO '16MB' - изменение параметров во время текущего сеанса 
+	# SELECT set_config('work_mem', '32MB', false); - изменение параметров во время текущего сеанса где true для текущей транзакции, false до конца работы сеанса.
+	# \! echo work_mem=128MB >> /var/lib/pgsql/12/data/postgresql.conf - поменять значение прямо в файле
+
+	# SELECT pg_reload_conf(); - !!! применить параметры конфигурации
+
+	# SELECT * FROM regexp_split_to_table(pg_read_file('postgresql.auto.conf'), '\n'); - просмотреть что записано в файл postgresql.auto.conf
+	# SHOW work_mem; - посмотреть значение параметра который уже рабочий
+	# SELECT current_settings('work_mem'); - посмотреть значение параметра который уже рабочий
+	# SELECT name, setting, unit, FROM pg_settings WHERE name = 'work_mem'; - посмотреть значение параметра который уже рабочий
+
+	# Установить параметры для одной открытой транзакции:
+	# RESET work_mem; - сбросить значение по умолчанию.
+	# BEGIN; - начать транзакцию 
+	# SET work_mem TO '64MB'; - установить значение для транзакции
+	# SHOW work_mem; - покажет уже 64Мб
+	# ROLLBACK; - откатили транзакцию вернулось 12Мб
+
+	# SELECT CASE WHEN current_settings('myapp.currency_code', true) IS NULL THEN set_config ('myapp.currency_code', 'RUB', false) ELSE current_settings('myapp.currency_code') END; - установить пользовательский параметр с проверкой а есть ли он вообще
+	# SELECT current_settings('myapp.currency_code'); - теперь myapp.currency_code можно использовать как глобальную переменную сеанса.
+
+3.--------------------------------------------------------------------------------------------------------------
+
+Уровни изоляции:
+- Read uncommitted - не поддерживается PostgreSQL позволяет читать не зафиксированные данные
+- Read committed - используется по умолчанию снимок сторится на момент начала оператора одинаковые запросы могу каждый раз получать разные данные
+- Repeatable read - снимок сторится на момент начала первого оператора транзакции транзакция может завершиться ошибкой сериализации
+- Serializable - полная изоляци, но дополнительные накладные расходы транзакция может завершиться ошибкой сериализации
+
+	# SELECT txid_current(); - номер транзакции
+	# SELECT *, xmin, xmax FROM Table - мин. и макс.номер транзакции
+	
+	# SHOW all; - посмотреть все параметры
+	# SHOW transaction_isolation; - просмотреть уровень изоляции.
+
+	# SELECT pg_current_wal_lsn; - позиция журнала
+	# SELECT pg_current_wal_lsn() AS pos1 \gset - записать первую позицию журнала
+	# SELECT pg_current_wal_lsn() AS pos2 \gset - записать вторую позицию журнала
+	# SELECT :'pos2'::pg_lsn - :'pos1'::pg_lsn; - разность между двумя позициями журнала
+	# SELECT * FROM pg_ls_waldir() ORDER BY name; - перечень файлов журналов
+
+4.--------------------------------------------------------------------------------------------------------------
+
+	# INSERT INTO Table SELECT gen.id FROM generate_series(1,100) AS gen(id); - вставка в табл. сгенерированных данных от 1 до 100
+
+5.--------------------------------------------------------------------------------------------------------------
+
+Табличный пространства
+	#SELECT * FROM pg_tablespace; - просмотреть табличные пространства
+	#SELECT * FROM pg_tables; - просмотреть таблицы
+	#SELECT tablename, tablespace FROM pg_tables WHERE schemaname = 'public';
+pg_global - общие объекты кластера
+pg_default - табличные пространстрва по умолчанию
+
+mkdir test_dir - создаем папку
+CREATE TABLESPACE ts LOCATION '/var/lib/pgsql/12/data/test_dir' - указываем новое табл. пространство
+	#\db - просмотр табл. пространств
+	#CREATE DATABASE NewDBTest TABLESPACE ts; - создание БД в новом табл. пространстве
+	#CREATE TABLE t2(n numeric) TABLESPACE ts; - создание таблицы в новом табл. пространстве
+	#CREATE TABLE t3(n numeric) TABLESPACE pg_default; - создание таблицы в табл. пространстве по умолчанию
+
+	#ALTER DATABASE NewDBTest TABLESPACE ts; - поменять табл. пространство у БД!!!
+	#ALTER TABLE t2 SET TABLESPASE pg_default; - задать для табл. другое табл. пространство!!!
+	#ALTER TABLE ALL IN TABLESPACE pg_default SET TABLESPACE ts; - поменять табл. пространство всех табл. разом!!!
+	#CREATE INDEX ii ON t2(n); - создание индекса
+	#DROP TABLE t2; - удаление табл.
+	#DROP TABLESPACE ts; - удаление табл. пространства.
+
+	#SELECT pg_size_pretty(pg_tablespace('ts')); - размер табл. пространства !!!
+	#SELECT OID FROM pg_tablespace WHERE spname = 'ts'; - OID табл. пространства
+	#SELECT datname FROM pg_database WHERE OID IN (SELECT pg_tablespace_databases(:tsoid)); - список БД в которых есть объекты табл. пространства
+
+	#SELECT relnamespace::regnamespace, relname, relkind FROM pg_class WHERE reltablespace = :tsoid; - при подключении к БД получим список объектов из pg_class.
+	#SELECT count(*) FROM pg_class WHERE reltablespace = 0;
+
+	#CHECKPOINT;
+
+main
+fsm - Карта свободного пространства, отмечает свободное пространство в страницах после очистки используется при вставке новых версий стро, существует для всех объектов.
+vm  - Карта видимости отмечает страницы, на которых все версии строк видны во всех снимках , исползуется для оптимизации работы процесса очистки и ускорения индексного доступа, существует только для таблиц.
+Версия строки должна помещаться на одну страницу. Можно сжать часть атрибутов, или вывести в отдельную TOAST-таблциу, или сжать и вынести одновременно.
+TOAST-таблица
+схемы pg_toast, pg_toast_temp_N. таблица поддержана собственным индексом. длинные атрибуты разделены на части размером меньше страницы. читается только при обращении к длинному атрибуту. собственная версионность. работает прозрачно для приложения
+
+	#CREATE DATABASE data_lowlevel;
+	#CREATE TABLE t(id serial PRIMARY KEY, n numeric);
+	#INSERT INTO t(n) SELECT g.id FROM generate_series(1,10000) AS g(id);
+
+	#SELECT pg_relation_filepath('t'); - базовое имя файла относительно PGDATA можно получить данной функцией. 't' - название табл.
+	#SELECT OID FROM pg_database WHERE datname = 'data_lowlevel'; - выбрать оид БД по названию
+	#SELECT relfilenode FROM pg_class WHERE relname = 't' - имя файла таблицы.
+ls -laht /var/lib/pgsql/12/data/base/oid_db/pf_class_table* (ls -laht /var/lib/pgsql/12/data/base/24807/24810*)
+
+oid2name - существует полезное расширение, входящее в стандартную поставку, с помощью которого можно легко свзяать обекты БД и файлы
+oid2name -d data_lowlevel - можно посмотреть все объекты в базе
+oid2name -d data_lowlevel -s - можно посмотреть все табличные прастранства в базе
+oid2name -d data_lowlevel -t t - можно по имени табл. t узнать имя файла
+oid2name -d data_lowlevel -f 16502 - или наоборот, по номеру файла узнать табл.
+
+Размер объектов и слоев:
+
+	#SELECT relation_size('t','main') main, relation_size('t','fsm') fsm, relation_size('t','vm') vm; - размер каждого слоя табл. в отдельности
+	#SELECT pg_table_size('t'); - размер таблицы без индексов
+	#SELECT pg_indexes_size('t'); - размер индексов таблицы
+	#SELECT pg_totat_relation_size('t'); - размер всей табл., включая индексы.
+
+	#\d+ t      [просмотреть степень сжатия табл. t]
+plain - TOAST не применяется, тип имеет фиксированную длину
+main - приоритет сжатия
+extended - применяется как сжатие, так и отдельное хранение
+external - только отдельно хранение без сжатия
+
+	#ALTER TABLE t ALTER COLUMN n SET STORAGE extended; - статегию можно изменить.
+
+6.--------------------------------------------------------------------------------------------------------------
+
+Мониторинга Средства ОС
+Процессы
+ps (grep postgre) параметр update_process_title для обнолвения статуса процессов
+Использование ресурсов 
+iostat, vmstat, sar, top...
+Доисковое пространство 
+df, du, quota...
+
+Мониторинг Статисткика внутри базы
+Текущие активности системы, процесс сбора статистики, дополнительные расширения.
+
+tarack_activities - запись ожидания активных фоновых процессов
+
+Сбор статистики. Настройка процесса stats collector
+track_counts - обращения к таблица и индексам (доступы, затронутые строки), включен по умолчанию и нужен для автоочистки
+track_io_timing - обращение к страницам, выключен по умолчанию
+track_functions - вызовы пользовательских функций, выключен по умолчанию
+
+$PGDATA/pg_stat_tmp ($PGDATA/pg_stat) агрегированная статистика.
+
+pg_stat_statements - статистика по запросам
+pgstattuple - статисткика по версиям строк
+pg_buffercache - состояние буферного кэша
+pg_stat_plans - статистика по планам запросов
+pg_stat_kcache - статистика по процессору и вводу-выводу
+pg_qualstats - статистика по предикатам
+
+Журнал сообщений. Настройка журнальных записей. Ротация файлов журнала. Анализ журнала.
+Информация в журнале.
+log_min_messages - сообщение определенного уровня.
+log_min_duration_statement - время выполнения длинных команд.
+log_duration - время выполнения команд.
+applicationa_name - имя приложения.
+log_checkpoints - контрольные точки.
+log_(dis)connections - подключения и отключения.
+log_lock_waits - длинные ожидания.
+log_statement - текст выполняемых команд.
+log_temp_files - использование временных файлов.
+
+Ротация файлов журнала
+С помощью коллектора сообщений
+log_filename - маска имени файла
+log_rotation_age - время ротации, мин.
+log_rotation_size - размер файла для ротации, Кб
+log_truncate_on_rotation = on - перезаписывать ли файлы
+комбинируя маску файла и время ротации, получаем разные схемы:
+'postgresql-%H.log', '1h' - 24 файла в сутки
+'postgresql-%H.log', '1d' - 7 файлов в неделю
+Внешние стредства, например, 24 файла в сутки с Apache rotatelogs:
+pg_ctl start | rotatelogs имя_файла 3600 -n 24
+
+Анализ журнала
+grep, awk - средствами ОС
+pgBadger - спрециальные средства анализа, требует определенных настроек журнала.
+
+Универсальные системы мониторинга - Zabbix, Munin, Cacti (в облаке Okmeter, NewRelic, Datadog)
+Системы мониторинга PostgreSQL - PGObServer, PostgreSQL Worload Analyzer (PoWA), Open PostgreSQL Monitoring (OPM)
+
+	#ALTER SYSTEM SET track_io_timing=on; - включение сбора статистики ввода-вывода и выполнения функций
+	#ALTER SYSTEM SET track_functions='all'; - включение сбора статистики ввода-вывода и выполнения функций
+	#SELECT pg_reload_conf();
+
+	#CREATE DATABASE admin_monitoring;
+pgbench -i admin_monitoring - имулятор теста залития данных в БД !!!
+pgbench -T 10 admin_monitoring - запуск имулятора теста !!!
+
+
+tpc.org - сайт бенчмарков для постгреса.
+
+	#SELECT pg_stat_reset(); - очистка сборки статистики.
+	#SELECT pg_stat_reset_shared('bgwriter'); - очистка статистики бжрайтера (сбрасывает буфера на диск).
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	#SELECT * FROM pg_stat_all_tables WHERE relid='pgbench_accounts'::regclass \gx - просмотр статистики обращения к табл.  в термнах строк., конкртено табл. в примере pgbench_accounts
+	#SELECT * FROM pg_statio_all_tables WHERE relid='pgbench_accounts'::regclass \gx - просмотр статистики обращения к табл. в термнах страниц., конкртено табл. в примере pgbench_accounts
+	#SELECT * FROM pg_stat_all_indexes WHERE relid='pgbench_accounts'::regclass \gx - просмотр статистики обращения к индекс.  в термнах строк., конкртено табл. в примере pgbench_accounts
+	#SELECT * FROM pg_statio_all_indexes WHERE relid='pgbench_accounts'::regclass \gx - просмотр статистики обращения к индекс. в термнах страниц., конкртено табл. в примере pgbench_accounts
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Глобальная статистика по БД
+	#SELECT * FROM pg_stat_database WHERE datname='admin_monitoring' \gx
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Блокировки:
+	#SELECT pid, query, state, wait_event, wait_event_type, pg_blocking_pids(pid) FROM pg_stat_activity WHERE backend_type = 'client backend' \gx - просмотр информации об обслуживающих процессах 
+	#SELECT pid AS blocked_pid FROM pg_stat_activity WHERE backend_type = 'client backend' AND cardinality(pg_blocking_pids(pid)) > 0 \gset - номер заблокированного процесса.
+	#SELECT locktype, transactionid, pid, mode, granted FROM pg_locks WHERE transactionid IN (SELECT transactionid FROM pg_locks WHERE pid = :blocked_pid AND NOT granted); - просмотреть блокировку, но почему то не работает ((
+	#SELECT pg_terminate_backend(b.pid) FROM unnest(pg_blocking_pids(:blocked_pid)) AS b(pid); - прервать блокировку, но тоже не работает из за :
+	#SELECT pid, backend_type, backend_start, state FROM pg_stat_activity; - информация про служебные фоновые процессы
+ps -o pid,command --ppid `head -n 1 $PGDATA/postmaster.pid` - то же на уровне ОС
+
+Журнал ошибок FATAL
+grep FATAL /var/lib/pgsql/12/data/log/postgresql-Fri.log | tail -n 10 - работает!
+
+Обычное применение журнала - анализ наиболее продолжительные запросов. Добавим к строкам журнала номер процесса и включим вывод команд и времени их выполениня:
+	#ALTER SYSTEM SET log_min_duration_statement=0;
+	#ALTER SYSTEM SET log_line_prefix='(pid=%p) ';
+	#SELECT pg_reload_conf();
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+Процедура очистки !!!
+Процедура очистки и задачи, которые она решает. Мониторинг индексов и их перестроение.
+vacuumdb - обертка для использования в ОС
+
+Мониторинг индексов см. папка Процедура очистки.
+
+	#UPDATE table_name SET s = s || '!' WHERE id % 2 = 0; - апдейт каждой второй строки в табл.
+
+7.--------------------------------------------------------------------------------------------------------------
+
+	РОЛИ
+
+	#SELECT user; - посмотреть под каким пользователем мы подключены
+	#\conninfo - посмотреть под каким пользователем подключены
+	#SELECT usename FROM pg_user; - список логинов
+	#SELECT * FROM pg_roles; - список ролей
+
+	#ALTER ROLE bob NOLOGIN; - отключение права на вход
+	!!!!!!!!!!!!!!!!!!!!
+	#ALTER ROLE alice SET log_min_duration_statement=0; - все команды ее будут попадать в журнал сообщений
+	#ALTER ROLE alice RESET log_min_duration_statement; - отключение команды выше
+	#ALTER ROLE alice IN DATABASE postgres SET log_min_duration_statement=0; - все команды ее будут попадать в журнал сообщений по БД postgres
+
+	#SET ROLE postgre; - находясь под алисой например, сделать ей роль посгрес и она уже может и БД создавать, включение суперюзера
+	#SELECT session_user, current_user; - кто пользователь и какие у него полномочия
+	#RESET ROLE; - вернутся к той роли что и подключаемсч изначально
+
+	#DROP ROLE; - удалить роль
+	#DROP OWNED BY bob; - удалить все объекты bob
+	#DROP ROLE bob; - удалить роль bob
+	#REASSING OWNER BY alice TO bob; - переназначение овнера объектов alice новому логину bob 
+
+	ПРИВИЛЕГИИ
+
+Таблицы
+	SELECT - чтение данных (можно задавать на уровне столбцов)
+	INSERT - вставка данных (можно задавать на уровне столбцов)
+	UPDATE - изменение данных (можно задавать на уровне столбцов)
+	REFERENCES - внешний ключ (можно задавать на уровне столбцов)
+	DELETE - удаление данных
+	TRUNCATE - очистка таблицы
+	TRIGGER - создание триггеров
+Представления SELECT и TRIGGER
+Последовательности
+	SELECT 	currval
+	UPDATE 		nextval	setval
+	USAGE 	currval
+Табличные пространства, базы данных, схемы
+Функции
+	EXECUTE выполнение с правами:
+		SECURITY INVOKER - вызвавшего (по умолчнанию)
+		SECURITY DEFINER - создавшего
+
+	КАТЕГОРИЯ РОЛЕЙ
+
+Суперпользователи - полный доступо ко всем объектам, проверки не выполняются
+Владельцы - доступ в рамках выданных привилегий (изначально получает полный набор), а также действия, не регламентируемые привилегиями, например удаление, выдача и отзы привилигеий и т.д.
+Остальные роли - доступ исключительно в рамках выданных привилегий
+
+Выдача привилегии 
+	GRANT привилегии ON объект TO роль
+Отзывы привилегии
+	REVOKE привилегии ON объект TO роль 
+Выдача привилегии с правом передачи 
+	GRANT привилегии ON объект TO роль2 WITH GRANT OPTION;
+Отзыв привилегии
+	REVOKE привилегии ON объект FROM роль2 CASCADE;
+Отзыв права передачи
+	REVOKE GRANT OPTION FOR привилегии ON объект FROM роль2 CASCADE; 
+
+	ГРУППОВЫЕ ПРИВИЛЕГИИ
+Роль получает привилегии своих групповых ролей
+	поведение зависит от атрибута роли
+	INHERIT (по умолчанию) - автоматически наследуюет привилегии группы
+	NOINHERIT - требует явное переключение с помощью SET ROLE
+
+Преднастроенные роли
+	pg_signal_backend - сигналы обслуживающим процессам 
+	pg_read_all_settings - чтение конфигурационных параметров (pg_monitor)
+	pg_read_all_stats - доступ к статистике (pg_monitor)
+	pg_stats_scan_tables - статистика, вызывающая блокировки (pg_monitor)
+
+Привилегии public
+По умолчанию роль public получает ряд привилегий
+	для баз данных - COONECT (подключение)
+			 TEMPORARY (создание временных табл.)
+	для схемы public - CREATE (создание объектов)
+			   USAGE (доступ к объектам)
+	для схем pg_catalog - USAGE (доступ к объектам)
+        и information_schema
+	для функций - EXECUTE (выполнение)
+
+Привилегии по умолчанию
+Дополнительные привилегии по умолчанию
+	ALTER DEFAULT PRIVILEGES IN SCHEMA схема GRANT привилегии ON класс_объектов TO роль;
+	ALTER DEFAULT PRIVILEGES IN SCHEMA схема REVOKE привилегии ON класс_объектов TO роль;
+
+	CREATE ROLE alice LOGIN;
+	CREATE SCHEMA alice;
+	GRANT CREATE, USAGE ON SCHEMA alice to alice;
+	ALTER SCHEMA alice OWNER TO alice;
+
+r -- SELECT ("read", чтение) 
+w -- UPDATE ("write", запись)
+a -- INSERT ("append", добавление)
+d -- DELETE 
+D -- TRUNCATE
+x -- REFERENCES
+t -- TRIGGER
+X -- EXECUTE
+U -- USAGE
+C -- CREATE 
+с -- CONNECT
+T -- TEMPORARY
+arwdDxt -- ALL PRIVILEGES (все права для таблиц)
+* -- право передачи заданного права
+
+!!! Привилегии можно выдавать и на определенные столбцы, например
+	GRANT INSERT(id, name) ON Table1 TO bob;
+	GRANT SELECT(name) ON Table1 TO bob;
+	
+	GARNT ALL ON Table1 TO bob; - выдать все привилегии
+
+---------------
+-- 8-1 --
+---------------
+
+10.--------------------------------------------------------------------------------------------------------------
+	
+	#VACUUM VERBOSE;
+	#VACUUM FULL VERBOSE; - полностью перестраивает таблицу и все ее индексы
+	#ANALYZE; #VACUUM ANALYZE; - собирает статистику для планировщика
+	Все команды полностью блокируют работу с таблицей, все команды создают новые файлы для данных:
+	#CLUSTER; - полностью перестраивает таблицу и все ее индексы, дополнительно физически упорядочивает версии строк в соответствии с одним из индексов
+	#REINDEX; - полностью перестраивает отдельный индекс;
+	#TRUNCATE; - опустошает таблицу
+		
+
+	Autovacuum:
+autovacuum  = on
+track_counts = on
+autovacuum_naptime = 60 s
+autovacuum_max_workers = 3 - параллелизм
+Для каждой базы данных (в кторой есть активность) запускать рабочий процесс раз в autovacuum_naptime количество рабочих процессов <= autovacuum_max_workers
+Выполнять по очереди очистку всех таблиц (включая TOAST), в которых число ненужных версий строк превышает autovacuum_vacuum_threshold + autovacuum_vacuum_scale_factor * число строк в таблице
+А также выполнять анализ всех табл., в которых число изменившихся версий строк превышает autovacuum_analyze_threshold + autovacuum_analyzescale_factor * число строк в таблице
+В обдной БД может параллельно работать несколько процессов.
+autovacuum_vacuum_threshold = 50
+autovacuum_vacuum_scale_factor = 0.2 - частота обработки
+autovacuum_analyze_threshold = 50
+autovacuum_analyzescale_factor = 0.1
+autovacuum_vacuum_cost_limit = -1 (при -1 используется vacuum_cost_limit = 200) - сокрость работы
+autovacuum_vacuum_cost_delay = 20 ms (при -1 используется vacuum_cost_delay = 0)
+autovacuum_work_mem = -1 (при -1 используется maintenance_work_mem = 64MB)
+Настройки действуют для каждого рабочего процесса, память выделяется сразу в полном объеме, общий объем памяти уменьшает избыточную обратоку индексных страниц.
+	Мониторинг:
+log_autovacuum_min_duration
+pg_stat_progress_vacuum
+
+	#SELECT * FROM pg_stat_all_tables WHERE relname = 'receipt_conts_136' \gx - статус вакуума по табл.
+	#SELECT pg_size_pretty(pg_table_size('receipt_conts_136'));
+	
+	#\c ShopPlus_CashAccounting_Test \a \t \o sv
+	#SELECT 'VACUUM FULL VERBOSE "' || table_schema || '"."' || table_name || '";' FROM information_schema.tables WHERE table_schema = 'public';
+	#SELECT 'REINDEX table "' || table_schema || '"."' || table_name || '";' FROM information_schema.tables WHERE table_schema = 'public';
+	#\o \a \t \! cat sv
+
+	#VACUUM ANALYZE Table1;
+	#ALTER SYSTEM SET shared_buffers = 512;
+	#SELECT setting, unit FROM pg_settings WHERE name = 'shared_buffers'; - проверка установки шаред буфер
+
+Буферный кеш:
+	#CREATE EXTENSION pg_buffercache; - содержимое буферного кэша можно посмотреть с помощью расширения
+	#CREATE VIEW pg_buffercache_v AS
+	 SELECT bufferid, (SELECT c.relname FROM pg_class c WHERE pg_relation_filenode(c.oid) = b.relfilenode) relname, CASE relforknumber WHEN 0 THEN 'main'WHEN 1 THEN 'fsm' WHEN 2 THEN 'vm' END relfork, relblocknumber, isdirty, usagecount FROM pg_buffercache и WHERE b.reldatabase IN (0, (SELECT oid FROM pg_database WHERE datname = current_database())) AND b.usagecount is not null;
+	#SELECT * FROM pg_buffercache_v LIMIT 20;
+	#SELECT usagecount, count(*) FROM pg_buffercache GROUP BY usagecount ORDER BY usagecount; - посмотреть распределение буферов по их популярности
+
+	#SELECT c.relname, count(*) blocks,
+	 round( 100.0 * 8192 * count(*) / pg_table_size(c.oid) ) "% of rel",
+ 	 round( 100.0 * 8192 * count(*) FILTER (WHERE b.usagecount > 3) / pg_table_size(c.oid) ) "% hot",
+	 FROM pg_buffercache b
+	 JOIN pg_class c ON pg_relation_filenode(c.oid) = b.relfilenode
+	 WHERE b.reldatabase IN (0, (SELECT oid FROM pg_database WHERE datname = current_database())) AND b.usagecount is not null and relname not like '%pg%'
+	 GROUP BY c.relname, c.oid
+	 ORDER BY 2 DESC
+	 LIMIT 50;
+
+	#SELECT current_database (); - текущя БД
+
+Проверка кеша:	
+	#CREATE EXTENSION pg_prewarm;
+	#SELECT * FROM pg_buffercache_v WHERE relname = 'TableName';
+	#SELECT pg_prewarm('TableName'); - в простейшем виде вызов функции считывает указанную таблицу в буферный кэш.
+
+
+	

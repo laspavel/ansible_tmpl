@@ -1,0 +1,33 @@
+yum install postgresql13-server postgresql13 postgresql13-contrib -y
+# Если используется timescaleDB то необходимо установить пакет timescaledb-2-postgresql-13
+yum install timescaledb-2-postgresql-13 -y
+
+/usr/pgsql-13/bin/postgresql-13-setup initdb
+
+su - postgres
+
+# Проверить версию timescaledb исползуемую в БД
+# Выполнить на БД источнике (в нашем случае 12)
+
+SQL> \c zabbix;
+SQL> SELECT extversion FROM pg_extension where extname = 'timescaledb';
+
+если установленный модуль не соответствует версии в БД и выдаёт подобную ошибук
+> could not load library "$libdir/timescaledb-2.4.1": ERROR:  could not access file "$libdir/timescaledb-2.4.1": No such file or directory
+> In database: zabbix
+
+То необходимо поднять версию, в нашем случае до 2.6.1
+SQL> ALTER EXTENSION timescaledb UPDATE TO '2.6.1';
+или обновить на последнюю имеющуюся версию
+SQL> ALTER EXTENSION timescaledb UPDATE;
+
+su - postgres
+/usr/pgsql-13/bin/pg_upgrade --old-bindir=/usr/pgsql-12/bin --new-bindir=/usr/pgsql-13/bin --old-datadir=/var/lib/pgsql/12/data --new-datadir=/var/lib/pgsql/13/data --check
+
+
+Если всё OK, то выполняем:
+
+/usr/pgsql-13/bin/pg_upgrade --old-bindir=/usr/pgsql-12/bin --new-bindir=/usr/pgsql-13/bin --old-datadir=/var/lib/pgsql/12/data --new-datadir=/var/lib/pgsql/13/data
+
+Место надо - размер БД x 2
+Вроде всё.

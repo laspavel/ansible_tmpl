@@ -1,0 +1,56 @@
+на сервере-источнике PS-DB-MAIN-P02
+
+data 400Гб
+
+делаю бэкап:
+su - postgres -c "pg_basebackup -R -Ft -z -D /var/lib/pgsql/12/backup/xxx"
+размер 50Гб+
+время создания: 3ч 20м?
+
+копирую на PS-DB-LOADTST-T01:
+scp *.tar.gz root@PS-DB-LOADTST-T01:/var/lib/pgsql/12/reco
+время копии: 7 мин
+
+--------------------------------------------------------------------------------
+далее все на PS-DB-LOADTST-T01
+
+
+распаковка бэкапов в /var/lib/pgsql/12/reco
+cd /var/lib/pgsql/12/reco
+tar xvzf base.tar.gz
+tar xvzf pg_wal.tar.gz 
+^^^^^^^^^^^^^^^^^^^^^^
+#!!!! распакует wal в корневой каталог кластера, так что лучше распаковывать отдельно.
+вообще лучше распаковывать так
+1. tar xvzf base.tar.gz
+2. в распакованном почистить pg_wal (в моем случае wal-файлов не было, но вроде как могут там оказаться)
+3. распаковать tar xvzf pg_wal.tar.gz прямо в pg_wal
+а еще лучше - сначала остановить пг, скопировать что нужно старого, и распаковывать туда, где будет кластер, но уже не сегодня
+
+время распаковки:
+[15:07-15:47], pg_wal + 1-2 мин, т.е. около 40 мин
+
+останавливаем постгрес:
+systemctl stop postgresql-12
+
+сделал копию старого кластера. на самом деле нужно скопировать *.conf, но в первый раз на всякий случай весь кластер:
+через mc /var/lib/pgsql/12/data (shift+F5) копирую с именем data.bak
+
+чистим все, что внутри /var/lib/pgsql/12/data. Сам каталог не удаляем, чтобы не замарачиваться с правами
+распакованное из base.tar.gz переносим в /var/lib/pgsql/12/data
+чистим все, что внутри /var/lib/pgsql/12/data/pg_wal
+распакованное из pg_wal.tar.gz переносим в /var/lib/pgsql/12/data/pg_wal
+возвращаем старые conf-файлы
+
+su - postgres -c "touch /var/lib/pgsql/12/data/recovery.signal"
+
+systemctl start postgresql-12
+работало минуты 2, в результате восстановились БД, открыты в режиме readonly
+желательно подключиться psql и глянуть, что мы навосстанавливали.
+
+для открытия БД в режиме записи:
+rm -f /var/lib/pgsql/12/data/recovery.signal
+rm -f /var/lib/pgsql/12/data/standby.signal
+systemctl restart postgresql-12
+
+

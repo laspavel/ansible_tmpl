@@ -1,0 +1,11 @@
+docker_user: centos
+velero_ver: "v1.5.2"
+aws_access_key_id: "YM2NYV7K2D5DCS2CSTEU"
+aws_secret_access_key: "__CHANGE_ME__"
+velero_config: "/home/{{ docker_user }}/velero_config"
+velero_ttl: "336h0m0s"
+velero_schedule: "*/30 * * * *"
+velero_taskname: "backup-aspo2"
+s3Url: "http://minio.atbmarket.com:9000"
+bucket: "backup-aspo2"
+kube_config: "/home/{{ docker_user }}/ASPO2/kube_config_config-cluster_rancher.yml"

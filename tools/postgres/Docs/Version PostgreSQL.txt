@@ -1,0 +1,6 @@
+SHOW server_version;
+
+SELECT version();
+
+# SELECT :SERVER_VERSION_NUM;
+

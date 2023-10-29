@@ -1,0 +1,75 @@
+Dump:
+
+На сервере SH-DB-MAIN-D04 по пути /etc/tools/backup лежат скрипты рабочие:
+На сервере SH-DB-MAIN-D01 по пути /root/backup лежат скрипты рабочие:
+.pgsql_backup.sh  - бэкап БД в архив
+.pgsql_backup2.sh - бэкап БД в файл скл
+
+cd /root/backup
+./pgsql_backup.sh
+
+Ctrl+С - отменить процесс.
+
+-------------------------------------------
+Возникла задача скопировать большую БД posplus_masterdata_pos-production с сервера PS-DB-MAIN-P01 и развернуть его на сервере SH-DB-MAIN-D01. 
+В файлах ./pgsql_backup.sh и ./pgsql_backup2.sh прописываем пользователя/пароль. Пользователь должен быть su.
+Путь для больших БД выбираем именно монтированный, например прописываем вот этот /mnt/BACKUP/PS-SH-Plus/PS-P01/tmp/ - для больших БД с большими бэкапами. 
+Папка tmp это временная для временного скл дамп бэкапа.
+-------------------------------------------
+
+
+
+#Сама команда бэкапа БД в файл (pg_dump):
+cd /var/lib/pgsql/12/backups && export PGPASSWORD=[password] && pg_dump -h localhost -U [user_name] -d [name_db] > /var/lib/pgsql/12/backups/backup_[имя_БД]_[дата].sql
+#Или так можно из под su - postgres:
+pg_dump -d "ShopPlus_CashAccountingMvc_Autotest" > backup_ShopPlus_CashAccountingMvc_Autotest_20220513.sql
+pg_dump -d "ShopPlus_CashAccounting_Autotest" > backup_ShopPlus_CashAccounting_Autotest_20220513.sql
+pg_dump -d "ShopPlus_EsbIntegrationDB_Autotest" > backup_ShopPlus_EsbIntegrationDB_Autotest_20220513.sql
+pg_dump -d "ShopPlus_MasterDataMvc_Autotest" > backup_ShopPlus_MasterDataMvc_Autotest_20220513.sql
+pg_dump -d "ShopPlus_MasterData_Autotest" > backup_ShopPlus_MasterData_Autotest_20220513.sql
+pg_dump -d "ShopPlus_ProductAccountingMvc_Autotest" > backup_ShopPlus_ProductAccountingMvc_Autotest_20220513.sql
+pg_dump -d "ShopPlus_ShopTerminalIntegrationService_Autotest" > backup_ShopPlus_ShopTerminalIntegrationService_Autotest_20220513.sql
+pg_dump -d "ShopPlus_ProductAccounting_Autotest" > backup_ShopPlus_ProductAccounting_Autotest_20220513.sql
+pg_dump -d "ShopPlus_UserNotification_Autotest" > backup_ShopPlus_UserNotification_Autotest_20220513.sql
+pg_dump -d "ShopPlus_UserRequest_Autotest" > backup_ShopPlus_UserRequest_Autotest_20220513.sql
+pg_dump -d "ShopPlus_UserServiceAPI_Autotest" > backup_ShopPlus_UserServiceAPI_Autotest_20220513.sql
+pg_dump -d "posplus_receipts_pos2-production" > /var/lib/pgsql/12/backups/backup_posplus_receipts_pos2-production_20220606.sql 
+pg_dump -d "posplus_receipts_pos2-production" > "backup_posplus_receipts_pos2-production_20220606.sql"
+
+pg_dump -d "posplus_receipts_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_receipts_pos-preprod_20220622.sql --verbose
+pg_dump -d "posplus_receipts_pos-preprod-ct" > /var/lib/pgsql/12/backups/20220622/backup_posplus_receipts_pos-preprod-ct_20220622.sql --verbose
+
+pg_dump -d "posplus_jobexecutor_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_jobexecutor_pos-preprod_20220622.sql --verbose
+pg_dump -d "posplus_jobexecutor_pos-preprod-blue" > /var/lib/pgsql/12/backups/20220622/backup_posplus_jobexecutor_pos-preprod-blue_20220622.sql --verbose
+pg_dump -d "posplus_masterdata_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_masterdata_pos-preprod_20220622.sql --verbose
+pg_dump -d "posplus_masterdata_pos-preprod-ct" > /var/lib/pgsql/12/backups/20220622/backup_posplus_masterdata_pos-preprod-ct_20220622.sql --verbose
+pg_dump -d "posplus_messages_consolidater_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_messages_consolidater_pos-preprod_20220622.sql --verbose
+pg_dump -d "posplus_mvc_config_pos-preprod-blue" > /var/lib/pgsql/12/backups/20220622/backup_posplus_mvc_config_pos-preprod-blue_20220622.sql --verbose
+pg_dump -d "posplus_notification_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_notification_pos-preprod_20220622.sql --verbose
+pg_dump -d "posplus_posclient_config_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_posclient_config_pos-preprod_20220622.sql --verbose
+pg_dump -d "posplus_posconnector_jobs_quartz_pos-preprod-blue" > /var/lib/pgsql/12/backups/20220622/backup_posplus_posconnector_jobs_quartz_pos-preprod-blue_20220622.sql --verbose
+pg_dump -d "posplus_posconnector_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_posconnector_pos-preprod_20220622.sql --verbose
+pg_dump -d "posplus_versioning_pos-preprod" > /var/lib/pgsql/12/backups/20220622/backup_posplus_versioning_pos-preprod_20220622.sql --verbose
+
+
+
+
+
+
+COPY БД на одном сервере:
+SELECT pg_terminate_backend (pid) FROM pg_stat_activity WHERE datname = 'DB1'; CREATE DATABASE "DB2" WITH TEMPLATE "DB1";
+SELECT pg_terminate_backend (pid) FROM pg_stat_activity WHERE datname = 'posplus_masterdata_pos-integration_new_streams'; CREATE DATABASE "posplus_masterdata_pos-integration_gift_cert" WITH TEMPLATE "posplus_masterdata_pos-integration_new_streams";
+
+SELECT pg_terminate_backend (pid) FROM pg_stat_activity WHERE datname = 'posplus_masterdata_pos-integration'; CREATE DATABASE "stage_4_posplus_masterdata_pos" WITH TEMPLATE "posplus_masterdata_pos-integration";
+SELECT pg_terminate_backend (pid) FROM pg_stat_activity WHERE datname = 'posplus_posclient_data_pos-integration'; CREATE DATABASE "stage_4_posplus_posclient_data_pos" WITH TEMPLATE "posplus_posclient_data_pos-integration";
+SELECT pg_terminate_backend (pid) FROM pg_stat_activity WHERE datname = 'posplus_posclient_config_pos-dev'; CREATE DATABASE "stage_4_posplus_posclient_config_pos" WITH TEMPLATE "posplus_posclient_config_pos-dev";
+
+Рыбалко А. Ю.
+pg_dump -d "posplus_masterdata_pos-dev" > /var/lib/pgsql/14/backups/backup_posplus_masterdata_pos-dev_20220614-2.sql --verbose --format=c --blobs --no-owner --encoding 'UTF8'
+
+#Пример бинарного бэкапа (бэкап всех БД PSQL) на PS-DB-MAIN-P01, /etc/tools/pgsql_backup.sh - сделал его Лашкевич П.
+
+Отключение бэкапирования бинарника /etc/cron.d/pgsql_backup -> F4 -> закоментить строку бэкапирования #
+
+#Пример pg_dumpall рабочий!!!
+cd /var/lib/pgsql/12/backups && export PGPASSWORD=azKl59jshY && pg_dumpall -h tz-psql-recover.atbmarket.com -U postgres | gzip > /var/lib/pgsql/12/backups/backup_all_db_tz-psql-recover_20220602.gz

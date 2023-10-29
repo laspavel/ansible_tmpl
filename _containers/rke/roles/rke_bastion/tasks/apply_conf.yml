@@ -1,0 +1,83 @@
+---
+- name: Create DOD Config folder
+  file:
+    path: /home/{{ docker_user }}/_dod_rke_config_
+    state: directory
+
+- name: Copy DOD Config folder
+  become: true
+  copy:
+    src: "{{ item }}"
+    dest: "/home/{{ docker_user }}/_dod_rke_config_"
+    group: "{{ docker_user }}"
+    mode: '0644'
+    owner: "{{ docker_user }}"
+  with_fileglob:
+      - "*.yaml"
+
+- name: Deploy ConfigMap for ingress
+  become_user: "{{ docker_user }}"
+  become: true
+  become_method: su
+  shell:
+    cmd: "export KUBECONFIG=/home/{{ docker_user }}/kube_config_config_{{ rke_cluster_name }}.yml && /usr/local/bin/kubens ingress-nginx && /usr/local/bin/kubectl apply -f /home/{{ docker_user }}/_dod_rke_config_/P05.nginx_ingress_configmap_patch1.yaml && /usr/local/bin/kubectl delete po --all"
+  environment: "{{ proxy_env }}"
+  ignore_errors: True
+
+- name: Deploy toleration patch for coredns
+  become_user: "{{ docker_user }}"
+  become: true
+  become_method: su
+  shell:
+    cmd: "export KUBECONFIG=/home/{{ docker_user }}/kube_config_config_{{ rke_cluster_name }}.yml && /usr/local/bin/kubectl -n kube-system patch deployment coredns --patch \"$(cat /home/{{ docker_user }}/_dod_rke_config_/P10.deployment_coredns_patch1.yaml)\""
+  environment: "{{ proxy_env }}"
+  ignore_errors: True
+  when: is_coredns_toleration_patch is defined
+
+- name: Deploy toleration patch for coredns-autoscaller
+  become_user: "{{ docker_user }}"
+  become: true
+  become_method: su
+  shell:
+    cmd: "export KUBECONFIG=/home/{{ docker_user }}/kube_config_config_{{ rke_cluster_name }}.yml && /usr/local/bin/kubectl -n kube-system patch deployment coredns-autoscaller --patch \"$(cat /home/{{ docker_user }}/_dod_rke_config_/P20.deployment_coredns-autoscaler_patch1.yaml)\""
+  environment: "{{ proxy_env }}"
+  ignore_errors: True
+  when: is_coredns_toleration_patch is defined
+
+- name: Deploy toleration patch for Rancher Web
+  become_user: "{{ docker_user }}"
+  become: true
+  become_method: su
+  shell:
+    cmd: "export KUBECONFIG=/home/{{ docker_user }}/kube_config_config_{{ rke_cluster_name }}.yml && /usr/local/bin/kubectl -n cattle-system patch deployment rancher --patch \"$(cat /home/{{ docker_user }}/_dod_rke_config_/P30.deployment_rancher_patch1.yaml)\" && /usr/local/bin/kubectl -n cattle-system delete po --all"
+  environment: "{{ proxy_env }}"
+  ignore_errors: True
+  when: is_rancherweb_toleration_patch is defined
+
+- name: Wait 40 sec.
+  pause:
+    seconds: 40
+  when: is_coredns_toleration_patch is defined
+
+- name: get RoleTemplates and RoleBindingTemplates fir Deploy
+  find:
+    paths: "/home/{{ docker_user }}/_dod_rke_config_"
+    file_type: file
+    patterns: 'R*.yaml'
+  register: yaml_r_list
+  when: is_roletemplate_deploy is defined
+
+- name: Deploy RoleTemplates and RoleBindingTemplates
+  become_user: "{{ docker_user }}"
+  become: true
+  become_method: su
+  shell:
+    cmd: "export KUBECONFIG=/home/{{ docker_user }}/kube_config_config_{{ rke_cluster_name }}.yml && /usr/local/bin/kubectl apply -f {{ item.path }} && sleep 2"
+  loop: "{{ yaml_r_list.files | sort(attribute='path') }}"
+  ignore_errors: True
+  when: is_roletemplate_deploy is defined
+
+- name: Removing DOD Config folder
+  file:
+    path: /home/{{ docker_user }}/_dod_rke_config_
+    state: absent

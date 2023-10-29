@@ -1,0 +1,11 @@
+WAL:
+
+#показывает списов и размер WAL файлов:
+SELECT * FROM pg_ls_waldir();
+SELECT (SUM(size))/1024/1024/1024 FROM pg_ls_waldir();
+
+#Позиции записи («хвоста») и вставки («головы») WAL в общем:
+SELECT pg_current_wal_lsn(), pg_current_wal_insert_lsn();
+
+!!!!!!!!!!!!!!!! более детально показывает:
+# \! echo "WAL size:";du -h -s $PGDATA/pg_wal

@@ -1,0 +1,10 @@
+---
+- name: NetwrixAgentDEPLOY
+  hosts: WAVE0
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: NetwrixAgent
+  environment: "{{ proxy_env }}"
+

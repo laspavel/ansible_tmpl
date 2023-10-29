@@ -139,6 +139,53 @@
     headers:
       Authorization: "Bearer {{ rancher_api_token }}"
 
+- name: Enable AD authorization
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/activeDirectoryConfigs/activedirectory?action=testAndApply"
+    return_content: yes
+    body:
+      activeDirectoryConfig:
+        accessMode: "{{ rancher_ad_access_mode }}"
+        baseType: "authConfig"
+        connectionTimeout: "{{ rancher_ad_connection_timeout }}"
+        enabled: true
+        groupDNAttribute: "distinguishedName"
+        groupMemberMappingAttribute: "member"
+        groupMemberUserAttribute: "distinguishedName"
+        groupNameAttribute: "name"
+        groupObjectClass: "group"
+        groupSearchAttribute: "sAMAccountName"
+        id: "activedirectory"
+        name: "activedirectory"
+        nestedGroupMembershipEnabled": false
+        port: "{{ rancher_ad_port }}"
+        servers: "{{ rancher_ad_hosts }}"
+        serviceAccountUsername: "{{ rancher_ad_sa_dn }}"
+        tls: "{{ rancher_ad_tls }}"
+        starttls: "false"
+        type: "activeDirectoryConfig"
+        userDisabledBitMask: 2
+        userEnabledAttribute: "userAccountControl"
+        userLoginAttribute: "{{ rancher_ad_user_login_attribute }}"
+        userMemberAttribute: "memberOf"
+        userNameAttribute: "cn"
+        userObjectClass: "{{ rancher_ad_user_object_class }}"
+        userSearchAttribute: "sAMAccountName|sn|givenName"
+        userSearchFilter: "{{ rancher_ad_user_filter }}"
+        userSearchBase: "{{ rancher_ad_user_searchbase }}"
+        serviceAccountPassword: "{{ rancher_ad_sa_pw }}"
+      enabled: true
+      username: "{{ rancher_ad_username }}"
+      password: "{{ rancher_ad_password }}"
+    body_format: json
+    method: POST
+    status_code:
+     - 200
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_api_token }}"
+  when: auth_mode == 'ad'
+
 - name: Enable OpenLDAP authorization
   uri:
     url: "https://{{ rancher_hostname }}/v3/openLdapConfigs/openldap?action=testAndApply"
@@ -184,3 +231,4 @@
     validate_certs: no
     headers:
       Authorization: "Bearer {{ rancher_api_token }}"
+  when: auth_mode == 'ldap'

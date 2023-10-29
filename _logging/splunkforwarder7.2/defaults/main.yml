@@ -1,0 +1,25 @@
+---    
+splunk_forwarder_user: "root"
+splunk_forwarder_group: "root" 
+splunk_forwarder_rpm_src: "/root/splunk/roles/splunk_install/files/splunkforwarder.rpm"     #Указать путь к исходному пакету на сервере
+splunk_forwarder_conf_src: "/root/splunk/roles/splunk_install/templates"
+ssh_key: "~/.ssh/id_rsa"
+    
+#
+##For splunkforwarder admin-user (user-seed.conf)
+username_for_sf: "admin"
+pass_for_sf_user: "33Rjhjds"
+    
+#
+##For outputs.conf
+splunk_forwarder_indexer: "10.10.0.150:9997"       #Задать ip-addres:port индексера 10.10.0.10:9997
+    
+#
+##For deploymentclient.conf 
+splunk_forwarder_deploy_client: "10.10.0.150:8089"    
+splunk_forwarder_logs: "[monitor:///var/log/audit/audit.log]"
+#|
+  # [monitor:///var/log/audit/audit.log*]           #Указываем пути к собираемым логам
+index: "security"                                   #Проверить наличие на индексере в Settings\Indexers
+sourcetype: "linux_secure"                          #Проверить наличие на индексере в Settings\Source types
+    

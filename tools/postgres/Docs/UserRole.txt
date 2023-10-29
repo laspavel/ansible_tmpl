@@ -1,0 +1,27 @@
+Superuser:
+$ createuser -P -s -e [name_user]
+
+
+
+
+Create superuser в root:
+
+createuser --interactive [name_user]
+далее y(yes)
+psql 
+\password [name_user]
+вводим пароль
+\q
+Проверка:
+psql -h 10.0.6.232 -U [user_name] -d postgres
+вводим пароль
+\conninfo
+
+Точечные права:
+psql
+\c posplus_masterdata_pos-integration
+
+#Разрешить всем таблицам для операторов DML: SELECT, INSERT, UPDATE, DELETE:
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO etl;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA data_in TO etl;

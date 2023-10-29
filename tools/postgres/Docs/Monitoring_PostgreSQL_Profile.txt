@@ -1,0 +1,67 @@
+ƒобрый день!
+
+ѕохоже, получилось сделать то, что ¬ам нужно.
+
+Ќа тестовом сервере pgsql-dev.store-plus журналирование настроено следующим образом:
+Х	¬ журналы записываютс€ все операторы, выполн€емые на сервере.
+Х	∆урналы формируютс€ в формате CSV
+
+¬ PostgreSQL существует возможность с помощью оператора COPY выполн€ть загрузку данных из CSV-файла в таблицу Ѕƒ.
+
+—труктура таблицы дл€ загрузки:
+
+CREATE TABLE postgres_log
+(
+  log_time timestamp(3) with time zone,
+  user_name text,
+  database_name text,
+  process_id integer,
+  connection_from text,
+  session_id text,
+  session_line_num bigint,
+  command_tag text,
+  session_start_time timestamp with time zone,
+  virtual_transaction_id text,
+  transaction_id bigint,
+  error_severity text,
+  sql_state_code text,
+  message text,
+  detail text,
+  hint text,
+  internal_query text,
+  internal_query_pos integer,
+  context text,
+  query text,
+  query_pos integer,
+  location text,
+  application_name text,
+  PRIMARY KEY (session_id, session_line_num)
+);
+
+—пособ загрузки:
+
+COPY postgres_log FROM '/var/lib/pgsql/12/data/log/postgresql-Thu.csv' WITH csv;
+
+‘айлы журналов формируютс€ в прив€зке к дню недели (т.е. 7 файлов, каждый из которых соответствует определенному дню недели) и каждый раз перезаписываютс€ (т.е. файл содержит информацию только за одни сутки).
+‘ормат имени файла Ц postgresql-<DOW>.csv, где <DOW> - трехбуквенное обозначение дн€ недели:
+Х	Mon Ц понедельник
+Х	Tue Ц вторник
+Х	Wed Ц среда
+Х	Thu Ц четверг
+Х	Fri Ц п€тница
+Х	Sat Ц суббота
+Х	Sun Ц воскресенье
+
+
+
+---
+— уважением,
+ѕодол€к —ергей ¬€чеславович
+начальник сектора јЅƒ
+отдел »нфраструктуры
+служба »нформационных технологий
+ќќќ Ђј“Ѕ-ћаркетї
+
+моб.: +38 (067) 322 07 57
+mail: podolyak@atbmarket.com
+

@@ -1,0 +1,160 @@
+psql -d "posplus_receipts_pos2-production" -f /var/lib/pgsql/12/backups/backup_posplus_receipts_pos2-production_20220519.sql
+
+VACUUM VERBOSE FULL "public"."receipt_conts_136";
+REINDEX table "public"."receipt_conts_136";
+
+
+DO $$DECLARE r record;
+BEGIN
+FOR r IN SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public';
+LOOP
+EXECUTE 'VACUUM VERBOSE ' || quote_ident(r.table_schema) || '.' || quote_ident(r.table_name) || '';
+END LOOP;
+END$$;
+
+DELCARE CursorVacuumReindexAllTable CURSOR FOR SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public';
+
+
+DO $$DECLARE r record;
+BEGIN
+FOR r IN SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public'
+LOOP
+SELECT quote_ident(r.table_schema), quote_ident(r.table_name);
+END LOOP;
+END$$;
+
+
+CashPlaces
+ VACUUM VERBOSE FULL "public       | CashBookPeriods
+ public       | CashBookOperations
+ public       | CashOrderWizardAttachments
+ public       | CashOrderAttachments
+ public       | CashOrderWizards
+ public       | CashOrderPkoNumerators
+ public       | CashOrderRkoNumerators
+ public       | ChiefCashierBookNumerators
+ public       | ChiefCashierBookPositionTypes
+ public       | CashBookCurrent
+ public       | CashOrderDenominations
+ public       | DenominationTypes
+ public       | ChiefCashierBookTypes
+ public       | EmployeePositions
+ public       | Denominations
+ public       | OverviewFilters
+ public       | Shops
+ public       | Version
+ public       | RroType
+ public       | TimeOfClosureWorkDays
+ public       | WorkShiftClosureZReport
+ public       | WorkShiftClosureNumerators
+ public       | WorkShiftClosureTurnoverByBank
+ public       | __EFMigrationsHistory
+ public       | WorkShiftClosureCashboxNumerators
+ public       | BankAccounts
+ public       | Banks
+ public       | ChiefCashierBookPositions
+ public       | ChiefCashierBooks
+ public       | Employees
+ public       | OperationTypes
+ public       | WorkShiftClosureBaseDocuments
+ public       | CashOrders
+
+
+DO $$DECLARE r record;
+BEGIN
+FOR r IN SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public'
+LOOP
+RAISE NOTICE 'VACUUM FULL VERBOSE "%"."%";', r.table_schema, r.table_name;
+RAISE NOTICE 'REINDEX table "%"."%";', r.table_schema, r.table_name;
+END LOOP;
+END$$;
+
+\c ShopPlus_CashAccounting_Test \a \t \o sv
+SELECT 'VACUUM FULL VERBOSE "' || table_schema || '"."' || table_name || '";' FROM information_schema.tables WHERE table_schema = 'public';
+SELECT 'REINDEX table "' || table_schema || '"."' || table_name || '";' FROM information_schema.tables WHERE table_schema = 'public';
+\o \a \t \! cat sv
+
+
+DO $$DECLARE r record;
+BEGIN
+FOR r IN SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public'
+LOOP
+REINDEX table "%"."%";', r.table_schema, r.table_name;
+END LOOP;
+END$$;
+
+
+
+
+SELECT 'DROP DATABASE "' || datname || '";' FROM pg_database WHERE datname not in ('postgres', 'template0', 'template1');
+
+\! echo max_parallel_workers_per_gather=8 >> /var/lib/pgsql/12/data/postgresql.conf - поменять значение прямо в файле
+
+--NOTICE 
+
+DO $$DECLARE r record;
+BEGIN
+FOR r IN SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public'
+LOOP
+RAISE NOTICE 'table_schema:% , table_name:%', r.table_schema, r.table_name;
+END LOOP;
+END$$;
+
+VACUUM FULL VERBOSE %r.table_name;
+
+DELCARE CursorVacuumReindexAllTable CURSOR FOR SELECT table_schema, table_name FROM information_schema.tables WHERE table_schema = 'public';
+
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO etl;
+#GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA data_in TO etl;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO etl;
+#ALTER DEFAULT PRIVILEGES IN SCHEMA data_in GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO etl;
+GRANT USAGE ON SCHEMA public TO "etl";
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO "etl";
+#GRANT USAGE ON SCHEMA data_in TO "etl";
+#GRANT USAGE ON ALL SEQUENCES IN SCHEMA data_in TO "etl";
+
+
+
+
+
+grant select,insert,update,delete on all tables in schema data_in to dev_melnikv; 
+grant select,usage,update on all sequences in schema data_in to dev_melnikv;
+grant execute on all functions in schema data_in to dev_melnikv;
+grant references, trigger on all tables in schema data_in to dev_melnikv;
+grant create on schema data_in to dev_melnikv;
+grant usage on schema data_in to dev_melnikv;
+
+grant select,insert,update,delete on all tables in schema public to dev_melnikv; 
+grant select,usage,update on all sequences in schema public to dev_melnikv;
+grant execute on all functions in schema public to dev_melnikv;
+grant references, trigger on all tables in schema public to dev_melnikv;
+grant create on schema public to dev_melnikv;
+grant usage on schema public to dev_melnikv;
+
+GRANT USAGE ON SCHEMA public TO dev_melnikv;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO dev_melnikv;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO dev_melnikv;
+GRANT ALL PRIVILEGES ON DATABASE "posplus_masterdata_pos-integration_new_streams" TO dev_melnikv;
+
+
+cd /var/lib/pgsql/12/backups && export PGPASSWORD=jBz97a3H && pg_dumpall -h localhost -U postgres | gzip > /var/lib/pgsql/12/backups/backup_all_db_tz-psql-recover_20220602.gz
+cd $BACKUP_DIR && export PGPASSWORD=$POSTGRES_PASSWORD && pg_dumpall -h localhost -U $POSTGRES_USER | gzip > $BACKUP_DIR/$BACKUP_NAME.gz
+cd /var/lib/pgsql/12/backups && export PGPASSWORD=jBz97a3H && pg_dumpall -h localhost -U postgres | gzip > /var/lib/pgsql/12/backups/backup_all_db_tz-psql-recover_20220602.gz
+
+
+DO $$DECLARE r record;
+BEGIN
+FOR r IN SELECT 'REINDEX table "' || table_schema || '"."' || table_name || '";' FROM information_schema.tables WHERE table_schema = 'public';
+LOOP
+RAISE NOTICE 'table_schema:% , table_name:%', r.table_schema, r.table_name;
+END LOOP;
+END$$;
+
+
+
+
+
+
+
+
+

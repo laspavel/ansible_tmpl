@@ -1,0 +1,4 @@
+select pg_terminate_backend(pid) from pg_stat_activity where 1=1 and datname='posplus_masterdata_pos-integration_new_streams' and pid <> pg_backend_pid();
+
+# pg_backend_pid - это текущая сессия (что б себя не кильнуть)
+# pg_terminate_backend() киляет сессию

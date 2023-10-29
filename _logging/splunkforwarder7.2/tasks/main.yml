@@ -1,0 +1,98 @@
+---
+
+  - name: Check if splunk is already installed
+    stat:
+      path: /opt/splunkforwarder/bin/splunk
+    register: program_install_status
+  
+  - name: Splunk Forwarder install status 
+    debug:
+      msg: "Splunk Forwarder is already installed on this host"
+    when: program_install_status.stat.exists
+
+  - name: Configure splunk forwarder directory
+    file:
+      path: /opt/splunkforwarder
+      owner: "{{ splunk_forwarder_user }}"
+      group: "{{ splunk_forwarder_group }}"
+      state: directory
+    when: program_install_status.stat.exists == False
+    
+#  - name: Copy file with owner and permissions
+#    copy:                                                        #ansible.builtin.copy:                              
+#      src: "{{ splunk_forwarder_rpm_src }}"
+#      dest: /opt/splunkforwarder/splunkforwarder.rpm
+#      owner: "{{ splunk_forwarder_user }}"
+#      group: "{{ splunk_forwarder_group }}"
+#      mode: 0775
+#    when: program_install_status.stat.exists == False
+
+  - name: Copy a local file to remote device 
+    shell: "scp -i {{ ssh_key }} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ splunk_forwarder_rpm_src }} root@{{ item }}:/opt/splunkforwarder/splunkforwarder.rpm" 
+    delegate_to: localhost  
+    with_items: "{{ groups['linux_servers'] }}"
+    when: program_install_status.stat.exists == False
+    
+  - name: Install splunk
+    shell: rpm -i /opt/splunkforwarder/splunkforwarder.rpm
+    args:
+      warn: false
+    ignore_errors: yes
+    when: program_install_status.stat.exists == False
+
+#  - name: Copy inputs file
+#    template:
+#      src: inputs.conf.j2
+#      dest: /opt/splunkforwarder/etc/system/local/inputs.conf
+#      backup: yes
+
+  - name: Copy inputs file
+    shell: "scp -i {{ ssh_key }} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ splunk_forwarder_conf_src }}/inputs.conf.j2 root@{{ item }}:/opt/splunkforwarder/etc/system/local/inputs.conf" 
+    delegate_to: localhost  
+    with_items: "{{ groups['linux_servers'] }}"
+
+#  - name: Copy outputs file
+#    template:
+#      src: outputs.conf.j2
+#      dest: /opt/splunkforwarder/etc/system/local/outputs.conf
+#      backup: yes
+      
+  - name: Copy outputs file
+    shell: "scp -i {{ ssh_key }} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ splunk_forwarder_conf_src }}/outputs.conf.j2 root@{{ item }}:/opt/splunkforwarder/etc/system/local/outputs.conf" 
+    delegate_to: localhost  
+    with_items: "{{ groups['linux_servers'] }}"      
+      
+    
+  - name: Copy deployment client file
+    template:
+      src: deploymentclient.conf.j2
+      dest: /opt/splunkforwarder/etc/system/local/deploymentclient.conf
+      backup: yes
+
+  - name: Copy user-seed file
+    template:
+      src: user-seed.conf.j2
+      dest: /opt/splunkforwarder/etc/system/local/user-seed.conf
+      backup: yes
+    when: program_install_status.stat.exists == False
+    
+  - name: Start splunk
+    shell: /opt/splunkforwarder/bin/splunk start --accept-license
+    ignore_errors: yes 
+    when: program_install_status.stat.exists == False
+    
+  - name: Add splunk to startup
+    shell: /opt/splunkforwarder/bin/splunk enable boot-start
+    ignore_errors: yes 
+    when: program_install_status.stat.exists == False
+  
+  - name: Restart splunk
+    shell: /opt/splunkforwarder/bin/splunk restart
+    ignore_errors: yes 
+    when: program_install_status.stat.exists
+    
+  - name: Cleanup
+    file:
+      path: /opt/splunkforwarder/splunkforwarder.rpm
+      state: absent
+    when: program_install_status.stat.exists == False

@@ -1,0 +1,36 @@
+---
+- name: Creates temponary directory
+  file:
+    state: directory
+    mode: 0700
+    dest: "/root/tempcrt"
+    owner: "root"
+    group: "root"
+
+- name: Copy CA Certificates Sonar to temponary directory
+  become: true
+  copy:
+    src: "{{ item }}"
+    dest: "/root/tempcrt/"
+    group: root
+    mode: '0644'
+    owner: root
+  with_fileglob:
+      - "*.crt"
+
+- name: List all crt files
+  find:
+    paths: /root/tempcrt
+    patterns: "*.crt"
+  register: tmp_glob
+
+- name: Add Sonar cert
+  shell: "keytool -alias bundle -import -cacerts -file {{ item.path }} -storepass changeit -noprompt"
+  with_items:
+      - "{{ tmp_glob.files }}"
+  ignore_errors: true
+
+- name: Delete temponary directory
+  file:
+    state: absent
+    dest: "/root/tempcrt"

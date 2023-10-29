@@ -147,6 +147,8 @@ services:
   kube-controller:
     cluster_cidr: 10.42.0.0/16
     service_cluster_ip_range: 10.43.0.0/16
+    extra_binds:
+      - '/etc/localtime:/etc/localtime'
     extra_args:
       profiling: "false"
       bind-address: "0.0.0.0"

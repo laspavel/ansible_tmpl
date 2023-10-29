@@ -75,6 +75,26 @@ rancher_tls_cacerts: "{{ playbook_dir }}/keys/ca.crt"
 # See https://rancher.com/blog/2020/transport-layer-security-p2 for more information
 rancher_tls_self_signed: false
 
+# ad or ldap
+auth_mode: ad
+
+### Rancher AD authorization
+rancher_ad_access_mode: unrestricted
+rancher_ad_connection_timeout: 5000
+rancher_ad_port: 389
+rancher_ad_hosts:
+  - example.com
+rancher_ad_sa_dn: "zx_ldap_search"
+rancher_ad_tls: false
+rancher_ad_user_searchbase: dc=example,dc=com
+rancher_ad_user_filter: "(&(objectClass=user)(objectCategory=person))"
+rancher_ad_user_login_attribute: sAMAccountName
+rancher_ad_user_object_class: person
+rancher_ad_sa_pw: xxxxxxxx
+rancher_ad_username: "k8s-user"
+rancher_ad_password: "xxxxxxxxxxxx"
+############################################################
+
 ### Rancher LDAP authorization
 rancher_ldap_access_mode: unrestricted
 rancher_ldap_connection_timeout: 5000
