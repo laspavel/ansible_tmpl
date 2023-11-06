@@ -1,0 +1,11 @@
+---
+work_user: "opc"
+ssh_keys:
+  - name: "opc"
+    key: "id_rsa_home1.pub"
+  - name: "opc"
+    key: "__CHANGE_ME__"
+  - name: "opc"
+    key: "id_rsa_sg.pub"
+  - name: "opc"
+    key: "__CHANGE_ME__"

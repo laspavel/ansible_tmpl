@@ -1,0 +1,9 @@
+---
+work_user: "root"
+ssh_keys:
+  - name: "root"
+    key: "id_rsa_home1.pub"
+  - name: "root"
+    key: "__CHANGE_ME__"
+  - name: "root"
+    key: "id_rsa_sg.pub"

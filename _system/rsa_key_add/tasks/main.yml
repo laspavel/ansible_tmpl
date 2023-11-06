@@ -1,10 +1,10 @@
 ---
 - name: Add ssh user keys
   authorized_key: 
-    user: {{ item.name }} 
+    user: "{{ item.name }}"
     key: "{{ lookup('file', '{{ item.key }}') }}"
     manage_dir: yes
-  with_items: ssh_users
+  with_items: "{{ ssh_keys }}"
   ignore_errors: true
 
 
