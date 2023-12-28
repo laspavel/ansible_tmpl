@@ -1,0 +1,13 @@
+---
+- name: AddKeysPlaybook
+  hosts: start
+  become: true
+  remote_user: root
+  gather_facts: true
+  tasks:
+    - name: Change user password
+      user:
+        name: "{{ work_user }}"
+        password: "{{ new_pass | string | password_hash('sha512') }}"
+        update_password: always
+
