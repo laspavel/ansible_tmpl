@@ -1,9 +1,9 @@
 ---
 - name: Remove ssh Key
   authorized_key:
-    user: {{ item.name }}
+    user: "{{ item.name }}"
     key: "{{ lookup('file', '{{ item.key }}') }}"
     manage_dir: false
     state: absent
-  with_items: ssh_users
+  with_items: "{{ ssh_keys }}"
   ignore_errors: true
