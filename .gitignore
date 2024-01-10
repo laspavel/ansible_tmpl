@@ -1,6 +1,7 @@
 *.key
 *.crt
 *.pem
+*.log
 id_rsa.pub
 dist/
 .idea/
