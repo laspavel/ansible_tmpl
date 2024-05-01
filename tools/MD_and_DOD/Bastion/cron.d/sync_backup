@@ -1,0 +1,1 @@
+00 */2 * * * root /etc/tools/sync_backup.sh

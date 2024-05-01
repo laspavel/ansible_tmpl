@@ -1,0 +1,2 @@
+7 */2 * * * root find /home/laspavel/tmp -name "*.*" -mtime +2 -exec rm -f {} \;
+

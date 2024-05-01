@@ -1,0 +1,19 @@
+---
+    - name: StartPlaybook
+      hosts: userhosts
+      become: true
+      remote_user: root
+      gather_facts: true
+      vars_files:
+        - ./vars/prod.yml
+      roles:
+        - role: base
+#        - role: add_users
+#        - role: sysctl
+        - role: nginx
+#        - role: certbot
+#        - role: docker
+#        - role: docker_vhost_add
+        - role: php-fpm
+#        - role: mariadb
+#        - role: mysql - not worked (идентичен mariadb)

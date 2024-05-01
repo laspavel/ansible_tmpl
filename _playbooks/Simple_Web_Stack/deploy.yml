@@ -1,0 +1,13 @@
+---
+- name: MyPlaybook
+  hosts: start
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars.yml
+  roles:
+#    - role: nginx
+    - role: php-fpm
+    - role: mariadb
+  environment: "{{ proxy_env }}"

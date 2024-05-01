@@ -1,0 +1,11 @@
+---
+- name: DockerPlaybook
+  hosts: dockerhosts
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/main.yml
+  roles:
+    - role: docker2
+  environment: "{{ proxy_env }}"
