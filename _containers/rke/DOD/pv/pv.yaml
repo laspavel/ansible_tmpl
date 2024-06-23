@@ -20,7 +20,7 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - sh-k8w-kyiv-p01.atbmarket.com
+          - sh-k8w-kyiv-p01.example.com
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -43,7 +43,7 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - sh-k8w-kyiv-p02.atbmarket.com
+          - sh-k8w-kyiv-p02.example.com
 ---
 apiVersion: v1
 kind: PersistentVolume
@@ -66,7 +66,7 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - sh-k8w-kyiv-p03.atbmarket.com
+          - sh-k8w-kyiv-p03.example.com
 
 
 
@@ -92,7 +92,7 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - sh-k8w-kyiv-p04.atbmarket.com
+          - sh-k8w-kyiv-p04.example.com
 
 
 
@@ -118,7 +118,7 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - sh-k8w-kyiv-p05.atbmarket.com
+          - sh-k8w-kyiv-p05.example.com
 
 
 
@@ -145,7 +145,7 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - sh-k8w-kyiv-p06.atbmarket.com
+          - sh-k8w-kyiv-p06.example.com
 
 
 
@@ -172,4 +172,4 @@ spec:
         - key: kubernetes.io/hostname
           operator: In
           values:
-          - sh-k8w-kyiv-p07.atbmarket.com
+          - sh-k8w-kyiv-p07.example.com

@@ -1,6 +1,6 @@
 apiVersion: management.cattle.io/v3
 clusterName: local
-groupPrincipalName: activedirectory_group://CN=StorePlus_Rancher_RO,OU=Store\+,OU=Groups,DC=atbmarket,DC=com
+groupPrincipalName: activedirectory_group://CN=Domino_Rancher_RO,OU=Store\+,OU=Groups,DC=example,DC=com
 kind: ClusterRoleTemplateBinding
 metadata:
   annotations:

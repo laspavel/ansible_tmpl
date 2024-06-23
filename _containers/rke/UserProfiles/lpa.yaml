@@ -1,0 +1,53 @@
+apiVersion: management.cattle.io/v3
+description: ''
+displayName: lpa
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: '2023-09-15T15:26:55Z'
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 3
+  labels:
+    C5HN8QBMCLI6ISJ5CDQ6USJPBTQN6PBI78NIUGQE7LM70O9C9TAJQGB4DLKMSSP: hashed-principal-name
+    cattle.io/creator: norman
+  managedFields:
+    - apiVersion: management.cattle.io/v3
+      fieldsType: FieldsV1
+      fieldsV1:
+        f:description: {}
+        f:displayName: {}
+        f:metadata:
+          f:annotations:
+            .: {}
+            f:authz.management.cattle.io/creator-role-bindings: {}
+            f:lifecycle.cattle.io/create.mgmt-auth-users-controller: {}
+          f:finalizers:
+            .: {}
+            v:"controller.cattle.io/mgmt-auth-users-controller": {}
+          f:labels:
+            .: {}
+            f:C5HN8QBMCLI6ISJ5CDQ6USJPBTQN6PBI78NIUGQE7LM70O9C9TAJQGB4DLKMSSP: {}
+            f:cattle.io/creator: {}
+        f:principalIds: {}
+        f:spec: {}
+        f:status:
+          .: {}
+          f:conditions: {}
+      manager: rancher
+      operation: Update
+      time: '2023-09-15T15:27:17Z'
+  name: u-26fmxmg62v
+  resourceVersion: '13196'
+  uid: 8835a31e-9313-454d-8260-0729265054a4
+principalIds:
+  - activedirectory_user://CN=lpa,OU=Admins,DC=example,DC=com
+  - local://u-26fmxmg62v
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2023-09-15T15:26:55Z'
+      status: 'True'
+      type: InitialRolesPopulated

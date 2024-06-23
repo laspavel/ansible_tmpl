@@ -5,6 +5,14 @@ additionalTrustedCAs: false
 
 antiAffinity: required
 topologyKey: kubernetes.io/hostname
+nodeAffinity:
+  requiredDuringSchedulingIgnoredDuringExecution:
+    nodeSelectorTerms:
+    - matchExpressions:
+      - key: "example.com/node-label"
+        operator: In
+        values:
+        - "rancher-deploy"
 
 # Audit Logs https://rancher.com/docs/rancher/v2.x/en/installation/api-auditing/
 # The audit log is piped to the console of the rancher-audit-log container in the rancher pod.

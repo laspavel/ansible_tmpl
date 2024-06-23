@@ -1,0 +1,95 @@
+---
+- name: create cluster_files directory
+  file:
+    path: "{{ cluster_files_dir }}"
+    state: directory
+
+- name: Download KUBECTX Binary from Github
+  unarchive:
+    src: "{{ kubectx_binary_download_url }}"
+    dest: "{{ cluster_files_dir }}"
+    mode: 0777
+    remote_src: yes
+  changed_when: false
+
+- name: Download K9S Binary from Github
+  unarchive:
+    src: "{{ k9s_binary_download_url }}"
+    dest: "{{ cluster_files_dir }}"
+    mode: 0777
+    remote_src: yes
+  changed_when: false
+
+- name: Download RKE Binary from Github
+  get_url:
+    url: "{{ rke_binary_download_url }}"
+    dest: "{{ rke_cluster_bin }}"
+    mode: 0777
+  changed_when: false
+
+- name: Download Helmfile Binary from Github
+  get_url:
+    url: "{{ helmfile_binary_download_url }}"
+    dest: "{{ helmfile_binary }}"
+    mode: 0777
+  changed_when: false
+
+#- name: Download Stern Binary from Github
+#  get_url:
+#    url: "{{ stern_binary_download_url }}"
+#    dest: "./{{ stern_binary }}"
+#    mode: 0777
+#  changed_when: false
+
+- name: Download Stern Binary from Github
+  unarchive:
+    src: "{{ stern_binary_download_url }}"
+    dest: "{{ cluster_files_dir }}"
+    mode: 0777
+    remote_src: True
+  changed_when: false
+
+- name: Download kubectl binary
+  get_url:
+    url: "{{ kubectl_binary_download_url }}"
+    dest: "{{ kubectl_binary }}"
+    mode: 0777
+  changed_when: false
+
+- name: Retrieve helm binary archive.
+  unarchive:
+    src: "{{ helm_binary_download_url }}"
+    dest: "{{ cluster_files_dir }}"
+    remote_src: yes
+  changed_when: false
+  check_mode: no
+
+- name: Move helm binary into place.
+  copy:
+    src: "{{ cluster_files_dir }}/linux-amd64/helm"
+    dest: "{{ helm_binary }}"
+    mode: 0755
+  changed_when: false
+
+- name: terraform install
+  unarchive:
+    src: "{{ terraform_binary_download_url }}"
+    dest: "{{ cluster_files_dir }}"
+    mode: 0777
+    remote_src: True
+  changed_when: false
+
+- name: Remove old download files
+  file:
+    path: "{{ item }}"
+    state: absent
+  with_items:
+    - "{{ cluster_files_dir }}/linux-amd64"
+    - "{{ cluster_files_dir }}/LICENSE"
+    - "{{ cluster_files_dir }}/README.md"
+
+- name: Install Kubernetes Python Module
+  pip:
+    name: 
+      - kubernetes
+      - openshift

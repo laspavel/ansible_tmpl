@@ -66,8 +66,8 @@ rke_cluster_group_inventory_name: "{{ cluster_name }}"
 ### Rancher Cluster Settings
 # General Rancher Settings
 rancher_hostname: "rancher-test.example.com"
-rancher_admin_password: "adminadminadmin1"
-rancher_admin_initial_password: adminadminadmin
+rancher_admin_password: "XXXxxxXXX"
+rancher_admin_initial_password: "XXXxxxXXX"
 rancher_telemetry: out
 # Lets Encrypt Configuration
 # Enable Cert-Manager for Let's Encrypt support
@@ -75,8 +75,8 @@ rancher_certmanager_enabled: false
 rancher_letsencrypt_email: me@example.com
 rancher_certmanager_crd_url: "https://github.com/jetstack/cert-manager/releases/download/v{{ helm_certmanager_version }}/cert-manager.crds.yaml"
 # Officially signed or self-signed Configuration
-ancher_tls_crt: "{{ playbook_dir }}/keys/atbmarket.com.crt"
-rancher_tls_key: "{{ playbook_dir }}/keys/atbmarket.com.key"
+ancher_tls_crt: "{{ playbook_dir }}/keys/example.com.crt"
+rancher_tls_key: "{{ playbook_dir }}/keys/example.com.key"
 rancher_tls_cacerts: "{{ playbook_dir }}/keys/ca.crt"
 # rancher_tls_self_signed needs to be true if the Rancher TLS cert is self-signed, then also the
 # full CA chain needs to be provided via rancher_tls_cacerts. 
@@ -84,9 +84,8 @@ rancher_tls_cacerts: "{{ playbook_dir }}/keys/ca.crt"
 rancher_tls_self_signed: false
 java_packages: 
   - java-1.8.0-openjdk
-
 # ad or ldap
-auth_mode: ldap
+auth_mode: ad
 
 ### Rancher AD authorization
 rancher_ad_access_mode: unrestricted
@@ -94,15 +93,15 @@ rancher_ad_connection_timeout: 5000
 rancher_ad_port: 389
 rancher_ad_hosts:
   - example.com
-rancher_ad_sa_dn: "zx_ldap_search"
+rancher_ad_sa_dn: "zab3_ldap_search"
 rancher_ad_tls: false
 rancher_ad_user_searchbase: dc=example,dc=com
 rancher_ad_user_filter: "(&(objectClass=user)(objectCategory=person))"
 rancher_ad_user_login_attribute: sAMAccountName
 rancher_ad_user_object_class: person
-rancher_ad_sa_pw: xxxxxxxx
+rancher_ad_sa_pw: "XXXxxxXXX"
 rancher_ad_username: "k8s-user"
-rancher_ad_password: "xxxxxxxxxxxx"
+rancher_ad_password: "XXXxxxXXX"
 ############################################################
 
 ### Rancher LDAP authorization
@@ -117,7 +116,7 @@ rancher_ldap_user_searchbase: dc=example,dc=com
 rancher_ldap_user_filter: "(&(objectClass=user)(objectCategory=person))"
 rancher_ldap_user_login_attribute: sAMAccountName
 rancher_ldap_user_object_class: user
-rancher_ldap_sa_pw: xxxxxxx
+rancher_ldap_sa_pw: "XXXxxxXXX"
 rancher_ldap_username: k8s-user
-rancher_ldap_password: xxxxxxxxxxxx
+rancher_ldap_password: "XXXxxxXXX"
 ############################################################

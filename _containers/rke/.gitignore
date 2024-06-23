@@ -1,7 +1,7 @@
 /.cache
 *.retry
 .vscode
-Pipfile.lock
+
 /keys
 
 # Files downloaded or created during Rancher Plays
@@ -10,7 +10,7 @@ cluster_files/helm*
 cluster_files/k9s
 # cluster_files/kube_config_config-cluster_rancher*
 cluster_files/kubectl
-cluster_files/kubectx-*
+cluster_files/kubectx-0.8.0/*
 cluster_files/rke
 cluster_files/stern
 cluster_files/terraform

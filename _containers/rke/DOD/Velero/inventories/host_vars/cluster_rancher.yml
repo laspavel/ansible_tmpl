@@ -10,5 +10,5 @@ remote_user: root
 certmanager_enabled: false
 rancher_letsencrypt_email: my@email.com # Only needed when certmanager_enabled is true
 
-rancher_hostname: "rancher-aspo2-test.atbmarket.com" # Make sure this is set
-rancher_admin_password: "admin" # local admin user account
+rancher_hostname: "rancher-dom2-test.example.com" # Make sure this is set
+rancher_admin_password: "XXXxxxXXX"

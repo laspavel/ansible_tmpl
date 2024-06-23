@@ -1,0 +1,122 @@
+---
+docker_user: kuber
+cluster_files_dir: "{{ playbook_dir }}/cluster_files/"
+rke_ssh_user_key: "{{ playbook_dir }}/keys/ids/id_rsa"
+cluster_name: mycluster
+
+### Helm Settings
+helm_binary_version: v3.10.0
+helm_binary_download_url: "https://get.helm.sh/helm-{{ helm_binary_version }}-linux-amd64.tar.gz"
+helm_binary: "{{ cluster_files_dir }}/helm"
+helm_home: "{{ cluster_files_dir }}/.helm"
+helm_rancher_repo: rancher-stable
+helm_rancher_repo_url: "https://releases.rancher.com/server-charts/stable"
+helm_rancher_version: v2.6.8
+# You only need to configure these "helm_certmanager_*" values if you enable
+# Let's Encrypt support in the "Rancher Cluster Settings" section!
+helm_certmanager_version: 1.9.1
+helm_certmanager_jetstack_repo: jetstack
+helm_certmanager_jetstack_repo_url: https://charts.jetstack.io
+
+### Kubectlx Settings
+kubectx_binary_version: 0.9.4
+kubectx_binary_download_url: "https://github.com/ahmetb/kubectx/archive/v{{ kubectx_binary_version }}.zip"
+kubectx_binary: "{{ cluster_files_dir }}/kubectx"
+
+### K9S Settings
+k9s_binary_version: v0.26.6
+k9s_binary_download_url: "https://github.com/derailed/k9s/releases/download/{{ k9s_binary_version }}/k9s_Linux_x86_64.tar.gz"
+k9s_binary: "{{ cluster_files_dir }}/k9s"
+
+### Helmfile Settings
+helmfile_binary_version: v0.144.0
+helmfile_binary_download_url: "https://github.com/roboll/helmfile/releases/download/{{ helmfile_binary_version }}/helmfile_linux_amd64"
+helmfile_binary: "{{ cluster_files_dir }}/helmfile"
+
+### Stern Settings
+stern_binary_version: 1.22.0
+stern_binary_download_url: "https://github.com/stern/stern/releases/download/v{{ stern_binary_version }}/stern_{{ stern_binary_version }}_linux_amd64.tar.gz"
+stern_binary: "{{ cluster_files_dir }}/stern"
+
+### Terraform Settings
+terraform_binary_version: 1.3.1 
+terraform_binary_download_url: "https://releases.hashicorp.com/terraform/{{ terraform_binary_version }}/terraform_{{ terraform_binary_version }}_linux_amd64.zip"
+terraform_binary: "{{ cluster_files_dir }}/terraform"
+
+### Kubectl Settings
+kubectl_binary_version: v1.26.0
+kubectl_binary_download_url: "https://storage.googleapis.com/kubernetes-release/release/{{ kubectl_binary_version }}/bin/linux/amd64/kubectl"
+kubectl_binary: "{{ cluster_files_dir }}/kubectl"
+
+### RKE Cluster Settings
+rke_binary_version: v1.4.1
+rke_binary_download_url: "https://github.com/rancher/rke/releases/download/{{ rke_binary_version }}/rke_linux-amd64"
+rke_cluster_bin: "{{ cluster_files_dir }}/rke"
+rke_cluster_kube_config: "{{ cluster_files_dir }}/kube_config_config_{{ cluster_name }}.yml"
+rke_cluster_config: "{{ cluster_files_dir }}/config_{{ cluster_name }}.yml"
+rke_cluster_rkestate: "{{ cluster_files_dir }}/config_{{ cluster_name }}.rkestate"
+rke_kubernetes_version: v1.24.8-rancher1-1
+rke_ssh_user: "{{ docker_user }}"     # due to https://bugzilla.redhat.com/show_bug.cgi?id=1527565
+rke_ssh_agent_auth: false
+rke_cluster_name: "ExampleCluster"
+rke_cluster_domain: cluster-test.example.com
+rke_network_interface: eth0
+rke_cluster_group_inventory_name: "{{ cluster_name }}"
+
+### Rancher Cluster Settings
+# General Rancher Settings
+rancher_hostname: "rancher-test.example.com"
+rancher_admin_password: "XXXxxxXXX"
+rancher_admin_initial_password: "XXXxxxXXX"
+rancher_telemetry: out
+# Lets Encrypt Configuration
+# Enable Cert-Manager for Let's Encrypt support
+rancher_certmanager_enabled: false
+rancher_letsencrypt_email: me@example.com
+rancher_certmanager_crd_url: "https://github.com/jetstack/cert-manager/releases/download/v{{ helm_certmanager_version }}/cert-manager.crds.yaml"
+# Officially signed or self-signed Configuration
+ancher_tls_crt: "{{ playbook_dir }}/keys/example.com.crt"
+rancher_tls_key: "{{ playbook_dir }}/keys/example.com.key"
+rancher_tls_cacerts: "{{ playbook_dir }}/keys/ca.crt"
+# rancher_tls_self_signed needs to be true if the Rancher TLS cert is self-signed, then also the
+# full CA chain needs to be provided via rancher_tls_cacerts. 
+# See https://rancher.com/blog/2020/transport-layer-security-p2 for more information
+rancher_tls_self_signed: false
+java_packages: 
+  - java-1.8.0-openjdk
+# ad or ldap
+auth_mode: ad
+
+### Rancher AD authorization
+rancher_ad_access_mode: unrestricted
+rancher_ad_connection_timeout: 5000
+rancher_ad_port: 389
+rancher_ad_hosts:
+  - example.com
+rancher_ad_sa_dn: "zab3_ldap_search"
+rancher_ad_tls: false
+rancher_ad_user_searchbase: dc=example,dc=com
+rancher_ad_user_filter: "(&(objectClass=user)(objectCategory=person))"
+rancher_ad_user_login_attribute: sAMAccountName
+rancher_ad_user_object_class: person
+rancher_ad_sa_pw: "XXXxxxXXX"
+rancher_ad_username: "k8s-user"
+rancher_ad_password: "XXXxxxXXX"
+############################################################
+
+### Rancher LDAP authorization
+rancher_ldap_access_mode: unrestricted
+rancher_ldap_connection_timeout: 5000
+rancher_ldap_port: 389
+rancher_ldap_hosts:
+  - example.com
+rancher_ldap_sa_dn: zab3_ldap_search
+rancher_ldap_tls: false
+rancher_ldap_user_searchbase: dc=example,dc=com
+rancher_ldap_user_filter: "(&(objectClass=user)(objectCategory=person))"
+rancher_ldap_user_login_attribute: sAMAccountName
+rancher_ldap_user_object_class: user
+rancher_ldap_sa_pw: "XXXxxxXXX"
+rancher_ldap_username: k8s-user
+rancher_ldap_password: "XXXxxxXXX"
+############################################################

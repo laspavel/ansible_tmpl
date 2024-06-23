@@ -9,19 +9,20 @@ k8s_roles="controlplane","etcd"
 [mycluster_worker:vars]
 k8s_roles="worker",
 
+
 [bastion]
-as-bst-t01.example.com ip=10.0.2.91
+dom-bst-t01.example.com ip=10.0.2.91
 
 [mycluster:children]
 mycluster_master
 mycluster_worker
 
 [mycluster_master]
-as1-k8m-t01.example.com ansible_host=10.0.2.16
-as1-k8m-t02.example.com ansible_host=10.0.2.24
-as1-k8m-t03.example.com ansible_host=10.0.2.67
+dom1-k8m-t01.example.com ansible_host=10.0.2.16
+dom1-k8m-t02.example.com ansible_host=10.0.2.24
+dom1-k8m-t03.example.com ansible_host=10.0.2.67
 
 [mycluster_worker]
-as1-k8w-t01.example.com ansible_host=10.0.2.70 labels="{'deploy_services':'true','aaaa':'sun','rancher-web': 'true'}"
-as1-k8w-t02.example.com ansible_host=10.0.2.78 labels="{'deploy_services':'true'}"
-as1-k8w-t03.example.com ansible_host=10.0.2.79 labels="{'deploy_services':'efk','rancher-web1': 'true'}"
+dom1-k8w-t01.example.com ansible_host=10.0.2.70 labels="{'deploy_services':'true','aaaa':'sun','deploy_rancher': 'true'}"
+dom1-k8w-t02.example.com ansible_host=10.0.2.78 labels="{'deploy_services':'true'}"
+dom1-k8w-t03.example.com ansible_host=10.0.2.79 labels="{'deploy_services':'efk','deploy_rancher': 'true'}"

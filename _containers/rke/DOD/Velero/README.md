@@ -17,7 +17,7 @@
 
 - velero_taskname - имя задачи (Например "backup")
 
-- s3Url - URL S3 хранилища (Например, "http://minio-test.atbmarket.com:9000" или "http://172.16.73.132:9000"
+- s3Url - URL S3 хранилища (Например, "http://minio-test.example.com:9000" или "http://172.16.73.132:9000"
 
 - bucket - имя бакета для резервирования (Например, "velero-prod-kiev")
 
@@ -39,7 +39,7 @@
 4) ansible-playbook -i inventory/site deploy_velero.yml
 
 ### Добавление доугого бакета MINIO:
-velero backup-location create prod1 --access-mode ReadOnly --bucket backup-k8s-prod --provider=aws --config region=minio,s3ForcePathStyle="true",s3Url=http://minio.atbmarket.com:9000
+velero backup-location create prod1 --access-mode ReadOnly --bucket backup-k8s-prod --provider=aws --config region=minio,s3ForcePathStyle="true",s3Url=http://minio.example.com:9000
 
 Где:
 prod1 - имя локации

@@ -11,7 +11,7 @@
     - always
 
 - name: install/prepare k8s nodes for Rancher
-  hosts: mycluster
+  hosts: "{{ prepare_group | default('mycluster') }}"
   become: true
   remote_user: root
   gather_facts: true
@@ -80,6 +80,19 @@
   - clean
   - never
 
+- name: create k8s storage folder
+  hosts: mycluster
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: create_k8s_storage
+  vars_files:
+    - vars.yml
+  tags:
+    - cluster
+    - all
+
 - name: install a k8s cluster with rke and deploy Rancher Control Plane
   hosts: localhost
   become: true
@@ -92,6 +105,32 @@
   tags: 
     - cluster
     - all
+
+- name: deploy Rancher Control Plane (Custom Chart)
+  hosts: localhost
+  become: true
+  remote_user: root
+  gather_facts: false
+  roles:
+    - role: deploy_rancher_only_custom
+  vars_files:
+    - vars.yml
+  tags: 
+    - rancher_only_custom
+    - never
+
+- name: deploy Rancher Control Plane (From REPO)
+  hosts: localhost
+  become: true
+  remote_user: root
+  gather_facts: false
+  roles:
+    - role: deploy_rancher_only_from_repo
+  vars_files:
+    - vars.yml
+  tags: 
+    - rancher_only_from_repo
+    - never
 
 - name: Deploy Rancher and K8S utilites to Bastion Host
   hosts: bastion

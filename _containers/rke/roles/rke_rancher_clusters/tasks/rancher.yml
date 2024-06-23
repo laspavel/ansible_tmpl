@@ -164,7 +164,8 @@
   - rancher_certmanager_enabled
 
 - name: Install Rancher with officially signed certificates
-  command: "{{ helm_binary }} upgrade --install --kubeconfig {{ rke_cluster_kube_config }} --namespace cattle-system --set controller.admissionWebhooks.enabled=false  -f {{ rancher_valuesfile }} --version {{ helm_rancher_version }} rancher {{ helm_rancher_repo }}/rancher"
+#  command: "{{ helm_binary }} upgrade --install --kubeconfig {{ rke_cluster_kube_config }} --namespace cattle-system --set controller.admissionWebhooks.enabled=false  -f {{ rancher_valuesfile }} --version {{ helm_rancher_version }} rancher {{ helm_rancher_repo }}/rancher"
+  command: "{{ helm_binary }} upgrade --install --kubeconfig {{ rke_cluster_kube_config }} --namespace cattle-system --set controller.admissionWebhooks.enabled=false  -f {{ rancher_valuesfile }} rancher {{ role_path }}/files/rancher-{{ helm_rancher_version }}.tgz"
   args:
     chdir: "{{ cluster_files_dir }}"
   changed_when: false

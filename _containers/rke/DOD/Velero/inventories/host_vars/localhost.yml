@@ -3,6 +3,6 @@
 ansible_become: false
 become: false
 proxy_env:
-    http_proxy: http://proxy-dev.store-plus.atbmarket.com:8080
-    https_proxy: http://proxy-dev.store-plus.atbmarket.com:8080
-    no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    http_proxy: http://proxy-dev.domino.example.com:8080
+    https_proxy: http://proxy-dev.domino.example.com:8080
+    no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
