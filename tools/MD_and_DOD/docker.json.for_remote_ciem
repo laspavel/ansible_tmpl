@@ -1,0 +1,8 @@
+{
+  "log-driver": "syslog",
+  "log-opts": {
+    "syslog-address": "udp://console.example.com:514",
+    "tag": "container_name/{{.Name}}",
+    "syslog-format": "rfc5424"
+  },
+}

@@ -1,0 +1,7 @@
+Don't delete this file
+Do not change the contents
+File to check the availability of file share
+
+Не удаляйте этот файл
+Не меняйте содержимое
+Файл для проверки доступности файлового ресурса

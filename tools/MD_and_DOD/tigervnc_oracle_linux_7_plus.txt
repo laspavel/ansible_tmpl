@@ -1,0 +1,30 @@
+# VNC Oracle Linux 7+
+# ставим пакет
+root: yum install -y tigervnc-server
+
+# устанавливаем пароль для VNC пользователю, который будет подключаться (ввод в интерактивном режиме)
+root: runuser -l USERNAME -c "vncpasswd"
+
+# копируем шаблон сервиса и даём имя, которое будет использоваться для взаимодействия через systemctl (для каждого отдельного пользователя необходимо создавать отдельный сервис)
+# vncserver_username - тут можно дать любое имя, но мы придерживаемся шаблона vncserver_username для удобства
+# :1 - тут необходимо указать номер сдвига относительно порта 5900, соответственно указав 1, порт для подключения будет 5901, указав 2 - 5902 и тд
+# для подключения мы используем hostname:1, hostname:2 и тд
+root: cp -fv "/lib/systemd/system/vncserver@.service" "/etc/systemd/system/vncserver_username@:1.service"
+
+# подменяем в скопированном шаблоне имя пользователя
+root: sed -i 's/<USER>/USERNAME/g' "/etc/systemd/system/vncserver_username@:1.service"
+
+# устаналиваем разрешение экрана по умолчанию (меняется глобально и применяется для всех VNC окон)
+root: sed -i 's|"/usr/bin/vncserver ${INSTANCE}"|"/usr/bin/vncserver ${INSTANCE} -geometry 1200x675"|g' /usr/bin/vncserver_wrapper
+
+# перезапускаем сервис systemctl, чтобы он обнаружил новые сервисы
+root: systemctl daemon-reload
+
+# запускам сервис
+root: systemctl start vncserver_username@:1.service
+
+# проверяем как запустился
+root: systemctl status vncserver_username@:1.service
+
+# при необходимости включаем автозапуск
+root: systemctl enable vncserver_username@:1.service

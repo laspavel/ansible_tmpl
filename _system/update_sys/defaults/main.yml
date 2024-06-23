@@ -1,0 +1,20 @@
+---
+updateos_security: false
+updateos_bugfix: false
+update_os_localrepo8:
+  - local_ol8_baseos_latest
+  - local_ol8_appstream
+  - local_ol8_UEKR7
+  - local_ol8_EPEL
+  - local_ol8_EPEL_modular
+#  - local_ol8_zabbix
+#  - local_ol8_zabbix_agent2_plugins
+#  - local_ol8_zabbix_not_supported
+#  - local_ol8_Docker_CE_Stable
+#  - local_ol8_SQUID
+update_os_localrepo7:
+  - local_ol7_latest
+  - local_ol7_UEKR5
+  - local_ol7_UEKR6
+  - local_ol7_EPEL
+

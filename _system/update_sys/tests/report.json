@@ -1,0 +1,999 @@
+{
+    "custom_stats": {},
+    "global_custom_stats": {},
+    "plays": [
+        {
+            "play": {
+                "duration": {
+                    "end": "2024-04-18T06:41:22.845994Z",
+                    "start": "2024-04-18T06:41:18.299958Z"
+                },
+                "id": "00155d03-010b-af26-d7d2-000000000006",
+                "name": "UpdateOS1"
+            },
+            "tasks": [
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "_ansible_verbose_override": true,
+                            "action": "gather_facts",
+                            "ansible_facts": {
+                                "ansible_all_ipv4_addresses": [
+                                    "10.250.0.1",
+                                    "10.0.2.91"
+                                ],
+                                "ansible_all_ipv6_addresses": [],
+                                "ansible_apparmor": {
+                                    "status": "disabled"
+                                },
+                                "ansible_architecture": "x86_64",
+                                "ansible_bios_date": "12/17/2019",
+                                "ansible_bios_version": "Hyper-V UEFI Release v4.0",
+                                "ansible_cmdline": {
+                                    "BOOT_IMAGE": "(hd0,gpt2)/boot/vmlinuz-5.15.0-4.70.5.2.el8uek.x86_64",
+                                    "crashkernel": "auto",
+                                    "quiet": true,
+                                    "resume": "UUID=bea06c9e-19c5-4723-8362-5e5a8dd0973b",
+                                    "rhgb": true,
+                                    "ro": true,
+                                    "root": "UUID=ba766e1f-be35-4050-8a77-e1d456d9cf33"
+                                },
+                                "ansible_date_time": {
+                                    "date": "2024-04-18",
+                                    "day": "18",
+                                    "epoch": "1713422479",
+                                    "hour": "09",
+                                    "iso8601": "2024-04-18T06:41:19Z",
+                                    "iso8601_basic": "20240418T094119851473",
+                                    "iso8601_basic_short": "20240418T094119",
+                                    "iso8601_micro": "2024-04-18T06:41:19.851473Z",
+                                    "minute": "41",
+                                    "month": "04",
+                                    "second": "19",
+                                    "time": "09:41:19",
+                                    "tz": "EEST",
+                                    "tz_offset": "+0300",
+                                    "weekday": "\u0427\u0435\u0442\u0432\u0435\u0440\u0433",
+                                    "weekday_number": "4",
+                                    "weeknumber": "16",
+                                    "year": "2024"
+                                },
+                                "ansible_default_ipv4": {
+                                    "address": "10.0.2.91",
+                                    "alias": "eth0",
+                                    "broadcast": "10.0.2.255",
+                                    "gateway": "10.0.2.1",
+                                    "interface": "eth0",
+                                    "macaddress": "00:15:5d:04:00:26",
+                                    "mtu": 1500,
+                                    "netmask": "255.255.255.0",
+                                    "network": "10.0.2.0",
+                                    "type": "ether"
+                                },
+                                "ansible_default_ipv6": {},
+                                "ansible_device_links": {
+                                    "ids": {
+                                        "sda": [
+                                            "scsi-14d534654202020209305853358072d458a4fe9658bb331ac",
+                                            "scsi-360022480930585335807e9658bb331ac",
+                                            "wwn-0x60022480930585335807e9658bb331ac"
+                                        ],
+                                        "sda1": [
+                                            "scsi-14d534654202020209305853358072d458a4fe9658bb331ac-part1",
+                                            "scsi-360022480930585335807e9658bb331ac-part1",
+                                            "wwn-0x60022480930585335807e9658bb331ac-part1"
+                                        ],
+                                        "sda2": [
+                                            "scsi-14d534654202020209305853358072d458a4fe9658bb331ac-part2",
+                                            "scsi-360022480930585335807e9658bb331ac-part2",
+                                            "wwn-0x60022480930585335807e9658bb331ac-part2"
+                                        ],
+                                        "sda3": [
+                                            "scsi-14d534654202020209305853358072d458a4fe9658bb331ac-part3",
+                                            "scsi-360022480930585335807e9658bb331ac-part3",
+                                            "wwn-0x60022480930585335807e9658bb331ac-part3"
+                                        ],
+                                        "sr0": [
+                                            "scsi-14d534654202020207305e3437703544694957d7ced624a7d"
+                                        ]
+                                    },
+                                    "labels": {},
+                                    "masters": {},
+                                    "uuids": {
+                                        "sda1": [
+                                            "EFDB-862B"
+                                        ],
+                                        "sda2": [
+                                            "ba766e1f-be35-4050-8a77-e1d456d9cf33"
+                                        ],
+                                        "sda3": [
+                                            "bea06c9e-19c5-4723-8362-5e5a8dd0973b"
+                                        ]
+                                    }
+                                },
+                                "ansible_devices": {
+                                    "sda": {
+                                        "holders": [],
+                                        "host": "",
+                                        "links": {
+                                            "ids": [
+                                                "scsi-14d534654202020209305853358072d458a4fe9658bb331ac",
+                                                "scsi-360022480930585335807e9658bb331ac",
+                                                "wwn-0x60022480930585335807e9658bb331ac"
+                                            ],
+                                            "labels": [],
+                                            "masters": [],
+                                            "uuids": []
+                                        },
+                                        "model": "Virtual Disk",
+                                        "partitions": {
+                                            "sda1": {
+                                                "holders": [],
+                                                "links": {
+                                                    "ids": [
+                                                        "scsi-14d534654202020209305853358072d458a4fe9658bb331ac-part1",
+                                                        "scsi-360022480930585335807e9658bb331ac-part1",
+                                                        "wwn-0x60022480930585335807e9658bb331ac-part1"
+                                                    ],
+                                                    "labels": [],
+                                                    "masters": [],
+                                                    "uuids": [
+                                                        "EFDB-862B"
+                                                    ]
+                                                },
+                                                "sectors": "1048576",
+                                                "sectorsize": 512,
+                                                "size": "512.00 MB",
+                                                "start": "2048",
+                                                "uuid": "EFDB-862B"
+                                            },
+                                            "sda2": {
+                                                "holders": [],
+                                                "links": {
+                                                    "ids": [
+                                                        "scsi-14d534654202020209305853358072d458a4fe9658bb331ac-part2",
+                                                        "scsi-360022480930585335807e9658bb331ac-part2",
+                                                        "wwn-0x60022480930585335807e9658bb331ac-part2"
+                                                    ],
+                                                    "labels": [],
+                                                    "masters": [],
+                                                    "uuids": [
+                                                        "ba766e1f-be35-4050-8a77-e1d456d9cf33"
+                                                    ]
+                                                },
+                                                "sectors": "49283072",
+                                                "sectorsize": 512,
+                                                "size": "23.50 GB",
+                                                "start": "1050624",
+                                                "uuid": "ba766e1f-be35-4050-8a77-e1d456d9cf33"
+                                            },
+                                            "sda3": {
+                                                "holders": [],
+                                                "links": {
+                                                    "ids": [
+                                                        "scsi-14d534654202020209305853358072d458a4fe9658bb331ac-part3",
+                                                        "scsi-360022480930585335807e9658bb331ac-part3",
+                                                        "wwn-0x60022480930585335807e9658bb331ac-part3"
+                                                    ],
+                                                    "labels": [],
+                                                    "masters": [],
+                                                    "uuids": [
+                                                        "bea06c9e-19c5-4723-8362-5e5a8dd0973b"
+                                                    ]
+                                                },
+                                                "sectors": "2093056",
+                                                "sectorsize": 512,
+                                                "size": "1022.00 MB",
+                                                "start": "50333696",
+                                                "uuid": "bea06c9e-19c5-4723-8362-5e5a8dd0973b"
+                                            }
+                                        },
+                                        "removable": "0",
+                                        "rotational": "1",
+                                        "sas_address": null,
+                                        "sas_device_handle": null,
+                                        "scheduler_mode": "none",
+                                        "sectors": "52428800",
+                                        "sectorsize": "512",
+                                        "size": "25.00 GB",
+                                        "support_discard": "2097152",
+                                        "vendor": "Msft",
+                                        "virtual": 1,
+                                        "wwn": "0x60022480930585335807e9658bb331ac"
+                                    },
+                                    "sr0": {
+                                        "holders": [],
+                                        "host": "",
+                                        "links": {
+                                            "ids": [
+                                                "scsi-14d534654202020207305e3437703544694957d7ced624a7d"
+                                            ],
+                                            "labels": [],
+                                            "masters": [],
+                                            "uuids": []
+                                        },
+                                        "model": "Virtual DVD-ROM",
+                                        "partitions": {},
+                                        "removable": "1",
+                                        "rotational": "1",
+                                        "sas_address": null,
+                                        "sas_device_handle": null,
+                                        "scheduler_mode": "none",
+                                        "sectors": "2097151",
+                                        "sectorsize": "512",
+                                        "size": "1024.00 MB",
+                                        "support_discard": "0",
+                                        "vendor": "Msft",
+                                        "virtual": 1
+                                    }
+                                },
+                                "ansible_distribution": "OracleLinux",
+                                "ansible_distribution_file_parsed": true,
+                                "ansible_distribution_file_path": "/etc/oracle-release",
+                                "ansible_distribution_file_search_string": "Oracle Linux",
+                                "ansible_distribution_file_variety": "OracleLinux",
+                                "ansible_distribution_major_version": "8",
+                                "ansible_distribution_release": "NA",
+                                "ansible_distribution_version": "8.7",
+                                "ansible_dns": {
+                                    "nameservers": [
+                                        "10.1.5.7",
+                                        "10.1.5.5",
+                                        "10.0.5.5"
+                                    ],
+                                    "options": {
+                                        "rotate": true,
+                                        "timeout": "1"
+                                    },
+                                    "search": [
+                                        "atbmarket.com"
+                                    ]
+                                },
+                                "ansible_docker0": {
+                                    "active": false,
+                                    "device": "docker0",
+                                    "features": {
+                                        "esp_hw_offload": "off [fixed]",
+                                        "esp_tx_csum_hw_offload": "off [fixed]",
+                                        "fcoe_mtu": "off [fixed]",
+                                        "generic_receive_offload": "on",
+                                        "generic_segmentation_offload": "on",
+                                        "highdma": "on",
+                                        "hsr_dup_offload": "off [fixed]",
+                                        "hsr_fwd_offload": "off [fixed]",
+                                        "hsr_tag_ins_offload": "off [fixed]",
+                                        "hsr_tag_rm_offload": "off [fixed]",
+                                        "hw_tc_offload": "off [fixed]",
+                                        "l2_fwd_offload": "off [fixed]",
+                                        "large_receive_offload": "off [fixed]",
+                                        "loopback": "off [fixed]",
+                                        "macsec_hw_offload": "off [fixed]",
+                                        "netns_local": "on [fixed]",
+                                        "ntuple_filters": "off [fixed]",
+                                        "receive_hashing": "off [fixed]",
+                                        "rx_all": "off [fixed]",
+                                        "rx_checksumming": "off [fixed]",
+                                        "rx_fcs": "off [fixed]",
+                                        "rx_gro_hw": "off [fixed]",
+                                        "rx_gro_list": "off",
+                                        "rx_udp_gro_forwarding": "off",
+                                        "rx_udp_tunnel_port_offload": "off [fixed]",
+                                        "rx_vlan_filter": "off [fixed]",
+                                        "rx_vlan_offload": "off [fixed]",
+                                        "rx_vlan_stag_filter": "off [fixed]",
+                                        "rx_vlan_stag_hw_parse": "off [fixed]",
+                                        "scatter_gather": "on",
+                                        "tcp_segmentation_offload": "on",
+                                        "tls_hw_record": "off [fixed]",
+                                        "tls_hw_rx_offload": "off [fixed]",
+                                        "tls_hw_tx_offload": "off [fixed]",
+                                        "tx_checksum_fcoe_crc": "off [fixed]",
+                                        "tx_checksum_ip_generic": "on",
+                                        "tx_checksum_ipv4": "off [fixed]",
+                                        "tx_checksum_ipv6": "off [fixed]",
+                                        "tx_checksum_sctp": "off [fixed]",
+                                        "tx_checksumming": "on",
+                                        "tx_esp_segmentation": "on",
+                                        "tx_fcoe_segmentation": "on",
+                                        "tx_gre_csum_segmentation": "on",
+                                        "tx_gre_segmentation": "on",
+                                        "tx_gso_list": "on",
+                                        "tx_gso_partial": "on",
+                                        "tx_gso_robust": "on",
+                                        "tx_ipxip4_segmentation": "on",
+                                        "tx_ipxip6_segmentation": "on",
+                                        "tx_lockless": "on [fixed]",
+                                        "tx_nocache_copy": "off",
+                                        "tx_scatter_gather": "on",
+                                        "tx_scatter_gather_fraglist": "on",
+                                        "tx_sctp_segmentation": "on",
+                                        "tx_tcp6_segmentation": "on",
+                                        "tx_tcp_ecn_segmentation": "on",
+                                        "tx_tcp_mangleid_segmentation": "on",
+                                        "tx_tcp_segmentation": "on",
+                                        "tx_tunnel_remcsum_segmentation": "on",
+                                        "tx_udp_segmentation": "on",
+                                        "tx_udp_tnl_csum_segmentation": "on",
+                                        "tx_udp_tnl_segmentation": "on",
+                                        "tx_vlan_offload": "on",
+                                        "tx_vlan_stag_hw_insert": "on",
+                                        "vlan_challenged": "off [fixed]"
+                                    },
+                                    "hw_timestamp_filters": [],
+                                    "id": "8000.02420b9e3f8c",
+                                    "interfaces": [],
+                                    "ipv4": {
+                                        "address": "10.250.0.1",
+                                        "broadcast": "10.250.0.255",
+                                        "netmask": "255.255.255.0",
+                                        "network": "10.250.0.0"
+                                    },
+                                    "macaddress": "02:42:0b:9e:3f:8c",
+                                    "mtu": 1500,
+                                    "promisc": false,
+                                    "speed": -1,
+                                    "stp": false,
+                                    "timestamping": [],
+                                    "type": "bridge"
+                                },
+                                "ansible_domain": "atbmarket.com.atbmarket.com",
+                                "ansible_effective_group_id": 0,
+                                "ansible_effective_user_id": 0,
+                                "ansible_env": {
+                                    "BASH_FUNC_which%%": "() {  ( alias;\n eval ${which_declare} ) | /usr/bin/which --tty-only --read-alias --read-functions --show-tilde --show-dot $@\n}",
+                                    "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/0/bus",
+                                    "HOME": "/root",
+                                    "JAVA_HOME": "/usr/lib/jvm/jre-1.8.0-openjdk",
+                                    "LANG": "ru_UA.UTF-8",
+                                    "LC_CTYPE": "ru_UA.UTF-8",
+                                    "LESSOPEN": "||/usr/bin/lesspipe.sh %s",
+                                    "LOGNAME": "root",
+                                    "LS_COLORS": "rs=0:di=38;5;33:ln=38;5;51:mh=00:pi=40;38;5;11:so=38;5;13:do=38;5;5:bd=48;5;232;38;5;11:cd=48;5;232;38;5;3:or=48;5;232;38;5;9:mi=01;05;37;41:su=48;5;196;38;5;15:sg=48;5;11;38;5;16:ca=48;5;196;38;5;226:tw=48;5;10;38;5;16:ow=48;5;10;38;5;21:st=48;5;21;38;5;15:ex=38;5;40:*.tar=38;5;9:*.tgz=38;5;9:*.arc=38;5;9:*.arj=38;5;9:*.taz=38;5;9:*.lha=38;5;9:*.lz4=38;5;9:*.lzh=38;5;9:*.lzma=38;5;9:*.tlz=38;5;9:*.txz=38;5;9:*.tzo=38;5;9:*.t7z=38;5;9:*.zip=38;5;9:*.z=38;5;9:*.dz=38;5;9:*.gz=38;5;9:*.lrz=38;5;9:*.lz=38;5;9:*.lzo=38;5;9:*.xz=38;5;9:*.zst=38;5;9:*.tzst=38;5;9:*.bz2=38;5;9:*.bz=38;5;9:*.tbz=38;5;9:*.tbz2=38;5;9:*.tz=38;5;9:*.deb=38;5;9:*.rpm=38;5;9:*.jar=38;5;9:*.war=38;5;9:*.ear=38;5;9:*.sar=38;5;9:*.rar=38;5;9:*.alz=38;5;9:*.ace=38;5;9:*.zoo=38;5;9:*.cpio=38;5;9:*.7z=38;5;9:*.rz=38;5;9:*.cab=38;5;9:*.wim=38;5;9:*.swm=38;5;9:*.dwm=38;5;9:*.esd=38;5;9:*.jpg=38;5;13:*.jpeg=38;5;13:*.mjpg=38;5;13:*.mjpeg=38;5;13:*.gif=38;5;13:*.bmp=38;5;13:*.pbm=38;5;13:*.pgm=38;5;13:*.ppm=38;5;13:*.tga=38;5;13:*.xbm=38;5;13:*.xpm=38;5;13:*.tif=38;5;13:*.tiff=38;5;13:*.png=38;5;13:*.svg=38;5;13:*.svgz=38;5;13:*.mng=38;5;13:*.pcx=38;5;13:*.mov=38;5;13:*.mpg=38;5;13:*.mpeg=38;5;13:*.m2v=38;5;13:*.mkv=38;5;13:*.webm=38;5;13:*.ogm=38;5;13:*.mp4=38;5;13:*.m4v=38;5;13:*.mp4v=38;5;13:*.vob=38;5;13:*.qt=38;5;13:*.nuv=38;5;13:*.wmv=38;5;13:*.asf=38;5;13:*.rm=38;5;13:*.rmvb=38;5;13:*.flc=38;5;13:*.avi=38;5;13:*.fli=38;5;13:*.flv=38;5;13:*.gl=38;5;13:*.dl=38;5;13:*.xcf=38;5;13:*.xwd=38;5;13:*.yuv=38;5;13:*.cgm=38;5;13:*.emf=38;5;13:*.ogv=38;5;13:*.ogx=38;5;13:*.aac=38;5;45:*.au=38;5;45:*.flac=38;5;45:*.m4a=38;5;45:*.mid=38;5;45:*.midi=38;5;45:*.mka=38;5;45:*.mp3=38;5;45:*.mpc=38;5;45:*.ogg=38;5;45:*.ra=38;5;45:*.wav=38;5;45:*.oga=38;5;45:*.opus=38;5;45:*.spx=38;5;45:*.xspf=38;5;45:",
+                                    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin",
+                                    "PWD": "/root",
+                                    "SHELL": "/bin/bash",
+                                    "SHLVL": "2",
+                                    "SSH_CLIENT": "172.16.70.41 55540 22",
+                                    "SSH_CONNECTION": "172.16.70.41 55540 10.0.2.91 22",
+                                    "SSH_TTY": "/dev/pts/0",
+                                    "S_COLORS": "auto",
+                                    "TERM": "xterm-256color",
+                                    "USER": "root",
+                                    "XDG_RUNTIME_DIR": "/run/user/0",
+                                    "XDG_SESSION_ID": "28282",
+                                    "_": "/usr/bin/python3.6",
+                                    "which_declare": "declare -f"
+                                },
+                                "ansible_eth0": {
+                                    "active": true,
+                                    "device": "eth0",
+                                    "features": {
+                                        "esp_hw_offload": "off [fixed]",
+                                        "esp_tx_csum_hw_offload": "off [fixed]",
+                                        "fcoe_mtu": "off [fixed]",
+                                        "generic_receive_offload": "on",
+                                        "generic_segmentation_offload": "on",
+                                        "highdma": "on [fixed]",
+                                        "hsr_dup_offload": "off [fixed]",
+                                        "hsr_fwd_offload": "off [fixed]",
+                                        "hsr_tag_ins_offload": "off [fixed]",
+                                        "hsr_tag_rm_offload": "off [fixed]",
+                                        "hw_tc_offload": "off [fixed]",
+                                        "l2_fwd_offload": "off [fixed]",
+                                        "large_receive_offload": "off [fixed]",
+                                        "loopback": "off [fixed]",
+                                        "macsec_hw_offload": "off [fixed]",
+                                        "netns_local": "off [fixed]",
+                                        "ntuple_filters": "off [fixed]",
+                                        "receive_hashing": "on",
+                                        "rx_all": "off [fixed]",
+                                        "rx_checksumming": "on",
+                                        "rx_fcs": "off [fixed]",
+                                        "rx_gro_hw": "off [fixed]",
+                                        "rx_gro_list": "off",
+                                        "rx_udp_gro_forwarding": "off",
+                                        "rx_udp_tunnel_port_offload": "off [fixed]",
+                                        "rx_vlan_filter": "off [fixed]",
+                                        "rx_vlan_offload": "on [fixed]",
+                                        "rx_vlan_stag_filter": "off [fixed]",
+                                        "rx_vlan_stag_hw_parse": "off [fixed]",
+                                        "scatter_gather": "on",
+                                        "tcp_segmentation_offload": "on",
+                                        "tls_hw_record": "off [fixed]",
+                                        "tls_hw_rx_offload": "off [fixed]",
+                                        "tls_hw_tx_offload": "off [fixed]",
+                                        "tx_checksum_fcoe_crc": "off [fixed]",
+                                        "tx_checksum_ip_generic": "off [fixed]",
+                                        "tx_checksum_ipv4": "on",
+                                        "tx_checksum_ipv6": "on",
+                                        "tx_checksum_sctp": "off [fixed]",
+                                        "tx_checksumming": "on",
+                                        "tx_esp_segmentation": "off [fixed]",
+                                        "tx_fcoe_segmentation": "off [fixed]",
+                                        "tx_gre_csum_segmentation": "off [fixed]",
+                                        "tx_gre_segmentation": "off [fixed]",
+                                        "tx_gso_list": "off [fixed]",
+                                        "tx_gso_partial": "off [fixed]",
+                                        "tx_gso_robust": "off [fixed]",
+                                        "tx_ipxip4_segmentation": "off [fixed]",
+                                        "tx_ipxip6_segmentation": "off [fixed]",
+                                        "tx_lockless": "off [fixed]",
+                                        "tx_nocache_copy": "off",
+                                        "tx_scatter_gather": "on",
+                                        "tx_scatter_gather_fraglist": "off [fixed]",
+                                        "tx_sctp_segmentation": "off [fixed]",
+                                        "tx_tcp6_segmentation": "on",
+                                        "tx_tcp_ecn_segmentation": "off [fixed]",
+                                        "tx_tcp_mangleid_segmentation": "off",
+                                        "tx_tcp_segmentation": "on",
+                                        "tx_tunnel_remcsum_segmentation": "off [fixed]",
+                                        "tx_udp_segmentation": "off [fixed]",
+                                        "tx_udp_tnl_csum_segmentation": "off [fixed]",
+                                        "tx_udp_tnl_segmentation": "off [fixed]",
+                                        "tx_vlan_offload": "on [fixed]",
+                                        "tx_vlan_stag_hw_insert": "off [fixed]",
+                                        "vlan_challenged": "off [fixed]"
+                                    },
+                                    "hw_timestamp_filters": [],
+                                    "ipv4": {
+                                        "address": "10.0.2.91",
+                                        "broadcast": "10.0.2.255",
+                                        "netmask": "255.255.255.0",
+                                        "network": "10.0.2.0"
+                                    },
+                                    "macaddress": "00:15:5d:04:00:26",
+                                    "module": "hv_netvsc",
+                                    "mtu": 1500,
+                                    "pciid": "90706ede-0974-4557-9b02-0f427797aab1",
+                                    "promisc": false,
+                                    "speed": 1000,
+                                    "timestamping": [],
+                                    "type": "ether"
+                                },
+                                "ansible_fibre_channel_wwn": [],
+                                "ansible_fips": false,
+                                "ansible_form_factor": "Desktop",
+                                "ansible_fqdn": "aspo-bst-t01.atbmarket.com.atbmarket.com",
+                                "ansible_hostname": "aspo-bst-t01",
+                                "ansible_hostnqn": "nqn.2014-08.org.nvmexpress:uuid:92c66616-a635-46ce-aad7-6eaf6ddd6e2e",
+                                "ansible_interfaces": [
+                                    "docker0",
+                                    "eth0",
+                                    "lo"
+                                ],
+                                "ansible_is_chroot": false,
+                                "ansible_iscsi_iqn": "",
+                                "ansible_kernel": "5.15.0-4.70.5.2.el8uek.x86_64",
+                                "ansible_kernel_version": "#2 SMP Tue Nov 15 18:33:54 PST 2022",
+                                "ansible_lo": {
+                                    "active": true,
+                                    "device": "lo",
+                                    "features": {
+                                        "esp_hw_offload": "off [fixed]",
+                                        "esp_tx_csum_hw_offload": "off [fixed]",
+                                        "fcoe_mtu": "off [fixed]",
+                                        "generic_receive_offload": "on",
+                                        "generic_segmentation_offload": "on",
+                                        "highdma": "on [fixed]",
+                                        "hsr_dup_offload": "off [fixed]",
+                                        "hsr_fwd_offload": "off [fixed]",
+                                        "hsr_tag_ins_offload": "off [fixed]",
+                                        "hsr_tag_rm_offload": "off [fixed]",
+                                        "hw_tc_offload": "off [fixed]",
+                                        "l2_fwd_offload": "off [fixed]",
+                                        "large_receive_offload": "off [fixed]",
+                                        "loopback": "on [fixed]",
+                                        "macsec_hw_offload": "off [fixed]",
+                                        "netns_local": "on [fixed]",
+                                        "ntuple_filters": "off [fixed]",
+                                        "receive_hashing": "off [fixed]",
+                                        "rx_all": "off [fixed]",
+                                        "rx_checksumming": "on [fixed]",
+                                        "rx_fcs": "off [fixed]",
+                                        "rx_gro_hw": "off [fixed]",
+                                        "rx_gro_list": "off",
+                                        "rx_udp_gro_forwarding": "off",
+                                        "rx_udp_tunnel_port_offload": "off [fixed]",
+                                        "rx_vlan_filter": "off [fixed]",
+                                        "rx_vlan_offload": "off [fixed]",
+                                        "rx_vlan_stag_filter": "off [fixed]",
+                                        "rx_vlan_stag_hw_parse": "off [fixed]",
+                                        "scatter_gather": "on",
+                                        "tcp_segmentation_offload": "on",
+                                        "tls_hw_record": "off [fixed]",
+                                        "tls_hw_rx_offload": "off [fixed]",
+                                        "tls_hw_tx_offload": "off [fixed]",
+                                        "tx_checksum_fcoe_crc": "off [fixed]",
+                                        "tx_checksum_ip_generic": "on [fixed]",
+                                        "tx_checksum_ipv4": "off [fixed]",
+                                        "tx_checksum_ipv6": "off [fixed]",
+                                        "tx_checksum_sctp": "on [fixed]",
+                                        "tx_checksumming": "on",
+                                        "tx_esp_segmentation": "off [fixed]",
+                                        "tx_fcoe_segmentation": "off [fixed]",
+                                        "tx_gre_csum_segmentation": "off [fixed]",
+                                        "tx_gre_segmentation": "off [fixed]",
+                                        "tx_gso_list": "on",
+                                        "tx_gso_partial": "off [fixed]",
+                                        "tx_gso_robust": "off [fixed]",
+                                        "tx_ipxip4_segmentation": "off [fixed]",
+                                        "tx_ipxip6_segmentation": "off [fixed]",
+                                        "tx_lockless": "on [fixed]",
+                                        "tx_nocache_copy": "off [fixed]",
+                                        "tx_scatter_gather": "on [fixed]",
+                                        "tx_scatter_gather_fraglist": "on [fixed]",
+                                        "tx_sctp_segmentation": "on",
+                                        "tx_tcp6_segmentation": "on",
+                                        "tx_tcp_ecn_segmentation": "on",
+                                        "tx_tcp_mangleid_segmentation": "on",
+                                        "tx_tcp_segmentation": "on",
+                                        "tx_tunnel_remcsum_segmentation": "off [fixed]",
+                                        "tx_udp_segmentation": "on",
+                                        "tx_udp_tnl_csum_segmentation": "off [fixed]",
+                                        "tx_udp_tnl_segmentation": "off [fixed]",
+                                        "tx_vlan_offload": "off [fixed]",
+                                        "tx_vlan_stag_hw_insert": "off [fixed]",
+                                        "vlan_challenged": "on [fixed]"
+                                    },
+                                    "hw_timestamp_filters": [],
+                                    "ipv4": {
+                                        "address": "127.0.0.1",
+                                        "broadcast": "",
+                                        "netmask": "255.0.0.0",
+                                        "network": "127.0.0.0"
+                                    },
+                                    "mtu": 65536,
+                                    "promisc": false,
+                                    "timestamping": [],
+                                    "type": "loopback"
+                                },
+                                "ansible_local": {},
+                                "ansible_lsb": {},
+                                "ansible_lvm": {
+                                    "lvs": {},
+                                    "pvs": {},
+                                    "vgs": {}
+                                },
+                                "ansible_machine": "x86_64",
+                                "ansible_machine_id": "2da50859e1ad494abed8cda5d5608c61",
+                                "ansible_memfree_mb": 83,
+                                "ansible_memory_mb": {
+                                    "nocache": {
+                                        "free": 812,
+                                        "used": 736
+                                    },
+                                    "real": {
+                                        "free": 83,
+                                        "total": 1548,
+                                        "used": 1465
+                                    },
+                                    "swap": {
+                                        "cached": 24,
+                                        "free": 547,
+                                        "total": 1021,
+                                        "used": 474
+                                    }
+                                },
+                                "ansible_memtotal_mb": 1548,
+                                "ansible_mounts": [
+                                    {
+                                        "block_available": 3727916,
+                                        "block_size": 4096,
+                                        "block_total": 6019676,
+                                        "block_used": 2291760,
+                                        "device": "/dev/sda2",
+                                        "fstype": "ext4",
+                                        "inode_available": 1467268,
+                                        "inode_total": 1540096,
+                                        "inode_used": 72828,
+                                        "mount": "/",
+                                        "options": "rw,relatime",
+                                        "size_available": 15269543936,
+                                        "size_total": 24656592896,
+                                        "uuid": "ba766e1f-be35-4050-8a77-e1d456d9cf33"
+                                    },
+                                    {
+                                        "block_available": 129527,
+                                        "block_size": 4096,
+                                        "block_total": 130812,
+                                        "block_used": 1285,
+                                        "device": "/dev/sda1",
+                                        "fstype": "vfat",
+                                        "inode_available": 0,
+                                        "inode_total": 0,
+                                        "inode_used": 0,
+                                        "mount": "/boot/efi",
+                                        "options": "rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=ascii,shortname=winnt,errors=remount-ro",
+                                        "size_available": 530542592,
+                                        "size_total": 535805952,
+                                        "uuid": "EFDB-862B"
+                                    }
+                                ],
+                                "ansible_nodename": "aspo-bst-t01.atbmarket.com",
+                                "ansible_os_family": "RedHat",
+                                "ansible_pkg_mgr": "dnf",
+                                "ansible_proc_cmdline": {
+                                    "BOOT_IMAGE": "(hd0,gpt2)/boot/vmlinuz-5.15.0-4.70.5.2.el8uek.x86_64",
+                                    "crashkernel": "auto",
+                                    "quiet": true,
+                                    "resume": "UUID=bea06c9e-19c5-4723-8362-5e5a8dd0973b",
+                                    "rhgb": true,
+                                    "ro": true,
+                                    "root": "UUID=ba766e1f-be35-4050-8a77-e1d456d9cf33"
+                                },
+                                "ansible_processor": [
+                                    "0",
+                                    "GenuineIntel",
+                                    "Intel(R) Xeon(R) CPU E5-2665 0 @ 2.40GHz",
+                                    "1",
+                                    "GenuineIntel",
+                                    "Intel(R) Xeon(R) CPU E5-2665 0 @ 2.40GHz"
+                                ],
+                                "ansible_processor_cores": 2,
+                                "ansible_processor_count": 1,
+                                "ansible_processor_threads_per_core": 1,
+                                "ansible_processor_vcpus": 2,
+                                "ansible_product_name": "Virtual Machine",
+                                "ansible_product_serial": "7119-5507-5187-4401-7674-2411-55",
+                                "ansible_product_uuid": "92c66616-a635-46ce-aad7-6eaf6ddd6e2e",
+                                "ansible_product_version": "Hyper-V UEFI Release v4.0",
+                                "ansible_python": {
+                                    "executable": "/usr/bin/python3.6",
+                                    "has_sslcontext": true,
+                                    "type": "cpython",
+                                    "version": {
+                                        "major": 3,
+                                        "micro": 8,
+                                        "minor": 6,
+                                        "releaselevel": "final",
+                                        "serial": 0
+                                    },
+                                    "version_info": [
+                                        3,
+                                        6,
+                                        8,
+                                        "final",
+                                        0
+                                    ]
+                                },
+                                "ansible_python_version": "3.6.8",
+                                "ansible_real_group_id": 0,
+                                "ansible_real_user_id": 0,
+                                "ansible_selinux": {
+                                    "status": "disabled"
+                                },
+                                "ansible_selinux_python_present": true,
+                                "ansible_service_mgr": "systemd",
+                                "ansible_ssh_host_key_ecdsa_public": "__CHANGE_ME__",
+                                "ansible_ssh_host_key_ed25519_public": "__CHANGE_ME__",
+                                "ansible_ssh_host_key_rsa_public": "__CHANGE_ME__",
+                                "ansible_swapfree_mb": 547,
+                                "ansible_swaptotal_mb": 1021,
+                                "ansible_system": "Linux",
+                                "ansible_system_capabilities": [],
+                                "ansible_system_capabilities_enforced": "False",
+                                "ansible_system_vendor": "Microsoft Corporation",
+                                "ansible_uptime_seconds": 11818809,
+                                "ansible_user_dir": "/root",
+                                "ansible_user_gecos": "root",
+                                "ansible_user_gid": 0,
+                                "ansible_user_id": "root",
+                                "ansible_user_shell": "/bin/bash",
+                                "ansible_user_uid": 0,
+                                "ansible_userspace_architecture": "x86_64",
+                                "ansible_userspace_bits": "64",
+                                "ansible_virtualization_role": "guest",
+                                "ansible_virtualization_type": "VirtualPC",
+                                "discovered_interpreter_python": "/usr/bin/python3.6",
+                                "gather_subset": [
+                                    "all"
+                                ],
+                                "module_setup": true
+                            },
+                            "changed": false,
+                            "deprecations": [],
+                            "warnings": [
+                                "Platform linux on host aspo-bst-t01.atbmarket.com is using the discovered Python interpreter at /usr/bin/python3.6, but future installation of another Python interpreter could change this. See https://docs.ansible.com/ansible/2.9/reference_appendices/interpreter_discovery.html for more information."
+                            ]
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:20.221266Z",
+                            "start": "2024-04-18T06:41:18.314239Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-000000000027",
+                        "name": "Gathering Facts"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "copy",
+                            "changed": true,
+                            "diff": [],
+                            "invocation": {
+                                "dest": "/etc/yum.repos.d/local_repos_ol8.repo",
+                                "group": "root",
+                                "mode": "0644",
+                                "module_args": {
+                                    "dest": "/etc/yum.repos.d/local_repos_ol8.repo",
+                                    "group": "root",
+                                    "mode": "0644",
+                                    "owner": "root",
+                                    "src": "local_repos_ol8.repo"
+                                },
+                                "owner": "root",
+                                "src": "local_repos_ol8.repo"
+                            }
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:21.008715Z",
+                            "start": "2024-04-18T06:41:20.231980Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-00000000000e",
+                        "name": "update_sys : Copy local repo file (OL8)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "set_fact",
+                            "ansible_facts": {
+                                "updateos_security": true
+                            },
+                            "changed": false
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:21.035727Z",
+                            "start": "2024-04-18T06:41:21.016340Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-00000000000f",
+                        "name": "update_sys : check update security parameters (OL8)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "yum",
+                            "changed": false,
+                            "invocation": {
+                                "module_args": {
+                                    "allow_downgrade": false,
+                                    "autoremove": false,
+                                    "bugfix": false,
+                                    "conf_file": null,
+                                    "disable_excludes": null,
+                                    "disable_gpg_check": false,
+                                    "disable_plugin": [],
+                                    "disablerepo": [
+                                        "*"
+                                    ],
+                                    "download_dir": null,
+                                    "download_only": false,
+                                    "enable_plugin": [],
+                                    "enablerepo": [
+                                        "local_ol8_baseos_latest",
+                                        "local_ol8_appstream",
+                                        "local_ol8_UEKR7",
+                                        "local_ol8_EPEL",
+                                        "local_ol8_EPEL_modular",
+                                        "local_ol8_zabbix",
+                                        "local_ol8_zabbix_agent2_plugins",
+                                        "local_ol8_zabbix_not_supported",
+                                        "local_ol8_Docker_CE_Stable",
+                                        "local_ol8_SQUID"
+                                    ],
+                                    "exclude": [],
+                                    "install_repoquery": true,
+                                    "install_weak_deps": true,
+                                    "installroot": "/",
+                                    "list": null,
+                                    "lock_timeout": 30,
+                                    "name": [
+                                        "*"
+                                    ],
+                                    "releasever": null,
+                                    "security": true,
+                                    "skip_broken": false,
+                                    "state": "latest",
+                                    "update_cache": true,
+                                    "update_only": false,
+                                    "validate_certs": true
+                                }
+                            },
+                            "msg": "Nothing to do",
+                            "rc": 0,
+                            "results": []
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.657718Z",
+                            "start": "2024-04-18T06:41:21.043401Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-000000000013",
+                        "name": "update_sys : Update OS from local repo. OL8"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "_ansible_verbose_always": true,
+                            "action": "debug",
+                            "changed": false,
+                            "msg": {
+                                "changed": false,
+                                "failed": false,
+                                "msg": "Nothing to do",
+                                "rc": 0,
+                                "results": []
+                            }
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.686253Z",
+                            "start": "2024-04-18T06:41:22.665599Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-000000000014",
+                        "name": "update_sys : Update OS from local repo report (OL8)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "copy",
+                            "changed": false,
+                            "skip_reason": "Conditional result was False",
+                            "skipped": true
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.709627Z",
+                            "start": "2024-04-18T06:41:22.693516Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-00000000001a",
+                        "name": "update_sys : Copy local repo file (OL7)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "set_fact",
+                            "changed": false,
+                            "skip_reason": "Conditional result was False",
+                            "skipped": true
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.731956Z",
+                            "start": "2024-04-18T06:41:22.717078Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-00000000001b",
+                        "name": "update_sys : check update security parameters (OL7)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "shell",
+                            "changed": false,
+                            "skip_reason": "Conditional result was False",
+                            "skipped": true
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.756477Z",
+                            "start": "2024-04-18T06:41:22.740668Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-00000000001d",
+                        "name": "update_sys : get local repoid"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "yum",
+                            "changed": false,
+                            "skip_reason": "Conditional result was False",
+                            "skipped": true
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.778244Z",
+                            "start": "2024-04-18T06:41:22.763981Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-00000000001e",
+                        "name": "update_sys : Get List Package for update (OL7)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "debug",
+                            "changed": false,
+                            "skip_reason": "Conditional result was False",
+                            "skipped": true
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.800079Z",
+                            "start": "2024-04-18T06:41:22.785839Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-00000000001f",
+                        "name": "update_sys : Package will be updating (OL7)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "yum",
+                            "changed": false,
+                            "skip_reason": "Conditional result was False",
+                            "skipped": true
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.823410Z",
+                            "start": "2024-04-18T06:41:22.807415Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-000000000020",
+                        "name": "update_sys : Update OS from local repo (OL7)"
+                    }
+                },
+                {
+                    "hosts": {
+                        "aspo-bst-t01.atbmarket.com": {
+                            "_ansible_no_log": false,
+                            "action": "debug",
+                            "changed": false,
+                            "skip_reason": "Conditional result was False",
+                            "skipped": true
+                        }
+                    },
+                    "task": {
+                        "duration": {
+                            "end": "2024-04-18T06:41:22.845994Z",
+                            "start": "2024-04-18T06:41:22.830548Z"
+                        },
+                        "id": "00155d03-010b-af26-d7d2-000000000021",
+                        "name": "update_sys : Update OS from local repo report (OL7)"
+                    }
+                }
+            ]
+        }
+    ],
+    "stats": {
+        "aspo-bst-t01.atbmarket.com": {
+            "changed": 1,
+            "failures": 0,
+            "ignored": 0,
+            "ok": 5,
+            "rescued": 0,
+            "skipped": 7,
+            "unreachable": 0
+        }
+    }
+}

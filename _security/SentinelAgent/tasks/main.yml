@@ -1,0 +1,202 @@
+---
+- name: Check that the sentinelctl exists
+  stat:
+    path: /opt/sentinelone/bin/sentinelctl
+  become: true
+  register: sentinelctl_exists
+  tags:
+    - install
+
+- name: Copy SentinelAgent Agent package (Ubuntu)
+  copy:
+    src:  SentinelAgent_linux_x86_64_{{ Deb_package_version }}.deb
+    dest: /root/SentinelAgent.deb
+    owner: root
+    group: root
+    mode: "0744"
+  when: "ansible_distribution == 'Ubuntu' and (ansible_distribution_version == '16.04' or ansible_distribution_version == '18.04' or ansible_distribution_version == '20.04' or ansible_distribution_version == '22.04')"
+  tags:
+    - install
+
+- name: Copy SentinelAgent Agent package (Debian)
+  copy:
+    src: SentinelAgent_linux_x86_64_{{ Deb_package_version }}.deb
+    dest: /root/SentinelAgent.deb
+    owner: root
+    group: root
+    mode: "0744"
+  when: "ansible_distribution == 'Debian' and (ansible_distribution_major_version| int == 8 or ansible_distribution_major_version| int == 9 or ansible_distribution_major_version| int == 10 or ansible_distribution_major_version| int == 11)"
+  tags:
+    - install
+
+- name: Copy SentinelAgent Agent package (OracleLinux, CentOS, RockyLinux, RedHat)
+  copy:
+    src: SentinelAgent_linux_x86_64_{{ Rpm_package_version }}.rpm
+    dest: /root/SentinelAgent.rpm
+    owner: root
+    group: root
+    mode: "0744"
+  when: "(ansible_distribution == 'CentOS' or ansible_distribution == 'OracleLinux' or ansible_distribution == 'RedHat' or ansible_distribution == 'Rocky')"
+  tags:
+    - install
+
+- name: Ansible check deb file exists.
+  stat:
+    path: /root/SentinelAgent.deb
+  register: deb_file
+  tags:
+    - install
+
+  tags: install
+
+- name: Ansible check rpm file exists.
+  stat:
+    path: /root/SentinelAgent.rpm
+  register: rpm_file
+  tags:
+    - install
+
+- name: Exit if nothing to upgrade
+  fail:
+    msg: "Unsupported platform"
+  when: "(not deb_file.stat.exists) and (not rpm_file.stat.exists)"
+
+- name: Install SentinelAgent Agent deb from a local file
+  apt:
+    name: "/root/SentinelAgent.deb"
+    state: present
+  when: "deb_file.stat.exists"
+  tags:
+    - install
+
+- name: Install SentinelAgent rpm from a local file
+  yum:
+    name: "/root/SentinelAgent.rpm"
+    state: present
+    disable_gpg_check: yes
+    validate_certs: no
+    disable_plugin: "yum-rhn-plugin"
+    disablerepo: "*"
+  when: "rpm_file.stat.exists"
+  tags:
+    - install
+
+- name: Delete deb package
+  file:
+    path: /root/SentinelAgent.deb
+    state: absent
+  when: "deb_file.stat.exists"
+  tags:
+    - install
+
+- name: Delete rpm package
+  file:
+    path: /root/SentinelAgent.rpm
+    state: absent
+  when: "rpm_file.stat.exists"
+  tags:
+    - install
+
+- name: Apply the registration token to the agent
+  command: /opt/sentinelone/bin/sentinelctl management token set {{ registration_token }}
+  become_user: root
+  become_method: sudo
+  become: true
+  when: sentinelctl_exists.stat.exists == False
+  tags:
+    - install
+
+- name: Start the SentinelAgent
+  command: /opt/sentinelone/bin/sentinelctl control start
+  become_user: root
+  become_method: sudo
+  become: true
+  tags:
+    - install
+    - start
+
+- name: Ununstall SentinelAgent
+  command: /opt/sentinelone/bin/sentinelctl control uninstall --passphrase "{{ passphrase }}"
+  become_user: root
+  become_method: sudo
+  become: true
+  register: sentinel_status
+  tags:
+    - uninstall
+    - never
+
+- name: Stop SentinelAgent
+  command: /opt/sentinelone/bin/sentinelctl control stop --passphrase "{{ passphrase }}"
+  become_user: root
+  become_method: sudo
+  become: true
+  register: sentinel_status
+  tags:
+    - stop
+    - never
+
+- name: Enable SentinelAgent
+  command: /opt/sentinelone/bin/sentinelctl control enable --passphrase "{{ passphrase }}"
+  become_user: root
+  become_method: sudo
+  become: true
+  register: sentinel_status
+  tags:
+    - enable
+    - never
+
+- name: Disable SentinelAgent
+  command: /opt/sentinelone/bin/sentinelctl control disable --passphrase "{{ passphrase }}"
+  become_user: root
+  become_method: sudo
+  become: true
+  register: sentinel_status
+  tags:
+    - disable
+    - never
+
+- name: checking SentinelAgent status
+  command: /opt/sentinelone/bin/sentinelctl control status
+  become_user: root
+  become_method: sudo
+  become: true
+  register: sentinel_status
+  ignore_errors: true
+  tags:
+    - enable
+    - disable
+    - start
+    - stop
+    - status
+    - never
+    
+- debug:
+    var: sentinel_status
+  tags:
+    - enable
+    - disable
+    - start
+    - stop
+    - status
+    - never
+
+- name: remove SentinelAgent package (RedHat)
+  command: cd ~ ; systemctl stop sentinelone.service ; systemctl disable sentinelone.service ; rm -rf /usr/lib/systemd/system/sentinelone.service ; rm -rf /lib/systemd/system/sentinelone.service ; systemctl daemon-reload ; systemctl reset-failed ; ps aux | grep 's1-\|sentinelone-watchdog' | awk '{print $2}' | xargs kill -9 2> /dev/null ; umount -l /opt/sentinelone/mount ; umount -l /opt/sentinelone/cgroups/memory ; umount -l /opt/sentinelone/rpm_mount ; rm -rf /opt/sentinelone/ ; rm -rf /opt/sentinelone ; userdel -f sentinelone ; rpm -ev --noscripts SentinelAgent 2> /dev/null
+  become_user: root
+  become_method: sudo
+  become: true
+  when: "(ansible_os_family == 'RedHat')"
+  tags:
+    - forceuninstall
+    - never
+
+- name: remove SentinelAgent package (Debian)
+  shell: cd ~ ; systemctl stop sentinelone.service ; systemctl disable sentinelone.service ; rm -rf /usr/lib/systemd/system/sentinelone.service ; rm -rf /lib/systemd/system/sentinelone.service ; systemctl daemon-reload ; systemctl reset-failed ; ps aux | grep 's1-\|sentinelone-watchdog' | awk '{print $2}' | xargs kill -9 2> /dev/null ; umount -l /opt/sentinelone/mount ; umount -l /opt/sentinelone/cgroups/memory ; umount -l /opt/sentinelone/rpm_mount ; rm -rf /opt/sentinelone/ ; rm -rf /opt/sentinelone ; userdel sentinelone ; groupdel sentinelone; rm -rf /var/lib/dpkg/info/sentinelagent.* ; dpkg --purge --force-all sentinelagent
+  become_user: root
+  become_method: sudo
+  become: true
+  when: "(ansible_os_family == 'Debian')"
+  tags:
+    - forceuninstall
+    - never
+

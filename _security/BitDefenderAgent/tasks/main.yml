@@ -1,0 +1,122 @@
+---
+- name: Copy BitDefender package
+  copy:
+    src:  "{{ bitdefenderfile }}"
+    dest: /root/bitdefender.tar
+    owner: root
+    group: root
+    mode: "0744"
+  tags:
+    - install
+
+- name: Creates BitDefender directory
+  file:
+    path: /root/bitdefender1
+    state: directory
+  tags:
+    - install
+
+- name: Untar BitDefender package
+  unarchive:
+    src: /root/bitdefender.tar
+    dest: /root/bitdefender1
+    remote_src: yes
+  tags:
+    - install
+
+- name: prepare BitDefender package
+  ansible.builtin.file:
+    path: /root/bitdefender1/installer
+    mode: '0755'
+  tags:
+    - install
+
+- name: Install BitDefender Agent from a local file
+  shell: /root/bitdefender1/installer
+  args:
+    executable: /bin/bash
+  tags:
+    - install
+
+- name: Delete BitDefender package
+  file:
+    path: /root/bitdefender.tar
+    state: absent
+  tags:
+    - install
+
+- name: Delete BitDefender folder
+  file:
+    path: /root/bitdefender1
+    state: absent
+  tags:
+    - install
+
+#- name: Uninstall BitDefender
+#  shell:
+#    cmd: "./uninstall"
+#    chdir: /opt/bitdefender-security-tools/bin
+#  become_user: root
+#  become_method: sudo
+#  become: true
+#  tags:
+#    - uninstall
+#    - never
+
+- name: Uninstall BitDefender
+  package:
+    name: "bitdefender-security-tools"
+    state: absent
+  tags:
+    - uninstall
+    - never
+
+- name: BitDefender start
+  command: bd start
+  become_user: root
+  become_method: sudo
+  become: true
+  register: bitdefender_status
+  ignore_errors: true
+  tags:
+    - start
+    - never
+    
+- name: BitDefender stop
+  command: bd stop
+  become_user: root
+  become_method: sudo
+  become: true
+  register: bitdefender_status
+  ignore_errors: true
+  tags:
+    - stop
+    - never
+
+- name: BitDefender restart
+  command: bd restart
+  become_user: root
+  become_method: sudo
+  become: true
+  register: bitdefender_status
+  ignore_errors: true
+  tags:
+    - restart
+    - never
+
+- name: checking BitDefender status
+  command: bd status
+  become_user: root
+  become_method: sudo
+  become: true
+  register: bitdefender_status
+  ignore_errors: true
+  tags:
+    - status
+    - never
+    
+- debug:
+    var: bitdefender_status
+  tags:
+    - status
+    - never

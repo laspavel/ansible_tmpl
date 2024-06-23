@@ -1,0 +1,114 @@
+---
+- name: Copy local repo file (OL7)
+  copy:
+    src: local_repos_ol7.repo
+    dest: /etc/yum.repos.d/local_repos_ol7.repo
+    owner: root
+    group: root
+    mode: "0644"
+  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 7)"
+  tags:
+    - always
+
+- name: Copy local repo file (OL8)
+  copy:
+    src: local_repos_ol8.repo
+    dest: /etc/yum.repos.d/local_repos_ol8.repo
+    owner: root
+    group: root
+    mode: "0644"
+  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 8)"
+  tags:
+    - always
+
+- name: check update security parameters
+  set_fact:
+    updateos_security: "true"
+  tags:
+    - security
+    - never
+
+- name: check update bugfix parameters
+  set_fact:
+    updateos_bugfix: "true"
+  tags:
+    - bugfix
+    - never
+
+- name: check update mode parameters
+  set_fact:
+    updateos_bugfix: "false"
+    updateos_security: "false"
+  tags:
+    - update
+    - never
+
+- name: Update OS from local repo (OL8)
+  yum:
+    name: '*'
+    state: latest
+    update_cache: yes
+    security: "{{ updateos_security }}"
+    bugfix: "{{ updateos_bugfix }}"
+    disablerepo: "*"
+    enablerepo: "{{ update_os_localrepo8 }}"
+  register: yum_status_report8
+  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 8)"
+  tags:
+    - bugfix
+    - security
+    - update
+    - never
+
+- name: Update OS from local repo (OL7)
+  yum:
+    name: '*'
+    state: latest
+    update_cache: yes
+    security: "{{ updateos_security }}"
+    bugfix: "{{ updateos_bugfix }}"
+    disablerepo: "*"
+    enablerepo: "{{ update_os_localrepo7 }}"
+  register: yum_status_report7
+  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 7)"
+  tags:
+    - bugfix
+    - security
+    - update
+    - never
+
+- name: Update OS from local repo report
+  debug:
+    msg: "{{ yum_status_report7 | default('') }}{{ yum_status_report8 | default('') }}"
+  tags:
+    - bugfix
+    - security
+    - update
+    - never
+
+- name: Unconditionally reboot the machine
+  reboot:
+    reboot_timeout: 240
+  tags:
+    - reboot
+    - never
+
+- name: Undo last transaction (OL8)
+  command: yum --assumeyes history undo last
+  environment:
+      http_proxy:  "http://proxy-aspo.atbmarket.com:8080"
+      https_proxy: "http://proxy-aspo.atbmarket.com:8080"
+      no_proxy:    ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+  register: yum_undo_report
+  tags:
+    - never
+    - undo
+
+- name: Rollback last transaction report (OL8)
+  debug:
+    msg: "{{ yum_undo_report }}"
+  when: yum_undo_report is defined
+  tags:
+    - never
+    - undo
+

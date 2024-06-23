@@ -1,0 +1,9 @@
+---
+- name: UpdateOS1
+  hosts: "{{ variable_host | default('WAVE') }}"
+  become: true
+  remote_user: root
+  gather_facts: true
+  roles:
+    - role: update_sys
+

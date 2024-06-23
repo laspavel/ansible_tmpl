@@ -1,0 +1,38 @@
+[all:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+
+[WAVE0]
+RPAS-CM-T01 ansible_host=10.1.12.63
+# ASPO-BST-T01 ansible_host=10.0.2.91
+
+[WAVE1]
+ZB-APP-MAIN-T01 ansible_host=10.0.10.99
+ZB-CK-T01 ansible_host=10.0.12.181
+ZB-DB-MAIN-T01 ansible_host=10.0.10.98
+ZB-PRX-MAIN-T01 ansible_host=172.16.74.44
+FOREMAN-T01 ansible_host=10.0.10.121
+ASPO-DSW-T01 ansible_host=10.0.10.47
+ASPO-DSW-T04 ansible_host=10.0.10.48
+ASPO-DSW-T02 ansible_host=10.0.12.43
+ASPO-DSW-T03 ansible_host=10.0.12.44
+ASPO-DSW-T05 ansible_host=10.0.12.45
+ASPO1-K8M-T01 ansible_host=10.0.2.16
+ASPO1-K8M-T02 ansible_host=10.0.2.24
+ASPO1-K8M-T03 ansible_host=10.0.2.67
+ASPO1-K8W-T01 ansible_host=10.0.2.70
+ASPO1-K8W-T02 ansible_host=10.0.2.78
+ASPO1-K8W-T03 ansible_host=10.0.2.79
+ASPO-BST-T01 ansible_host=10.0.2.91
+
+[WAVE1R]
+ASPO-DSW-T02 ansible_host=10.0.12.43
+ASPO-DSW-T03 ansible_host=10.0.12.44
+ASPO-DSW-T05 ansible_host=10.0.12.45
+ASPO1-K8M-T01 ansible_host=10.0.2.16
+ASPO1-K8M-T02 ansible_host=10.0.2.24
+ASPO1-K8M-T03 ansible_host=10.0.2.67
+ASPO1-K8W-T01 ansible_host=10.0.2.70
+ASPO1-K8W-T02 ansible_host=10.0.2.78
+ASPO1-K8W-T03 ansible_host=10.0.2.79
+ASPO-BST-T01 ansible_host=10.0.2.91
+
