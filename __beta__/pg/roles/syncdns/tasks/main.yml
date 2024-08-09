@@ -1,0 +1,43 @@
+- name: install powershell
+  shell: |
+    curl https://packages.microsoft.com/config/rhel/8/prod.repo | sudo tee /etc/yum.repos.d/microsoft.repo
+    yum install -y powershell gssntlmssp
+    pwsh -Command 'Install-Module -Name PSWSMan -Force'
+    pwsh -Command 'Install-WSMan'
+  args:
+    creates: /etc/yum.repos.d/microsoft.repo
+
+- name: Create a scripts directory if it does not exist
+  file:
+    path: '{{ scripts_dir }}'
+    state: directory
+
+- name: Template configuration file to edit_dns.pwsh
+  template:
+    src: edit_dns.pwsh.j2
+    dest: '{{ scripts_dir }}/edit_dns.pwsh'
+    mode: 0744
+
+- name: Template configuration file to sync_clusters_to_dns.sh
+  template:
+    src: sync_clusters_to_dns.sh.j2
+    dest: '{{ scripts_dir }}/sync_clusters_to_dns.sh'
+    mode: 0744
+
+- name: Template configuration file to syncdns.j2
+  template:
+    src: syncdns.j2
+    dest: '{{ scripts_dir }}/syncdns'
+    mode: 0744
+
+- name: Template configuration file to syncdns.service
+  template:
+    src: syncdns.service.j2
+    dest: '/etc/systemd/system/syncdns.service'
+
+- name: enable and start syncdns.service
+  systemd:
+    name: syncdns.service
+    state: started
+    enabled: yes
+    daemon_reload: yes

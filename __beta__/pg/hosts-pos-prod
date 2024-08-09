@@ -1,0 +1,44 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+   proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   project_name=pos-plus
+   smd_share=//example.com/backup/Linux-PL/PSQL_BACKUP
+   ansible_user=root
+   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+   elastic_host=elastic-pos.example.com:443
+   api_key_metricbeat=xxxxxxxxxxxxxxxxxxxx:xxxxxxxxxxxxxxxxxxxxxx
+   api_key_filebeat=xxxxxxxxxxxxxxxxxxxx:xxxxxxxxxxxxxxxxxxxxxxx
+   #need_tape = yes
+   dead_lines_percent = 20
+#pos main
+[pg1]
+ps-db-main-p01  ansible_host=10.0.6.232 ip=10.0.6.232 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' master=true
+ps-db-kyiv-p01  ansible_host=10.1.6.232 ip=10.1.6.232 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[pg1:vars]
+pgpassword=xxxxxxxxxx
+reppassword=xxxxxxxxxx
+server_group = 'pg1'
+ver = 14
+ttl = 180
+cluster_dns = pos-plus-db.example.com
+
+#pos big
+[pg2]
+ps-db-main-p02  ansible_host=10.0.6.233 ip=10.0.6.233 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no' master=true
+ps-db-kyiv-p02  ansible_host=10.1.6.233 ip=10.1.6.233 ansible_user=root ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+
+[pg2:vars]
+pgpassword=xxxxxxxxxxx
+reppassword=xxxxxxxxxx
+server_group = 'pg2'
+ver = 14
+ttl = 180
+cluster_dns = pos-plus-check-stat-db.example.com
+
+
+[etcd]
+ETCD-MAIN-P01 ansible_host=10.0.6.62
+ETCD-RES-P01 ansible_host=10.1.6.62
+RESEND-P01 ansible_host=10.2.0.20 proxy_env=''

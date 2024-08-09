@@ -1,0 +1,63 @@
+- shell: if [ -f /var/log/repack_is_run.status ]; then echo 0 > /var/log/repack_is_run.status; fi
+
+#- name: install pg_repack
+#  yum:
+#    name: pg_repack_{{ ver }}
+#    update_cache: yes
+#    skip_broken: yes
+#    disable_gpg_check: yes
+
+- name: CREATE EXTENSION IF NOT EXISTS pg_repack
+  shell: psql -c 'CREATE EXTENSION IF NOT EXISTS pg_repack;'
+  args:
+    creates: /var/lib/pgsql/{{ ver }}/data/standby.signal
+  become_user: postgres
+  become: yes
+  ignore_errors: yes
+ 
+- name: Copy create_pg_repack_extentions_in_all_databases.sh
+  copy:
+    src: create_pg_repack_extentions_in_all_databases.sh
+    dest: /etc/tools/create_pg_repack_extentions_in_all_databases.sh
+    owner: root
+    group: root
+    mode: '0751'
+    backup: yes
+
+- name: CREATE EXTENSION IF NOT EXISTS pg_repack in all databases
+  shell: /etc/tools/create_pg_repack_extentions_in_all_databases.sh
+
+- name: Copy template pg_repack.sh
+  template:
+    src: pg_repack.sh.j2
+    dest: /etc/tools/pg_repack.sh
+    owner: root
+    group: root
+    mode: '0751'
+
+- name: Copy template pg_repack_tables.sh
+  template:
+    src: pg_repack_tables.sh.j2
+    dest: /etc/tools/pg_repack_tables.sh
+    owner: root
+    group: root
+    mode: '0751'
+
+- name: Creates a cron job for backup in /etc/cron.d for dev
+  cron:
+    name: "create extentions in all databases"
+    minute: "30"
+    hour: "00"
+    user: root
+    job: "/etc/tools/create_pg_repack_extentions_in_all_databases.sh"
+    cron_file: backup
+
+#- name: Creates a cron job for backup in /etc/cron.d for dev
+#  cron:
+#    name: "default pgsql week backup for prod"
+#    minute: "0"
+#    hour: "1"
+#    weekday: "0"
+#    user: root
+#    job: "/etc/tools/backup/pgsql_bin_week.sh > /var/log/backup/log/debug_bin.log 2>&1; /etc/tools/backup/pgsql_dump_folder.sh > /var/log/backup/log/debug_dump_folder.log 2>&1 && /etc/tools/pg_repack.sh --index"
+#    cron_file: backup

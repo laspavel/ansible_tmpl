@@ -1,0 +1,13 @@
+# Module: postgresql
+# Docs: https://www.elastic.co/guide/en/beats/metricbeat/7.9/metricbeat-module-postgresql.html
+
+- module: postgresql
+  metricsets:
+    - database
+    - bgwriter
+    - activity
+    - statement
+  period: {{ period }}
+  hosts: ["postgres://localhost:5432?sslmode=disable"]
+  username: postgres
+  password: {{ pgpassword }}

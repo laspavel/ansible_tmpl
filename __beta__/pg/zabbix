@@ -1,0 +1,20 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+   proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   project_name=zabbix
+#   smd_share=//example.com/backup/Linux-PL/PSQL_BACKUP
+   ansible_user=root
+   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+   #need_tape = yes
+
+#pos main
+[zb-db-p01]
+zb-db-main-p01  ansible_host=zb-db-main-p01
+zb-db-kyiv-p01  ansible_host=zb-db-kyiv-p01
+
+[zb-db-p01:vars]
+#pgpassword=xxxxxxxxxxx
+#reppassword=xxxxxxxxxx
+server_group = 'zb-db-p01'
+ver = 13

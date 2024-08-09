@@ -1,0 +1,32 @@
+{% if project_name is defined %}project_name={{project_name}}{%else%}#project_name=name_for_backups_dir{%endif%}
+
+need_GB={{ need_GB }}
+min_backup_size_MB={{ min_backup_size_MB }}
+timeout={{ timeout }}
+long_operations_timeout={{ long_operations_timeout }}
+backups_dir={{ backups_dir }}
+#Для простой ротации
+days_for_storage={{ days_for_storage }}
+#Для сложной ротации
+days_for_day_backup_storage={{ days_for_day_backup_storage }}
+days_for_week_backup_storage={{ days_for_week_backup_storage }}
+days_for_wal_archive_storage={{ days_for_wal_archive_storage }}
+days_for_wal_archive_backup_storage={{  days_for_wal_archive_backup_storage  }}
+
+test_file_prefix={{ test_file_prefix }}
+status_dir={{ status_dir }}
+log_dir={{ log_dir }}
+wal_archive_local_dir={{ wal_archive_local_dir }}
+
+
+#for postgres
+POSTGRES_USER={{ POSTGRES_USER }}
+POSTGRES_PASSWORD={{ pgpassword }}
+
+#for tar dirs
+#dirs_for_tar=(/tmp /root)
+
+#for dumping mysql
+#excluded_db=(information_schema performance_schema)
+#included_db=(db_for_backup1 db_for_backup2)
+{% if need_tape is defined and need_tape == 'yes' %}need_tape=yes{%else%}#need_tape=yes{%endif%}

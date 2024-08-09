@@ -1,0 +1,16 @@
+---
+- name: MyPlaybook
+  hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/main.yml
+  roles:
+#    - role: base
+#    - role: ca-certificates
+    - role: add_users
+    - role: sysctl
+    - role: docker
+    - role: docker_minio
+  environment: "{{ proxy_env }}"

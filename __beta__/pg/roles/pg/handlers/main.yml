@@ -1,0 +1,8 @@
+- name: restart pgsql 
+  systemd:
+    state: restarted
+    daemon_reload: yes
+    name: postgresql-{{ ver }}
+
+- name: reload config
+  shell: sudo -u postgres psql -c 'select pg_reload_conf();'

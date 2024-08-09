@@ -1,0 +1,44 @@
+[all:vars]
+   #for_backup
+   project_name=store-plus
+   smd_share=//atbmarket.com/backup/Linux-PL/PSQL_BACKUP
+   ansible_user=root
+   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+   elastic_host=elastic.store-plus.atbmarket.com:443
+   api_key_metricbeat=N2LuP40BF_2GbzH1x0yT:iy24kqgSQxSmLg-2NQWcjA
+   api_key_filebeat=uQntP40BTxq6Oujls1zN:b7EKbVBWQ_2qfF_4BcM2sQ
+   proxy_env={"http_proxy" : "http://proxy-aspo.atbmarket.com:8080", "https_proxy" : "http://proxy-aspo.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   need_tape = yes
+
+#reporting
+[sh-db-rep]
+sh-db-rep-p01a  ansible_host=10.0.7.51
+sh-db-rep-p01b  ansible_host=10.1.7.51
+
+[sh-db-rep:vars]
+pgpassword=pgpass
+reppassword=reppas
+server_group = 'sh-db-rep'
+ver = 14
+psql_full_version = 14.4
+dns_name = reporting-db.store-plus.atbmarket.com
+ttl = 180
+
+#tov
+[sh-db-tov]
+sh-db-tov-p01a  ansible_host=10.0.7.52
+sh-db-tov-p01b  ansible_host=10.1.7.52
+
+[sh-db-tov:vars]
+pgpassword=pgpass
+reppassword=reppas
+server_group = 'sh-db-tov'
+ver = 14
+psql_full_version = 14.4
+dns_name = productaccounting-db.store-plus.atbmarket.com
+ttl = 180
+
+[etcd]
+ETCD-MAIN-P01 ansible_host=10.0.6.62
+ETCD-RES-P01 ansible_host=10.1.6.62
+RESEND-P01 ansible_host=10.2.0.20 proxy_env=''

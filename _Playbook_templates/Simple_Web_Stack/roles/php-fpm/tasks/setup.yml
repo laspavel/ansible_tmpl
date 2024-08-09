@@ -1,0 +1,100 @@
+---
+- name: install php-fpm and its deps
+  yum: name={{item}} state=present
+  with_items:
+    - php 
+    - php-cli
+    - php-common
+    - php-curl
+    - php-fpm
+    - php-gd
+    - php-intl
+    - php-json
+    - php-mbstring
+    - php-memcached
+    - php-mcrypt
+    - php-mysql
+    - php-opcache
+    - php-readline
+    - php-mysqlnd
+    - php-xml
+    - php-zip
+    - php-pdo
+    - php-bcmath 
+    - php-imap
+    - php-imagick
+    - php-xmlrpc
+    - php-redis
+    - php-apcu
+    - php-tokenizer
+    - php-sockets
+    - php-posix
+    - php-iconv
+    - php-ftp
+    - php-exif
+    - php-xmlreader
+    - php-dom
+#    - phpmyadmin
+
+- name: backup default php configuration
+  shell: /bin/cp /etc/php.ini /etc/php.default.ini creates=/etc/php.default.ini
+
+- name: display php errors when not in production
+  ini_file: dest=/etc/php.ini
+            section=PHP
+            option=display_errors
+            value=On
+  when: env is defined and env != "production"
+  notify:
+  - restart php-fpm
+
+- name: do not show php errors when in production
+  ini_file: dest=/etc/php.ini
+            section=PHP
+            option=display_errors
+            value=Off
+  when: env is defined and env == "production"
+  notify:
+  - restart php-fpm
+
+- name: backup default php-fpm configuration
+  shell: /bin/cp /etc/php-fpm.d/www.conf /etc/php-fpm.d/www.conf.default creates=/etc/php-fpm.d/www.conf.default
+
+- name: change php-fpm to listen on socket
+  ini_file: dest=/etc/php-fpm.d/www.conf
+            section=www
+            option=listen
+            value=/var/run/php-fpm/php-fpm.sock
+  notify:
+  - restart php-fpm
+
+
+- name: php-fpm listen mode should always be 0666
+  ini_file: dest=/etc/php-fpm.d/www.conf
+            section=www
+            option=listen.mode
+            value=0666
+  notify:
+  - restart php-fpm
+
+- name: change php-fpm user
+  ini_file: dest=/etc/php-fpm.d/www.conf
+            section=www
+            option=user
+            value=nginx
+  notify:
+  - restart php-fpm
+
+- name: change php-fpm group
+  ini_file: dest=/etc/php-fpm.d/www.conf
+            section=www
+            option=group
+            value=nginx
+  notify:
+  - restart php-fpm
+
+- name: start php-fpm
+  service: 
+    name: php-fpm
+    state: started
+    enabled: yes

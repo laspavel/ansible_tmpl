@@ -1,0 +1,3 @@
+pgpassword: postgres
+reppass: reppas
+ttl: 30

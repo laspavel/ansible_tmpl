@@ -1,0 +1,14 @@
+[Unit]
+Description=confd
+After=network.target
+
+[Service]
+User=root
+Type=simple
+ExecStart=/usr/bin/nohup confd -prefix=/service/{{ server_group }} -backend etcd {% for host in groups['etcd'] %} -node http://{{ hostvars[host]['ansible_host'] }}:2379{% if not loop.last %} {% endif %}{% endfor %} -interval=10
+Restart=always
+RestartSec=10s
+LimitNOFILE=40000
+
+[Install]
+WantedBy=multi-user.target

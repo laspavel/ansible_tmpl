@@ -1,0 +1,14 @@
+#- name: test repo
+#  shell: yum makecache -y
+#  register: output
+#  failed_when: false
+#  changed_when: '"pgdg-common" in output["stderr"] and " repomd.xml GPG signature verification error: Bad GPG signature" in output["stderr"]'
+ 
+- name: fix repo
+  shell: |
+    dnf erase -y `rpm -qa | grep pgdg`
+    dnf --disablerepo=* -y install https://download.postgresql.org/pub/repos/yum/reporpms/EL-{{ (ansible_distribution_version | splitext)[0] }}-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+    dnf clean all
+    dnf makecache -y
+ # when: output.changed
+ # register: output2

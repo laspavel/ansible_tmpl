@@ -1,0 +1,61 @@
+#!/bin/bash
+dead_lines_percent={{ dead_lines_percent }}
+ver={{ ver }}
+max_storage_usage="80"
+log=/var/log/pg_repack_tables.log
+verb_log=/var/log/pg_repack_tables_verb.log
+repack_is_run=/var/log/repack_tables_is_run.status
+repack_result=/var/log/repack_tables_result.status
+run_flag=/var/run/repack_table
+exit_code=0
+cur_path=`pwd`
+
+if [ -f /var/lib/pgsql/$ver/data/standby.signal ]; then exit 0; fi
+mount_point=`stat -c %m "/var/lib/pgsql/$ver/data/"`
+storage_usage=`df -P "$mount_point" | grep  '/'  |awk '{print $5}'| awk -F '%' '{print $1}'`
+if [ "$storage_usage" -gt "$max_storage_usage" ]; then echo "no free space; exit" >> $log; exit 1; fi
+inactive_slots=`sudo -u postgres psql -qAtX $1 -c "SELECT count(*) FROM pg_replication_slots where active = 'f'"`
+if [ "$inactive_slots" -ne "0" ]; then echo "bad slots, exit" >> $log; exit 1; fi
+repack_proces=`ps aux |grep repack |grep -v grep |wc -l`
+if [ "$repack_proces" -eq "2" ]; then echo "$run_flag file exist, but proces not run, removing $run_flag ..."; rm -f $run_flag; else echo "go"; fi
+if [ -f $run_flag ]; then echo "repack_table is run now, exit" >> $log; exit 1; else touch $run_flag; fi
+cd /tmp/
+sudo -u postgres psql -c "select pg_terminate_backend(pid) from pg_stat_activity where application_name LIKE 'pgAdmin%' and pid <> pg_backend_pid();"
+sudo -u postgres psql -c "select pg_terminate_backend(pid) from pg_stat_activity where application_name LIKE 'DataGrip%' and pid <> pg_backend_pid();"
+echo "1" >> $repack_is_run
+echo "`date` repack started" >> $log
+df -h |grep '/var/lib/pgsql' >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/pg_wal/  >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/base/ >> $log
+date > $verb_log
+
+dblist=`su - postgres  -c 'psql -A -q -t -c "select datname from pg_database"'`
+for db in $dblist; do
+  if [[ "$db" == "template0" ]] || [[ "$db" == "template1" ]]; then continue; fi
+  if sudo -u postgres psql -d $db -t -c "SELECT routine_schema As schema_name, routine_name As procedure_name FROM information_schema.routines WHERE routine_type = 'FUNCTION' and routine_name like '%repack_getlist%';" |grep repack_getlist > /dev/null 2>&1; then
+    echo "repack $db ..."
+    for table in `sudo -u postgres psql -t -d "$db" -c  "SELECT repack.repack_getlist($dead_lines_percent);"`; do
+      echo "repack table $table"
+      sudo -u postgres /usr/pgsql-$ver/bin/pg_repack -d "$db" -x -e -t $table >> $verb_log 2>&1
+      exit_code="0"; for code in "${PIPESTATUS[@]}"; do if [ "$code" -ne "0" ]; then exit_code="$code"; fi; done
+      sudo -u postgres psql -d "$db" -c "ANALYZE $table" >> $verb_log 2>&1
+      exit_code="0"; for code in "${PIPESTATUS[@]}"; do if [ "$code" -ne "0" ]; then exit_code="$code"; fi; done
+    done
+  fi
+done
+
+if [ "$exit_code" -ne "0" ]; then
+  echo "`date` repack stop with error $exit_code" >> $log
+  echo "1" >> $repack_result
+else
+  echo "`date` repack complete" >> $log
+  echo "0" >> $repack_result
+fi
+
+df -h |grep '/var/lib/pgsql' >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/pg_wal/  >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/base/ >> $log
+echo "" >> $log
+echo "0" > $repack_is_run
+rm -f $run_flag
+cd $cur_path

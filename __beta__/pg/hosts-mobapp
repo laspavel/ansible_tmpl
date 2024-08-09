@@ -1,0 +1,33 @@
+[all:vars]
+  project_name=mobapp
+  proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+  #need_tape = yes
+
+[pg-cms]
+mobapp-cmsdb-01         ansible_host=10.0.7.37 master=true
+mobapp-cmsdb-02         ansible_host=10.1.7.37
+
+[pg-cms:vars]
+pgpassword=xxxxxxxxxx
+reppassword=xxxxxxxxxx
+ver = 14
+
+[pg-profile]
+mobapp-profdb-01        ansible_host=10.0.7.33  master=true
+mobapp-profdb-02        ansible_host=10.1.7.33
+
+[pg-profile:vars]
+pgpassword=xxxxxxxxxx
+reppassword=xxxxxxxxxx
+ver = 14
+
+[pg-registration]
+mobapp-regdb-01         ansible_host=10.0.7.31  master=true
+mobapp-regdb-02         ansible_host=10.1.7.31
+
+[pg-registration:vars]
+pgpassword=xxxxxxxxxx
+reppassword=xxxxxxxxxxx
+ver = 14

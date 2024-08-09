@@ -1,0 +1,6 @@
+#!/bin/bash
+while true
+do
+  timeout 30 {{ scripts_dir }}/sync_clusters_to_dns.sh
+  sleep 30
+done

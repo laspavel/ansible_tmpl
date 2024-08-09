@@ -1,0 +1,29 @@
+[all:vars]
+  proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  project_name=pos-plus
+  smb_share=//example.com/backup/LINUX__IR4635/PSQL_BACKUP
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+  elastic_host=elastic-dev.example.com:443
+  #need_tape = yes
+
+# POS+ dev
+[ps-db-d01]
+ps-db-main-d01    ansible_host=10.0.9.102      ip=10.0.9.102 master=true
+
+[ps-db-d01:vars]
+pgpassword=xxxxxxxxx
+server_group = 'ps-db-d01'
+ver = 14
+
+#pos+ load test
+[ps-db-loadtst]
+ps-db-loadtst-t01  ansible_host=10.1.12.20  master=true
+ps-db-loadtst-t02  ansible_host=10.1.12.26
+
+[ps-db-loadtst:vars]
+server_group = 'ps-db-loadtst'
+ver = 14
+pgpassword=xxxxxxxxxx
+reppassword=xxxxxxxxxx
+

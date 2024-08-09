@@ -1,0 +1,8 @@
+---
+git_email: user@example.com
+work_dir: "/home/dockuser"
+work_user: "dockuser"
+passwd_user: "xxxxxxxxxxxxxx"
+work_groups:
+  - "{{ work_user }}"
+# create_id_rsa: true

@@ -1,0 +1,60 @@
+- name: install pgbouncer
+  yum:
+    name: pgbouncer
+  environment: "{{ proxy_env }}"
+
+- name: Open ports for pgsql
+  firewalld:
+    port: "6432/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: disable syslog mesqges
+  lineinfile:
+    path: /usr/lib/systemd/system/pgbouncer.service
+    regexp: 'StandardOutput'
+    line: StandardOutput=null
+
+- name: Enable end restart pgbouncer service
+  systemd:
+    name: pgbouncer
+    state: started
+    enabled: yes
+    daemon_reload: true
+
+- name: Template configuration file to pgbouncer.ini
+  template:
+    src: pgbouncer.ini.j2
+    dest: '/etc/pgbouncer/pgbouncer.ini'
+
+- name: Enable end restart pgbouncer service
+  systemd:
+    name: pgbouncer
+    state: restarted
+    daemon_reload: yes
+    enabled: yes
+
+
+- name: Copy load_users_from_postgres.sh
+  copy:
+    src: load_users_from_postgres.sh
+    dest: /etc/tools/load_users_from_postgres.sh
+    owner: root
+    group: root
+    mode: '0751'
+    backup: yes
+
+- name: Creates a cron job for load_users_from_postgres.sh in /etc/cron.d 
+  cron:
+    name: "load users from postgres"
+    minute: "00"
+    hour: "00"
+    user: root
+    job: "/etc/tools/load_users_from_postgres.sh"
+    cron_file: backup
+
+- name: load users
+  shell: /etc/tools/load_users_from_postgres.sh
+
+

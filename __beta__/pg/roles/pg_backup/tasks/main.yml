@@ -1,0 +1,114 @@
+#- name: clean backup task and files
+#  shell: sed -i s/"7 root \/etc\/tools\/backup"/"0 root \/etc\/tools\/backup"/g /etc/cron.d/backup
+#- name: clean backup task and files
+#  shell: sed -i s/"0-6 root \/etc\/tools\/backup"/"1-6 root \/etc\/tools\/backup"/g /etc/cron.d/backup
+#- name: clean backup task and files
+#  shell: sed -i s/"7 root \/etc\/tools\/backup\/pgsql_bin_day.sh"/"7 root \/etc\/tools\/backup\/pgsql_bin_week.sh"/g /etc/cron.d/backup
+
+#- meta: end_play
+
+- name: Create a scripts directory if it does not exist
+  file:
+    path: '{{ scripts_dir }}'
+    state: directory
+    mode: '0775'
+  register: first_install
+  tags: scripts
+
+- name: create scripts
+  copy:
+    src: '{{ item }}'
+    dest: /{{ scripts_dir }}/{{ item | basename }}
+    mode: '0755'
+  with_fileglob:
+    - files/scripts/*
+  tags: scripts
+
+- name: create config
+  template:
+    src: 'backup.conf.j2'
+    dest: /{{ scripts_dir }}/backup.conf
+    mode: '0640'
+    force: no
+  tags: scripts
+
+
+- name: end_play if not first install
+  meta: end_play
+  when: not first_install['changed']
+
+- name: install rsync
+  yum:
+    name: rsync
+    update_cache: yes
+    skip_broken: yes
+  environment: "{{ proxy_env }}"
+
+- name: Template configuration file for backup share
+  template:
+    src: '.backup_credentials.j2'
+    dest: '/root/.smb_{{ smb_share | basename }}'
+    mode: 600
+
+- name: install cifs-utils
+  yum:
+    name: cifs-utils
+    update_cache: yes
+    skip_broken: yes
+  environment: "{{ proxy_env }}"
+  ignore_errors: true
+  tags: never
+
+- name: "mount backup share"
+  mount:
+    state: "mounted"
+    fstype: "cifs"
+    name: "{{ backups_dir }}"
+    src: "{{ smb_share }}"
+    opts: "credentials=/root/.smb_{{ smb_share | basename }},file_mode=0640,dir_mode=0750,gid=zabbix,uid=zabbix,vers=3.0,cache=loose,noperm"
+
+- name: Creates a day cron job for backup in /etc/cron.d for prod
+  cron:
+    name: "default pgsql day backup for prod"
+    minute: "{{ backup_min }}"
+    hour: "{{ backup_hour }}"
+    weekday: "0-6"
+    user: root
+    job: "{{ scripts_dir }}/pgsql_bin_day.sh > /var/log/backup/log/debug_bin.log 2>&1; {{ scripts_dir }}/pgsql_dump_folder.sh > /var/log/backup/log/debug_dump_folder.log 2>&1"
+    cron_file: backup
+  when: not (inventory_hostname | regex_search("-d[0-9]") or inventory_hostname | regex_search("-t[0-9]"))
+
+- name: Creates a week cron job for backup in /etc/cron.d for prod
+  cron:
+    name: "default pgsql week backup for prod"
+    minute: "{{ backup_min }}"
+    hour: "{{ backup_hour }}"
+    weekday: "7"
+    user: root
+    job: "{{ scripts_dir }}/pgsql_bin_day.sh > /var/log/backup/log/debug_bin.log 2>&1; {{ scripts_dir }}/pgsql_dump_folder.sh > /var/log/backup/log/debug_dump_folder.log 2>&1  && /etc/tools/pg_repack.sh"
+    cron_file: backup
+  when: not (inventory_hostname | regex_search("-d[0-9]") or inventory_hostname | regex_search("-t[0-9]"))
+
+- name: Creates a cron job for wal archive backup in /etc/cron.d
+  cron:
+    name: "default pgsql wal archive backup for prod"
+    minute: "*/15"
+    user: root
+    job: "{{ scripts_dir }}/pgsql_backup_wal_archive.sh"
+    cron_file: backup
+
+- name: Creates a cron job for backup in /etc/cron.d for dev
+  cron:
+    name: "default pgsql backup for dev"
+    minute: "{{ backup_min }}"
+    hour: "{{ backup_hour }}"
+    user: root
+    job: "{{ scripts_dir }}/pgsql_dump_folder.sh > /var/log/backup/log/debug_dump_folder.log 2>&1"
+    cron_file: backup
+  when: inventory_hostname | regex_search("-d[0-9]") or inventory_hostname | regex_search("-t[0-9]")
+
+- name: clean backup task and files
+  shell: rm -rf /etc/tools/backup; rm -f /etc/cron.d/backup;  mkdir /var/log/backup/log
+  tags: 
+  - never
+  - clean 

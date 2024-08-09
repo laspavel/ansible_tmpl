@@ -1,0 +1,32 @@
+- name: Template configuration file to /etc/tools/pg_log_monitor.sh
+  template:
+    src: pg_log_monitor.sh.j2
+    dest: '/etc/tools/pg_log_monitor.sh'
+    mode: 0754
+
+- name: Template configuration file to etcd.service
+  template:
+    src: pg_log_monitor.service.j2
+    dest: '/etc/systemd/system/pg_log_monitor.service'
+
+- name: Create a etcd directory if it does not exist
+  file:
+    path: /run/pg_log_monitor/
+    state: directory
+    mode: 0755
+
+- name: start pg_log_monitor service
+  systemd:
+    name: pg_log_monitor.service
+    state: started
+    enabled: yes
+    daemon_reload: yes
+
+- name: Creates a day cron job for restart service
+  cron:
+    name: "restart pg_log_monitor.service in new day"
+    minute: "00"
+    hour: "00"
+    user: root
+    job: "systemctl restart pg_log_monitor.service"
+    cron_file: restartpg_log_monitor

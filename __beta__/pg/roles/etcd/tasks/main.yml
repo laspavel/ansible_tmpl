@@ -1,0 +1,70 @@
+---
+- name: install unzip
+  yum:
+    name:
+      - unzip
+      - tar
+
+- name: Download etc binary from Github
+  unarchive:
+    src: "{{ etcd_url }}"
+    dest: "/opt/"
+    mode: 0777
+    remote_src: yes
+
+- name: find files
+  find:
+    paths: /opt/
+    recurse: yes
+    patterns: 'etcd*'
+  register: files_to_copy
+
+- copy:
+    src: "{{ item.path }}"
+    dest: "/usr/local/bin/"
+    owner: root
+    mode: 0751
+    remote_src: yes
+  with_items: "{{ files_to_copy.files }}"
+
+- name: Create etc group
+  group:
+    name: etcd
+    state: present
+
+- name: Create etcd user
+  user:
+    name: etcd
+    group: etcd
+    state: present
+    createhome: yes
+
+- name: Create a etcd directory if it does not exist
+  file:
+    path: /var/lib/etcd/
+    state: directory
+    owner: etcd
+    group: etcd
+    mode: 0775
+
+- name: Template configuration file to etcd.service
+  template:
+    src: etcd.service.j2
+    dest: '/etc/systemd/system/etcd.service'
+
+- name: Open ports for etcd
+  firewalld:
+    port: "{{ item }}/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+  with_items:
+    - 2379
+    - 2380
+
+- name: start etcd service
+  systemd:
+    state: restarted
+    enabled: yes
+    daemon_reload: yes
+    name: etcd

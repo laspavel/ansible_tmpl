@@ -1,0 +1,12 @@
+[Unit]
+Description=monitoring for log postgresql
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/etc/tools/pg_log_monitor.sh
+Restart=always
+RestartSec=60s
+
+[Install]
+WantedBy=multi-user.target

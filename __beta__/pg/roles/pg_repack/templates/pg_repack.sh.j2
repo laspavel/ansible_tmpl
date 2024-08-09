@@ -1,0 +1,83 @@
+#!/bin/bash
+ver={{ ver }}
+cur_path=`pwd`
+cd /tmp/
+if [ -z $1 ]; then echo "usage: pg_repack.sh --full (for full repack);  pg_repack.sh --index (for rebuild index in all databases) " ; exit 1; fi
+max_storage_usage="80"
+log=/var/log/pg_repack.log
+verb_log=/var/log/pg_repack_verb.log
+repack_is_run=/var/log/repack_is_run.status
+repack_result=/var/log/repack_result.status
+run_flag=/var/run/repack
+
+if [ -f /var/lib/pgsql/$ver/data/standby.signal ]; then exit 0; fi
+mount_point=`stat -c %m "/var/lib/pgsql/$ver/data/"`
+storage_usage=`df -P "$mount_point" | grep  '/'  |awk '{print $5}'| awk -F '%' '{print $1}' | tail -1`
+if [ "$storage_usage" -gt "$max_storage_usage" ]; then echo "no free space; exit" >> $log; exit 1; fi
+inactive_slots=`sudo -u postgres psql -qAtX -c "SELECT count(*) FROM pg_replication_slots where active = 'f'"`
+if [ "$inactive_slots" -ne "0" ]; then echo "bad slots, exit" >> $log; exit 1; fi
+repack_proces=`ps aux |grep repack |grep -v grep |wc -l`
+if [ "$repack_proces" -eq "2" ]; then echo "$run_flag file exist, but proces not run, removing $run_flag ..."; rm -f $run_flag; else echo "go"; fi
+if [ -f $run_flag ]; then echo "repack_table is run now, exit" >> $log; exit 1; else touch $run_flag; fi
+echo "1" >> $repack_is_run
+echo "`date` repack started" >> $log
+echo "" > $verb_log
+df -h |grep '/var/lib/pgsql' >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/pg_wal/  >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/base/ >> $log
+if [[ $1 == "--full" ]]; then
+  sudo -u postgres psql -c "select pg_terminate_backend(pid) from pg_stat_activity where application_name LIKE 'pgAdmin%' and pid <> pg_backend_pid();"
+  sudo -u postgres psql -c "select pg_terminate_backend(pid) from pg_stat_activity where application_name LIKE 'DataGrip%' and pid <> pg_backend_pid();"
+  echo "full repack ... "
+  sudo -u postgres /usr/pgsql-$ver/bin/pg_repack -a -n -e > $verb_log 2>&1
+  exit_code="0"; for code in "${PIPESTATUS[@]}"; do if [ "$code" -ne "0" ]; then exit_code="$code"; fi; done
+fi
+if [[ $1 == "--index" ]]; then
+  sudo -u postgres psql -c "select pg_terminate_backend(pid) from pg_stat_activity where application_name LIKE 'pgAdmin%' and pid <> pg_backend_pid();"
+  sudo -u postgres psql -c "select pg_terminate_backend(pid) from pg_stat_activity where application_name LIKE 'DataGrip%' and pid <> pg_backend_pid();"
+  dblist=`su - postgres  -c 'psql -A -q -t -c "select datname from pg_database"'`
+  for db in $dblist; do
+    if [[ $db == "template0" ]] || [[ $db == "template1" ]] || [[ $db == "postgres" ]]; then continue; fi
+    echo "repack database $db ... "
+    table_list=`sudo -u postgres psql -t -d $db -c '\dt' |awk -F '|' '{print $2}' |awk '{print $1}' |grep .`
+    for table in $table_list; do
+      echo "  repack table $table ... "
+      sudo -u postgres /usr/pgsql-$ver/bin/pg_repack  -d "$db" -t $table -x -e >> $verb_log 2>&1
+      echo "  analyze table $table in database $db ..."
+      sudo -u postgres psql -d "$db" -c "ANALYZE $table" >> $verb_log 2>&1
+      exit_code="0"; for code in "${PIPESTATUS[@]}"; do if [ "$code" -ne "0" ]; then exit_code="$code"; fi; done
+    done
+  done
+fi
+if [[ $1 == "--index-no-kill" ]]; then
+  dblist=`su - postgres  -c 'psql -A -q -t -c "select datname from pg_database"'`
+  for db in $dblist; do
+    if [[ $db == "template0" ]] || [[ $db == "template1" ]] || [[ $db == "postgres" ]]; then continue; fi
+    echo "repack database $db ... "
+    table_list=`sudo -u postgres psql -t -d $db -c '\dt' |awk -F '|' '{print $2}' |awk '{print $1}' |grep .`
+    for table in $table_list; do
+      echo "  repack table $table ... "
+      sudo -u postgres /usr/pgsql-$ver/bin/pg_repack  -d "$db" -t $table -x -e >> $verb_log 2>&1
+      echo "  analyze table $table in database $db ..."
+      sudo -u postgres psql -d "$db" -c "ANALYZE $table" >> $verb_log 2>&1
+      exit_code="0"; for code in "${PIPESTATUS[@]}"; do if [ "$code" -ne "0" ]; then exit_code="$code"; fi; done
+    done
+  done
+fi
+if [ "$exit_code" -ne "0" ]; then
+  echo "`date` repack stop with error $exit_code" >> $log
+  echo "1" >> $repack_result
+else
+  echo "`date` repack complete" >> $log
+  echo "0" >> $repack_result
+fi
+df -h |grep '/var/lib/pgsql' >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/pg_wal/  >> $log
+du -h -d 0 /var/lib/pgsql/$ver/data/base/ >> $log
+echo "" >> $log
+echo "0" > $repack_is_run
+cd $cur_path
+#for zabbix
+#UserParameter=pg_repack.is_run[*],cat /var/log/repack_is_run.status
+#UserParameter=pg_repack.status[*],cat /var/log/repack_result.status
+rm -f $run_flag

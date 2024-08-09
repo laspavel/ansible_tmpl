@@ -1,0 +1,21 @@
+- hosts:
+    - etcd
+  remote_user:
+    root
+  roles:
+    - temp_proxy
+    - etcd
+  environment: "{{ proxy_env }}"
+
+
+- hosts:
+    - ETCD-MAIN-P01
+    - ETCD-RES-P01
+  remote_user:
+    root
+  roles:
+    - temp_proxy
+    - syncdns
+  environment: "{{ proxy_env }}"
+
+

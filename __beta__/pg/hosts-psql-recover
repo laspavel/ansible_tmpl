@@ -1,0 +1,18 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+#  smb_share=//storeoncekv/Linux_IR4635/PSQL_BACKUP
+  proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+  #need_tape = yes
+
+
+[psql-recover-t01]
+psql-recover-t01  ansible_host=psql-recover-t01
+
+[psql-recover-t01:vars]
+pgpassword=xxxxxxxxx
+reppassword=xxxxxxxx
+server_group = 'psql-recover-t01'
+ver = 14

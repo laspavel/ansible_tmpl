@@ -1,0 +1,11 @@
+php_version: 7.3
+mysql_root_password: xxxxxxxx
+mysql_databases:
+   - name: polr
+     collation: utf8_general_ci
+     encoding: utf8
+mysql_users:
+   - name: polr
+     host: "localhost"
+     password: xxxxxxxxxxxxxxxx
+     priv: polr.*:ALL

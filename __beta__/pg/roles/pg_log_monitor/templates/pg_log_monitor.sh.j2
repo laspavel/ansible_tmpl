@@ -1,0 +1,20 @@
+#!/bin/bash
+ver={{ ver }}
+status_dir=/run/pg_log_monitor
+mkdir -p $status_dir
+IFS=$'\n'
+start_time=`date +%s.%N`
+log=/var/lib/pgsql/$ver/data/log/postgresql-$(date +'%Y-%m-%d').csv
+slow=0; slow_file=$status_dir/pg_slow; if ! test -f $slow_file; then echo $slow > $slow_file; fi
+errors=0; error_file=$status_dir/pg_error; if ! test -f $error_file; then echo $error > $error_file; fi
+warnings=0; warnings_file=$status_dir/pg_warnings; if ! test -f $warnings_file; then echo $warnings > $warnings_file; fi
+fatal=0; fatal_file=$status_dir/pg_fatal; if ! test -f $fatal_file; then echo $fatal > $fatal_file; fi
+
+tail -f $log |
+while read line; do
+  if echo "$line" | grep  'ERROR';  then errors=$((errors+1)); echo $error > $error_file; fi
+  if echo "$line" | grep  'WARNING'; then warnings=$((warnings+1)); echo $warnings > $warnings_file; fi
+  if echo "$line" | grep  'FATAL'; then fatal=$((fatal+1)); echo $fatal > $fatal_file; fi
+  if echo "$line" | grep -q  'duration:' ; then slow=$((slow+1)); echo $slow > $slow_file; fi
+done
+
