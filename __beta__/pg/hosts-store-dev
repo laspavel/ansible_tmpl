@@ -1,0 +1,48 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+  project_name=store-plus
+  smb_share=//storeoncekv/Linux_IR4635/PSQL_BACKUP
+  elastic_host=elastic-dev.example.com:443
+  proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+  #need_tape = yes
+
+
+#for kafka-connect
+[pg-kafka-connect]
+sh-db-main-d02    ansible_host=10.0.9.47       ip=10.0.9.47 master=true
+
+[pg-kafka-connect:vars]
+ver=12
+pgpassword=xxxxxxxxxx
+reppassword=xxxxxxxxxx
+
+#load_test
+[pg-for-load-test]
+sh-db-main-d04    ansible_host=10.0.9.92       ip=10.0.9.92 master=true
+
+[pg-for-load-test:vars]
+pgpassword=xxxxxxxxxx
+server_group = 'pg-for-load-test'
+ver = 14
+
+# Store+ dev
+[sh-db-d05]
+sh-db-main-d05    ansible_host=10.0.9.96       ip=10.0.9.96  master=true
+sh-db-res-d05    ansible_host=10.0.9.61       ip=10.0.9.61
+
+[sh-db-d05:vars]
+pgpassword=xxxxxxxxxx
+server_group = 'sh-db-d05'
+ver = 14
+
+# for ABD
+[tz-psql-recover]
+tz-psql-recover  ansible_host=tz-psql-recover    ip=10.0.12.161
+
+[tz-psql-recover:vars]
+pgpassword=xxxxxxxxxx
+server_group = 'tz-psql-recover'
+ver = 14

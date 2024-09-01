@@ -1,0 +1,7 @@
+- name: create scripts
+  template:
+    src: '{{ item }}'
+    dest: /etc/tools/{{ item | basename | regex_replace('\.j2','') }}
+    mode: '0755'
+  with_fileglob:
+    - templates/*.j2

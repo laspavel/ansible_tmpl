@@ -1,0 +1,37 @@
+- name: install filebeat-8.5.1
+  yum:
+    name: filebeat-8.5.1
+  ignore_errors: true
+  environment: "{{ proxy_env }}"
+
+- name: Creates log directory
+  file:
+    path: /var/log/filebeat/
+    state: directory
+
+- name: Template configuration file to postgresql.yml
+  template:
+    src: '{{ project_name }}/postgresql.yml.j2'
+    dest: '/etc/filebeat/modules.d/postgresql.yml'
+  notify:
+    - restart filebeat
+
+- name: Template configuration file to filebeat.yml
+  template:
+    src: '{{ project_name }}/filebeat.yml.j2'
+    dest: '/etc/filebeat/filebeat.yml'
+  notify:
+    - restart filebeat
+
+- name: Configuration ILM Policy - ilm-policy-pg.json
+  template:
+    src: '{{ project_name }}/ilm-policy-pg.json.j2'
+    dest: '/etc/filebeat/ilm-policy-pg.json'
+  notify:
+    - restart filebeat
+
+- name: enable and start filebeat.service
+  systemd:
+    name: filebeat
+    state: started
+    enabled: yes

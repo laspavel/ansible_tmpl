@@ -1,0 +1,29 @@
+---
+- hosts: all:!etcd
+  remote_user: root
+  roles:
+#    - temp_proxy
+#    - fix_repo
+#    - pg
+#    - pgbouncer
+#    - confd
+#    - patroni
+#    - pg_filebeat
+#    - pg_metricbeat
+#    - pgbadger
+#    - pg_backup
+#    - pg_repack
+#    - pg_scripts
+    - pg_log_monitor
+
+#  environment: "{{ proxy_env }}"
+
+#- hosts: 
+#    - ETCD-MAIN-P01
+#    - ETCD-RES-P01
+#  remote_user:
+#    root
+#  roles:
+#    - temp_proxy
+#    - syncdns
+#  environment: "{{ proxy_env }}"

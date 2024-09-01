@@ -1,0 +1,38 @@
+#project_name: {{project_name}}
+
+scripts_dir: /etc/tools/backup
+
+# Старт бекапа 01:00 - час ночи
+backup_min: 00
+backup_hour: 01
+
+#smb_share: //atbmarket.com/backup/LINUX__IR4635
+smb_share: //atbmarket.com/backup/LINUX__IR4635/PSQL_BACKUP
+backups_dir: /mnt/BACKUP
+#backups_dest_dir: /mnt/BACKUP
+backup_user: 'be'
+backup_pass: 'Mi5ghiguoxStDc$'
+backup_domain: ATBMARKET
+
+# Необходимый минимум свободного места, 0 - значит игнорировать
+need_GB: 0
+# Минимальный размер созданного бекапа
+min_backup_size_MB: 40
+timeout: 30
+long_operations_timeout: 3600
+POSTGRES_USER: "postgres"
+pgpassword: "{{ pgpassword }}"
+# Время хранения бекапов в сутках
+days_for_storage: 5
+
+days_for_day_backup_storage: 3
+days_for_wal_archive_storage: 15
+
+days_for_week_backup_storage: 21
+days_for_wal_archive_backup_storage: 15
+
+
+test_file_prefix: ".testfile3_"
+status_dir: /var/log/backup/status/
+log_dir: /var/log/backup/log/
+wal_archive_local_dir: /var/lib/pgsql_wal_archive/

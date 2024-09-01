@@ -1,0 +1,27 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+#  project_name=example
+#  smb_share=//storeoncekv/Linux_IR4635/PSQL_BACKUP
+#  elastic_host=elastic-dev.example.com:443
+  proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  ansible_user=root
+  ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+  #need_tape = yes
+
+
+[sh-db-tc]
+sh-db-tc-d01  ansible_host=sh-db-tc-d01
+
+[sh-db-tc:vars]
+pgpassword=xxxxxxxxxxx
+server_group = 'sh-db-tc'
+ver = 14
+
+[ps-db-tc]
+ps-db-tc-d01  ansible_host=ps-db-tc-d01
+
+[ps-db-tc:vars]
+pgpassword=xxxxxxxxxxxx
+server_group = 'ps-db-tc'
+ver = 14

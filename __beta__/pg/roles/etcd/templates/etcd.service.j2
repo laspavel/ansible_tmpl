@@ -1,0 +1,29 @@
+[Unit]
+Description=etcd key-value store
+Documentation=https://github.com/etcd-io/etcd
+After=network.target
+
+[Service]
+User=etcd
+Type=notify
+#[member]
+Environment=ETCD_NAME={{ inventory_hostname }}
+Environment=ETCD_DATA_DIR=/var/lib/etcd
+Environment=ETCD_LISTEN_PEER_URLS=http://{{ ansible_default_ipv4.address }}:2380
+Environment=ETCD_LISTEN_CLIENT_URLS=http://{{ ansible_default_ipv4.address }}:2379
+#[cluster]
+Environment=ETCD_INITIAL_ADVERTISE_PEER_URLS=http://{{ ansible_default_ipv4.address }}:2380 
+Environment=ETCD_INITIAL_CLUSTER={% for host in groups['etcd'] %}{{ hostvars[host]['inventory_hostname'] }}=http://{{ hostvars[host]['ansible_host'] }}:2380{% if not loop.last %},{% endif %}{% endfor %}
+
+Environment=ETCD_INITIAL_CLUSTER_STATE=new
+Environment=ETCD_INITIAL_CLUSTER_TOKEN=etcd-cluster-1
+Environment=ETCD_ADVERTISE_CLIENT_URLS=http://{{ ansible_default_ipv4.address }}:2379
+Environment=ETCD_ENABLE_V2=true
+
+ExecStart=/usr/local/bin/etcd
+Restart=always
+RestartSec=10s
+LimitNOFILE=40000
+
+[Install]
+WantedBy=multi-user.target

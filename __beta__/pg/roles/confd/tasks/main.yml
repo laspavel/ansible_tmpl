@@ -1,0 +1,50 @@
+---
+- name: Download confd
+  get_url:
+    url: "{{ confd_url }}"
+    dest: /usr/local/bin/confd
+    mode: '0751'
+
+- name: Create a confd directorys if it does not exists
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: pgbouncer
+    group: pgbouncer
+    mode: 0775
+  with_items:
+    - /etc/confd/
+    - /etc/confd/conf.d
+    - /etc/confd/templates
+
+- name: Copy configuration file to pgbouncer.tmpl
+  copy:
+    src: pgbouncer.tmpl
+    dest: /etc/confd/templates/pgbouncer.tmpl
+    owner: pgbouncer
+    group: pgbouncer
+
+- name: Copy configuration file to pgbouncer.toml
+  template:
+    src: pgbouncer.toml.j2
+    dest: /etc/confd/conf.d/pgbouncer.toml
+    owner: pgbouncer
+    group: pgbouncer
+
+#- shell: echo "confd -prefix=/service/$PATRONI_SCOPE -backend etcd -node $PATRONI_ETCD_URL -interval=10" > /tmp/cpmmand
+#confd -prefix=/service/$PATRONI_SCOPE -backend etcd -node $PATRONI_ETCD_URL -interval=10
+
+- name: Template configuration file to confd.service
+  template:
+    src: confd.service.j2
+    dest: '/etc/systemd/system/confd.service'
+    owner: pgbouncer
+    group: pgbouncer
+#  notify:
+#    - restart confd service
+
+- name: start confd service
+  systemd:
+    state: restarted
+    daemon_reload: yes
+    name: confd

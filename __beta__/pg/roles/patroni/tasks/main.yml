@@ -1,0 +1,80 @@
+- name: Install oracle-epel-release-el8
+  yum:
+    name:
+      - oracle-epel-release-el8
+
+- name: install pkg
+  yum:
+    name:
+      - libpq-devel
+    enablerepo: ol8_codeready_builder
+
+- name: install pkg
+  yum:
+    name:
+      - chrony
+      - python3
+      - python3-devel
+      - python3-pip
+      - gcc
+      - python3-etcd
+      - patroni
+      - patroni-etcd
+      - watchdog
+      - python3-psycopg2
+    state: present
+
+- name: Open ports for pgsql
+  firewalld:
+    port: "8008/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: ensures patroni dirs exists
+  file:
+    path: /etc/patroni
+    state: directory
+
+- name: Template configuration file to patroni.yml
+  template:
+    src: patroni.yml.j2
+    dest: /etc/patroni/patroni.yml
+#  notify:
+#    - restart etcd service
+
+- name: Template configuration file to gen_pctl_conf.sh
+  template:
+    src: gen_pctl_conf.sh.j2
+    dest: /etc/patroni/gen_pctl_conf.sh
+    mode: 0755
+
+- name: gen_patgoni_config
+  shell:  /etc/patroni/gen_pctl_conf.sh
+
+- name: Enable Watchdog
+  ansible.builtin.lineinfile:
+    path: /etc/selinux/config
+    regexp: '^#watchdog-device'
+    line: 'watchdog-device        = /dev/watchdog'
+
+- name: add alias
+  ansible.builtin.lineinfile:
+    path: /root/.bashrc
+    line: 'alias pctl="export EDITOR=nano; patronictl -c /etc/patroni/patroni.yml"'
+
+- name: create watchdog device
+  shell: mknod /dev/watchdog c 10 130 && chown postgres /dev/watchdog
+  args:
+    creates: /dev/watchdog
+
+- name: Add softdog module
+  modprobe:
+    name: softdog
+    state: present
+
+#- name: start patroni service
+#  systemd:
+#    state: started
+#    enabled: yes
+#    name: patroni

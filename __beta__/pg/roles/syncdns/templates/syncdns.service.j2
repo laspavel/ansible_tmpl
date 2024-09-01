@@ -1,0 +1,11 @@
+[Unit]
+Description=Daemon for sync etcd and dns for patroni
+
+[Service]
+Type=simple
+User=root
+ExecStart={{ scripts_dir }}/syncdns
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,38 @@
+#!/bin/bash
+{% if dns_name is defined %}
+dns_name={{ dns_name }}
+{% endif %}
+
+backup_dir=/var/lib/pgsql/backup_`date '+%Y-%m-%dT%T'`
+conf=/etc/patroni/pctl_conf
+ver={{ ver }}
+
+mkdir -p $backup_dir
+cp /var/lib/pgsql/$ver/data/postgresql.conf $backup_dir
+cp /var/lib/pgsql/$ver/data/pg_hba.conf $backup_dir
+
+cat <<EOF > $conf
+loop_wait: 10
+maximum_lag_on_failover: 1048576
+postgresql:
+  bin_dir: /usr/pgsql-14/bin/
+  data_dir: /var/lib/pgsql/14/data/
+  parameters:
+EOF
+
+cat /var/lib/pgsql/$ver/data/postgresql.conf |grep -Ev "^#|^$" |grep -Ev "^ *#" |sed s/" *#.*"//g |sed s/^/"    "/g | sed s/" ="/":"/g >> $conf
+echo "  pg_hba:" >> $conf
+cat /var/lib/pgsql/$ver/data/pg_hba.conf  |grep -Ev "^#|^$" |awk '{print "  - "$1" "$2" "$3" "$4" "$5}'  | sed s/" ="/":"/g >> $conf
+
+cat <<EOF >> $conf
+  use_pg_rewind: true
+  use_slots: true
+retry_timeout: 10
+slots:
+EOF
+
+sudo -u postgres psql -t -c "select slot_name, database, plugin, slot_type from pg_replication_slots where slot_type = 'logical';" |sed s/"^ "/"  "/ |sed s/" | "/":\n    database: "/ |sed s/" | "/"\n    plugin: "/  |sed s/" | "/"\n    type: "/ >> $conf
+echo "ttl: {{ ttl }}" >> $conf
+if [[ "$dns_name" != ""  ]]; then
+  echo "cluster_dns: $dns_name" >> $conf
+fi

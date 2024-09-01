@@ -1,0 +1,66 @@
+#proxy_env:
+#  http_proxy: http://192.168.122.1:8888
+#  https_proxy: http://192.168.122.1:8888
+#  no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+
+wal_level: replica
+
+allow_ip:
+  - 192.168.0.0/16
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - localhost
+
+# Название группы с которой берутся данные о кластере, по умолчанию [pg]
+server_group: 'pg'
+
+#pgpassword: azKl59jshY
+#reppassword: Rgsfj73ksH
+#ver: 12
+#psql_full_version: postgresql12-server-12.8-1PGDG.rhel7.x86_64
+psql_full_version: False
+is_master: False
+
+archive_path: /tmp/backup_log
+backup_path: /tmp/backup_base
+
+# Папка для для хранения скриптов бекапирования
+scripts_dir: /etc/tools
+
+# Время для CROND min and hour
+pgsql_backup_min: "20"
+pgsql_backup_hour: "00"
+
+# Процент занятого места, для старта очистки диска
+disk_percent_for_start_clenup: "80"
+
+# Время хранения полного бекапа в днях
+days_store_to_in_backup: 3
+
+archivemod: on
+
+archive_timeout: 60
+
+shared_preload_libraries_line: shared_preload_libraries = 'pg_stat_statements'
+
+max_connections: 100
+shared_buffers: 128MB
+effective_cache_size: 3GB
+maintenance_work_mem: 64MB
+checkpoint_completion_target: 0.5
+wal_buffers: -1
+default_statistics_target: 100
+random_page_cost: 4.0
+effective_io_concurrency: 1
+work_mem: 4MB
+min_wal_size: 80MB
+max_wal_size: 1GB
+max_worker_processes: 8
+max_parallel_workers_per_gather: 2
+max_parallel_workers: 8
+max_parallel_maintenance_workers: 2
+
+ok_list: ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+pgdata: /var/lib/pgsql/12/data/
+recovery_target_time: '2020-10-28 21:56:18.849196+02'
+need_init_db: false

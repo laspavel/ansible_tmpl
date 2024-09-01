@@ -1,0 +1,189 @@
+- name: check datadir
+  find:
+    path:  "/var/lib/pgsql/{{ ver }}/data/"
+  register: filesFound
+  no_log: true
+
+- set_fact:
+    need_init_db: true
+  when: filesFound.matched == 0
+
+- set_fact:
+    is_master: true
+  when: (master is defined) and (master in ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True])
+
+- set_fact:
+    define_master: "{% for host in groups[server_group] %}{% if 'is_master' in hostvars[host]%}True{%else%}{%endif%}{%endfor%}"
+
+- set_fact:
+    is_master: true
+  when: (groups[server_group][0] == inventory_hostname) and (define_master=='')
+
+- set_fact:
+    master_ip: "{% for host in groups[server_group] %}{% if 'is_master' in hostvars[host] and hostvars[host]['is_master'] == true %}{{ hostvars[host]['ansible_default_ipv4']['address'] }}{%else%}{%endif%}{%endfor%}"
+
+- name: "Install repository package for CentOS 8.x or OL 8.x"
+  dnf:
+    name: "https://download.postgresql.org/pub/repos/yum/reporpms/EL-{{ (ansible_distribution_version | splitext)[0] }}-x86_64/pgdg-redhat-repo-latest.noarch.rpm"
+    state: present
+    disable_gpg_check: true
+    update_cache: true
+
+- name: disable build-in module for CentOS 8.x or OL 8.x
+  shell: dnf -y module disable postgresql
+  register: starthttpdout
+  changed_when: "'postgresql' in starthttpdout.stdout"
+
+- name: Enable ol8_codeready_builder repo
+  ini_file:
+    dest: /etc/yum.repos.d/oracle-linux-ol8.repo
+    section: ol8_codeready_builder
+    option: enabled
+    value: 1
+
+#- meta: end_play
+
+- name: install psycopg2 for CentOS 8 or OL 8.x
+  yum:
+    name: python3-psycopg2
+    enablerepo: ol8_codeready_builder
+
+- name: REMOVE PostgreSQL !!!
+  yum:
+    name:
+      - postgresql{{ ver }}-server
+      - postgresql{{ ver }}-libs
+      - postgresql{{ ver }}-contrib
+      - postgresql{{ ver }}-devel
+    state: absent
+  tags:
+    - reinstall
+    - never
+
+- name: install PostgreSQL lastest - postgresql{{ ver }}
+  yum:
+    name:
+      - postgresql{{ ver }}-server
+      - postgresql{{ ver }}-libs
+      - postgresql{{ ver }}-contrib
+      - postgresql{{ ver }}-devel
+    state: present
+  when: psql_full_version is not defined or not psql_full_version
+  tags:
+    - reinstall
+
+- name: install PostgreSQL fix version - postgresql{{ ver }}-{{ psql_full_version }}
+  yum:
+    name:
+      - postgresql{{ ver }}*server*{{ psql_full_version }}*
+      - postgresql{{ ver }}*libs*{{ psql_full_version }}*
+      - postgresql{{ ver }}*contrib*{{ psql_full_version }}*
+      - postgresql{{ ver }}*devel*{{ psql_full_version }}*
+    state: present
+  environment: "{{ proxy_env }}"
+  when: psql_full_version is defined and psql_full_version
+  tags:
+    - reinstall
+
+- name: install dependes for psycopg2-binary
+  yum:
+    name:
+      - python3-devel
+      - gcc
+
+- name: Install psycopg2-binary
+  shell: /usr/libexec/platform-python -m pip install psycopg2-binary
+  environment: 
+    PATH: "{{ ansible_env.PATH}}:/usr/pgsql-14/bin/"
+
+- name: Create a directory for archive log if it does not exist
+  file:
+    path: '{{ archive_path }}'
+    state: directory
+    owner: 'postgres'
+    group: 'postgres'
+
+- name: Open ports for pgsql
+  firewalld:
+    port: "5432/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+
+- name: init db
+  shell: /usr/pgsql-{{ ver }}/bin/postgresql-{{ ver }}-setup initdb
+  when: is_master and need_init_db
+
+- name: Template configuration file to postgresql.conf
+  template:
+    src: postgresql.conf.j2
+    dest: '/var/lib/pgsql/{{ ver }}/data/postgresql.conf'
+  notify:
+    - restart pgsql
+  when: is_master and need_init_db
+
+- name: Template configuration file to pg_hba.conf
+  template:
+    src: pg_hba.conf.j2
+    dest: '/var/lib/pgsql/{{ ver }}/data/pg_hba.conf'
+  when: is_master and need_init_db
+
+- name: Restart PostgreSQL {{ ver }}
+  systemd:
+    state: restarted
+    daemon_reload: yes
+    name: postgresql-{{ ver }}
+  when: is_master and need_init_db
+
+- name: set password for postgres
+  postgresql_user:
+    db: postgres
+    user: postgres
+    password: '{{ pgpassword }}'
+  become_user: postgres
+  become: yes
+  when: is_master and need_init_db
+
+- name: set password for postgres
+  postgresql_user:
+    db: postgres
+    user: repuser
+    password: '{{ reppassword }}'
+    role_attr_flags: REPLICATION
+  become_user: postgres
+  become: yes
+  when: is_master and need_init_db
+
+- name: Stop PostgreSQL service on replica
+  systemd:
+    name: postgresql-{{ ver }}
+    state: stopped
+  when: not is_master and need_init_db
+
+- name: copy data to replicas
+  shell: "rm -rf /var/lib/pgsql/{{ ver }}/data/*; pg_basebackup  --progress --write-recovery-conf --wal-method=stream --checkpoint=fast --host {{ master_ip }} --username repuser --pgdata=/var/lib/pgsql/{{ ver }}/data -C -S pgstandby_{{inventory_hostname | lower | replace('-','_') }}"
+  when: not is_master
+  become_user: postgres
+  become: yes
+  environment:
+      PGPASSWORD: '{{ reppassword }}'
+  notify:
+    - restart pgsql
+  when: not is_master and need_init_db
+
+- name: CREATE EXTENSION IF NOT EXISTS pg_stat_statements
+  shell: psql -c 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements;'
+  when: master in ['yes', 'Yes', 'YES', 'TRUE', 'True', 'true', True]
+  become_user: postgres
+  become: yes
+  when: is_master and need_init_db
+
+- name: change log filename
+  ansible.builtin.lineinfile:
+    path: /var/lib/pgsql/14/data/postgresql.conf
+    regexp: '^log_filename ='
+    line: log_filename = 'postgresql-%Y-%m-%d.log'
+  notify:
+    - restart pgsql
+  when: is_master and need_init_db
+

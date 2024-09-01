@@ -1,0 +1,13 @@
+proxy_env:
+    http_proxy: "http://proxy.example.com:8080"
+    https_proxy: "http://proxy.example.com:8080"
+    no_proxy: ",.example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/1"
+git_email: user@example.com
+work_dir: "/home/user"
+work_user: "user"
+passwd_user: "xxxxxxxxx"
+work_groups:
+  - "{{ work_user }}"
+docker_users:
+  - "{{ work_user }}"
+# create_id_rsa: true

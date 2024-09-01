@@ -1,0 +1,7 @@
+- name: restart patroni service
+  systemd:
+    state: restarted
+    daemon_reload: yes
+    enabled: yes
+    name: patroni
+  throttle: 1

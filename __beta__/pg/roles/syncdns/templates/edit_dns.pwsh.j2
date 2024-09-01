@@ -1,0 +1,15 @@
+#!/usr/bin/env pwsh
+$user = "atbmarket\DNSOperator"
+$password = "KCCRUXuQvLFbh"
+
+$secureStringPwd = $password | ConvertTo-SecureString -AsPlainText -Force
+$cred = New-Object System.Management.Automation.PSCredential -ArgumentList $user, $secureStringPwd
+
+Invoke-Command -ComputerName 'adminapp' -Credential $cred -ArgumentList $args  -ScriptBlock {
+$host_name = $args[0]
+$domain = $args[1]
+$new_ip = $args[2]
+'zone,hostname,address' > C:\Scripts\DNSOperator\DNSUpdate.csv
+"$domain,$host_name,$new_ip" >> C:\Scripts\DNSOperator\DNSUpdate.csv
+SCHTASKS.exe /run /TN DNSOperator
+}

@@ -1,0 +1,51 @@
+#- name: Install oracle-epel-release-el8
+#  yum:
+#    name: oracle-epel-release-el8
+#    update_cache: yes
+#    skip_broken: yes
+#    disable_gpg_check: yes
+
+- name: install pgbadger
+  yum:
+    name: pgbadger
+    update_cache: yes
+#    skip_broken: yes
+    disable_gpg_check: yes
+
+- name: Create a  directory if it does not exist
+  file:
+    path: '/var/lib/pgsql/pgbadger'
+    state: directory
+    mode: '0775'
+
+- name: Create a  directory if it does not exist
+  file:
+    path: '/etc/tools'
+    state: directory
+    mode: '0775'
+
+- name: copy script
+  copy:
+    src: 'pgbadger.sh'
+    dest: /etc/tools/pgbadger.sh
+    mode: '0755'
+
+- name: Creates a day cron job for backup in /etc/cron.d for prod
+  cron:
+    name: "job for build pgbadger report and rotate logs"
+    minute: "00"
+    hour: "04"
+    user: root
+    job: "/etc/tools/pgbadger.sh &2>1 >> /var/log/pgbadger.log"
+    cron_file: backup
+
+- name: change log filename
+  ansible.builtin.lineinfile:
+    path: /var/lib/pgsql/14/data/postgresql.conf
+    regexp: '^log_filename ='
+    line: log_filename = 'postgresql-%Y-%m-%d.log'
+  register: log_name
+
+- name: applay config 
+  shell: sudo -u postgres psql -c 'select pg_reload_conf();' 
+  when: log_name.changed

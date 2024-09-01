@@ -1,0 +1,37 @@
+- name: install metricbeat-8.5.1
+  yum:
+    name: metricbeat-8.5.1
+  ignore_errors: true
+  environment: "{{ proxy_env }}"
+
+- name: Creates log directory
+  file:
+    path: /var/log/metricbeat/
+    state: directory
+
+- name: Template configuration file to postgresql.yml
+  template:
+    src: '{{ project_name }}/postgresql.yml.j2'
+    dest: '/etc/metricbeat/modules.d/postgresql.yml'
+  notify:
+    - restart metricbeat
+
+- name: Template configuration file to metricbeat.yml
+  template:
+    src: '{{ project_name }}/metricbeat.yml.j2'
+    dest: '/etc/metricbeat/metricbeat.yml'
+  notify:
+    - restart metricbeat
+
+- name: Configuration ILM Policy - ilm-policy-pg.json
+  template:
+    src: '{{ project_name }}/ilm-policy-pg.json.j2'
+    dest: '/etc/metricbeat/ilm-policy-pg.json'
+  notify:
+    - restart metricbeat
+
+- name: enable and start metricbeat.service
+  systemd:
+    name: metricbeat
+    state: started
+    enabled: yes

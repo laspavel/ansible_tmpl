@@ -1,0 +1,47 @@
+# Variables ---------------------------------------------------------------------------------------------------------------------------------
+
+[all:vars]
+   #for_backup
+   project_name=store-plus
+   smd_share=//example.com/backup/Linux-PL/PSQL_BACKUP
+   ansible_user=root
+   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
+   elastic_host=elastic3.store-plus.example.com:443
+   api_key_metricbeat=LFhVGIsBwdnAzfED5VHX:HWVgYYjNSHWi0kiZ9sDrnA
+   api_key_filebeat=dVhVGIsBwdnAzfEDSlAQ:1CEu7LgvQeSGEKhso2O8FQ
+   proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   need_tape = yes
+#   ansible_python_interpreter="/usr/bin/python3"
+
+#mater data
+[test]
+MSSQL-LINUX-T02  ansible_host=10.0.12.196
+MSSQL-LINUX-T01  ansible_host=10.0.12.195
+
+[test:vars]
+pgpassword=postgres
+reppassword=postgres
+server_group = 'test'
+ver = 14
+psql_full_version = 14.4
+wal_level = logical
+dns_name = test_patroni.example.com
+
+[etcd]
+ETCD-MAIN-P01 ansible_host=10.0.6.62
+ETCD-RES-P01 ansible_host=10.1.6.62
+RESEND-P01 ansible_host=10.2.0.20 proxy_env=''
+
+#[test2]
+#ps-db-loadtst-t02  ansible_host=ps-db-loadtst-t02
+
+#[test2:vars]
+#pgpassword=postgres
+#reppassword=postgres
+#server_group = 'test2'
+#ver = 14
+#psql_full_version = 14.4
+#wal_level = logical
+
+#[zp]
+#zb-prx-main-p01 ansible_host=zb-prx-main-p01
