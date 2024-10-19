@@ -50,14 +50,7 @@
   lineinfile:
     path: '{{ item }}'
     state: present
-    line: DNS3={{ dns3 }}
-  with_items: '{{ confs_for_edit }}'
-
-- name: Add line with DNS4 to confs
-  lineinfile:
-    path: '{{ item }}'
-    state: present
-    line: DNS4={{ dns_rke }}
+    line: DNS3={{ dns_rke }}
   with_items: '{{ confs_for_edit }}'
 
 - name: Remove lines with DNS from resolv.conf
@@ -74,6 +67,5 @@
   with_items: 
     - '{{ dns1 }}'
     - '{{ dns2 }}'
-    - '{{ dns3 }}'
     - '{{ dns_rke }}'
 

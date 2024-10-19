@@ -162,7 +162,7 @@
     block: |
             export http_proxy="{{ proxy_env['http_proxy'] }}"
             export https_proxy="{{ proxy_env['https_proxy']}}"
-            export no_proxy="{{ proxy_env['no_proxy'] }}, $(echo sh-k8{m,w}-main-p0{1..9} | sed 's/ /,/g'),$(echo sh-k8{m,w}-kyiv-p0{1..9} | sed 's/ /,/g'),sh-ra-main-p01,shop-master-d01,dockerhub.domino.example.com,sh-ra-kyiv-p01,rbs-app"
+            export no_proxy="{{ proxy_env['no_proxy'] }}, $(echo sh-k8{m,w}-main-p0{1..9} | sed 's/ /,/g'),$(echo sh-k8{m,w}-kyiv-p0{1..9} | sed 's/ /,/g'),sh-ra-main-p01,shop-master-d01,dockerhub.store-plus.example.com,sh-ra-kyiv-p01,rbs-app"
             alias k=kubectl
             alias kx=kubectx
             alias kn=kubens

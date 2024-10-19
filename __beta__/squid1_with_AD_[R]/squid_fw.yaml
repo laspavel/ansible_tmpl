@@ -2,10 +2,10 @@
 #  - 'Prerequisites and Requirements:'
 #              - '- Configure hostname and IP settings'
 #              - '- Register DNS name'
-#                   Add-DnsServerResourceRecordA -Name "HOSTNAME" -ZoneName "atbmarket.com" -IPv4Address "IP" -CreatePtr
+#                   Add-DnsServerResourceRecordA -Name "HOSTNAME" -ZoneName "example.com" -IPv4Address "IP" -CreatePtr
 #              - '- Create Active Directory user'
 #              - '- Create keytab and place it to files/keytabs/hostname.keytab'
-#                   ktpass -princ HTTP/squid-main-p03.atbmarket.com@ATBMARKET.COM -mapuser ATBMARKET\squid-main-p03 -pass USER_PASS_HERE -crypto All -ptype KRB5_NT_PRINCIPAL -out C:\Users\adm.kalinichenko\Desktop\squid-main-p03.keytab
+#                   ktpass -princ HTTP/squid-main-p03.example.com@ATBMARKET.COM -mapuser ATBMARKET\squid-main-p03 -pass USER_PASS_HERE -crypto All -ptype KRB5_NT_PRINCIPAL -out C:\Users\adm.kalinichenko\Desktop\squid-main-p03.keytab
 #              - '- Provide pass-through internet access'
 #              - '- Add allow host to rsync server'
 

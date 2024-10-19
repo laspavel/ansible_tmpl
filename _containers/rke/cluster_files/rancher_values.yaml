@@ -51,7 +51,7 @@ extraEnv:
     value: "true"
 
 # Fully qualified name to reach your Rancher server
-hostname: "rancher-dom1-test.example.com"
+hostname: "rancher-aspo1-test.example.com"
 
 ## Optional array of imagePullSecrets containing private registry credentials
 ## Ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
@@ -95,10 +95,10 @@ letsEncrypt:
 privateCA: false
 
 # http[s] proxy server passed into rancher server.
-proxy: "http://proxy-dom.example.com:8080"
+proxy: "http://proxy-aspo.example.com:8080"
 
 # comma separated list of domains or ip addresses that will not use the proxy
-noProxy: ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry,dockerhub.domino.example.com"
+noProxy: ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry,dockerhub.store-plus.example.com"
 
 # Override rancher image location for Air Gap installs
 rancherImage: rancher/rancher

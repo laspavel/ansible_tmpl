@@ -1,7 +1,7 @@
 ##### for all ####
 ansible_user: root
 docker_user: kuber
-docker_pass: "XXXxxxXXX"
+docker_pass: "Otchtach0110"
 docker_groups:
   - docker
   - wheel
@@ -9,13 +9,12 @@ docker_groups:
 cluster_files_dir: "{{ playbook_dir }}/cluster_files"
 rke_ssh_user_key: "{{ playbook_dir }}/keys/ids/id_rsa"
 proxy_env:
-    http_proxy: http://proxy-dom.example.com:8080
-    https_proxy: http://proxy-dom.example.com:8080
-    no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry,dockerhub.domino.example.com
+    http_proxy: http://proxy-aspo.example.com:8080
+    https_proxy: http://proxy-aspo.example.com:8080
+    no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry,dockerhub.store-plus.example.com
 dns_rke: 10.43.0.10
-dns1: 10.1.5.7
-dns2: 10.1.5.5
-dns3: 10.0.5.7
+dns1: 10.1.5.5
+dns2: 10.0.5.7
 
 docker_version: 20.10.22
 java_packages:
@@ -44,14 +43,14 @@ kubectl_binary_version: v1.26.0
 cluster_name: mycluster
 rke_binary_version: v1.4.4
 rke_cluster_bin: "{{ cluster_files_dir }}/rke"
-rke_cluster_name: "DOM1"
+rke_cluster_name: "ASPO1"
 rke_cluster_kube_config: "{{ cluster_files_dir }}/kube_config_config_{{ rke_cluster_name }}.yml"
 rke_cluster_config: "{{ cluster_files_dir }}/config_{{ rke_cluster_name }}.yml"
 rke_cluster_rkestate: "{{ cluster_files_dir }}/config_{{ rke_cluster_name }}.rkestate"
 rke_kubernetes_version: v1.25.6-rancher4-1
 rke_ssh_user: "{{ docker_user }}"     # due to https://bugzilla.redhat.com/show_bug.cgi?id=1527565
 rke_ssh_agent_auth: false 
-rke_cluster_domain: dom1.domino.example.com
+rke_cluster_domain: aspo1.store-plus.example.com
 rke_network_interface: eth0
 rke_cluster_group_inventory_name: "{{ cluster_name }}"
 
@@ -59,9 +58,9 @@ rke_cluster_group_inventory_name: "{{ cluster_name }}"
 
 # General Rancher Settings
 rancher_valuesfile: "{{ cluster_files_dir }}/rancher_values.yaml"
-rancher_hostname: "rancher-dom1-test.example.com"
-rancher_admin_password: "XXXxxxXXX"
-rancher_admin_initial_password: "XXXxxxXXX"
+rancher_hostname: "rancher-aspo1-test.example.com"
+rancher_admin_password: "adminadminadmin1"
+rancher_admin_initial_password: adminadminadmin1
 rancher_telemetry: out
 # Lets Encrypt Configuration
 # Enable Cert-Manager for Let's Encrypt support
@@ -76,7 +75,7 @@ rancher_tls_cacerts: "{{ playbook_dir }}/keys/ca.crt"
 rancher_tls_self_signed: false
 
 # ad or ldap
-auth_mode: ad
+auth_mode: ldap
 
 ### Rancher AD authorization
 rancher_ad_access_mode: unrestricted
@@ -86,13 +85,13 @@ rancher_ad_hosts:
   - example.com
 rancher_ad_sa_dn: "zab3_ldap_search"
 rancher_ad_tls: false
-rancher_ad_user_searchbase: dc=example,dc=com
+rancher_ad_user_searchbase: dc=atbmarket,dc=com
 rancher_ad_user_filter: "(&(objectClass=user)(objectCategory=person))"
 rancher_ad_user_login_attribute: sAMAccountName
 rancher_ad_user_object_class: person
-rancher_ad_sa_pw: "XXXxxxXXX"
+rancher_ad_sa_pw: Ntckf_55
 rancher_ad_username: "k8s-user"
-rancher_ad_password: "XXXxxxXXX"
+rancher_ad_password: "123123123uni"
 ############################################################
 
 ### Rancher LDAP authorization
@@ -103,11 +102,11 @@ rancher_ldap_hosts:
   - example.com
 rancher_ldap_sa_dn: zab3_ldap_search
 rancher_ldap_tls: false
-rancher_ldap_user_searchbase: dc=example,dc=com
+rancher_ldap_user_searchbase: dc=atbmarket,dc=com
 rancher_ldap_user_filter: "(&(objectClass=user)(objectCategory=person))"
 rancher_ldap_user_login_attribute: sAMAccountName
 rancher_ldap_user_object_class: user
-rancher_ldap_sa_pw: "XXXxxxXXX"
+rancher_ldap_sa_pw: Ntckf_55
 rancher_ldap_username: k8s-user
-rancher_ldap_password: "XXXxxxXXX"
+rancher_ldap_password: 123123123uni
 ############################################################

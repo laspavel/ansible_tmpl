@@ -3,7 +3,7 @@ splunk_forwarder_user: "root"
 splunk_forwarder_group: "root"
 
 ##For outputs.conf
-splunk_forwarder_indexer: "splunk-index-02.atbmarket.com:9997"
+splunk_forwarder_indexer: "splunk-index-02.example.com:9997"
     
 ##Проверить наличие на индексере в Settings\Indexers
 ##Проверить наличие на индексере в Settings\Source types

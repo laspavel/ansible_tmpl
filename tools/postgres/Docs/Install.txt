@@ -1,5 +1,5 @@
 # для открытия прокси (инет)
-export {http,https,ftp}_proxy="http://proxy-dev.store-plus.atbmarket.com:8080"
+export {http,https,ftp}_proxy="http://proxy-dev.store-plus.example.com:8080"
 # должен быть disabled
 sestatus
 # версия Linux

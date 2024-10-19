@@ -25,5 +25,5 @@ harbor_self_registration: False
 
 proxy_env:
     http_proxy: "http://proxy.example.com:8080"
-    https_proxy: "http://proxy.example.atbmarket.com:8080"
+    https_proxy: "http://proxy.example.example.com:8080"
     no_proxy: "example-app,.example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/1"

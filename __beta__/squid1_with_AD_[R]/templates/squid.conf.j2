@@ -12,7 +12,7 @@ hosts_file /etc/hosts
 # -----------------------------------------------------------------------------
 #
 # Negotiate Kerberos and NTLM authentication
-#auth_param negotiate program /usr/lib64/squid/negotiate_kerberos_auth -t none -r -s HTTP/squid-dnepr.atbmarket.com@ATBMARKET.COM
+#auth_param negotiate program /usr/lib64/squid/negotiate_kerberos_auth -t none -r -s HTTP/squid-dnepr.example.com@ATBMARKET.COM
 auth_param negotiate program /usr/lib64/squid/negotiate_kerberos_auth -i -t none -r -s GSS_C_NO_NAME
 auth_param negotiate children 4000 startup=100 idle=1
 auth_param negotiate keep_alive on
@@ -30,7 +30,7 @@ auth_param basic casesensitive off
 auth_param basic realm Squid web server
 
 # Basic authentication via ldap for clients not authenticated via kerberos/ntlm
-auth_param basic program /usr/lib64/squid/basic_ldap_auth -R -b "dc=atbmarket,dc=com" -D {{ansible_hostname}}@atbmarket.com -W /etc/squid/ldappass.txt -f sAMAccountName=%s -h dc-main-01.atbmarket.com
+auth_param basic program /usr/lib64/squid/basic_ldap_auth -R -b "dc=atbmarket,dc=com" -D {{ansible_hostname}}@example.com -W /etc/squid/ldappass.txt -f sAMAccountName=%s -h dc-main-01.example.com
 auth_param basic children 100
 auth_param basic realm "ATBMARKET SQUID Proxy Server Basic authentication!"
 auth_param basic credentialsttl 2 hours
@@ -42,7 +42,7 @@ auth_param basic credentialsttl 2 hours
 external_acl_type nt_group ttl=60 children-max=2500 children-startup=50 %LOGIN /usr/lib64/squid/ext_wbinfo_group_acl -K
 
 #external_acl_type nt_group ttl=3600 negative_ttl=300 children-max=2500 children-startup=100 children-idle=2 grace=15 %LOGIN /usr/lib64/squid/ext_kerberos_ldap_group_acl -D ATBMARKET.COM -N dc-main-01@ATBMARKET.COM dcbase7site@ATBMARKET.COM
-#external_acl_type nt_group children-max=2500 children-startup=900 ttl=3600 ipv4 %LOGIN /usr/lib64/squid/ext_ldap_group_acl -S -K -R -b "dc=atbmarket,dc=com" -D squid-dn@atbmarket.com -W /etc/squid/ldappass.txt -f "(&(objectclass=person)(sAMAccountName=%v)(memberOf:1.2.840.113556.1.4.1941:=cn=%g,OU=Groups,DC=atbmarket,DC=com))" -h dc-main-01.atbmarket.com dcbase7site.atbmarket.com
+#external_acl_type nt_group children-max=2500 children-startup=900 ttl=3600 ipv4 %LOGIN /usr/lib64/squid/ext_ldap_group_acl -S -K -R -b "dc=atbmarket,dc=com" -D squid-dn@example.com -W /etc/squid/ldappass.txt -f "(&(objectclass=person)(sAMAccountName=%v)(memberOf:1.2.840.113556.1.4.1941:=cn=%g,OU=Groups,DC=atbmarket,DC=com))" -h dc-main-01.example.com dcbase7site.example.com
 
 #========================================================================================================
 #                       Basic ACL
@@ -513,7 +513,7 @@ refresh_pattern .               0       20%     4320
 # ADMINISTRATIVE PARAMETERS
 # -----------------------------------------------------------------------------
 #
-cache_mgr squid@atbmarket.com
+cache_mgr squid@example.com
 httpd_suppress_version_string on
 visible_hostname {{ ansible_hostname|upper }}
 

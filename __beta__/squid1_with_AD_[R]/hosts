@@ -43,7 +43,7 @@
 ## db-[99:101]-node.example.com
 
 [squids]
-#squid-kyiv-p01.atbmarket.com
+#squid-kyiv-p01.example.com
 #10.1.6.211 ansible_ssh_pass=acxG1mlx ansible_ssh_user=root
 #10.1.6.212 ansible_ssh_pass=acxG1mlx ansible_ssh_user=root
 #10.1.6.213 ansible_ssh_pass=acxG1mlx ansible_ssh_user=root

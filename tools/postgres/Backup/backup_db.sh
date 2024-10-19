@@ -10,7 +10,7 @@ MAGENTA="$(echo -e '\033[1;35m')"
 RED="$(echo -e '\033[1;31m')"
 YELLOW="$(echo -e '\033[1;33m')"
 
-TARGETDIR=/mnt/BACKUP/web-service/etp.atbmarket.com
+TARGETDIR=/mnt/BACKUP/web-service/etp.example.com
 MARKERFILE=DO_NOT_DELETE.txt
 DAYD=180
 

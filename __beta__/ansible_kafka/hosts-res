@@ -4,8 +4,8 @@
    is_production=yes
    ansible_user=root
    ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
-   elastic_host=elastic.store-plus.atbmarket.com:443
-   proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   elastic_host=elastic.store-plus.example.com:443
+   proxy_env={"http_proxy" : "http://proxy-dev.store-plus.example.com:8080", "https_proxy" : "http://proxy-dev.store-plus.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
    postgres_pass="{{ 'uzaemai3aeT7' | password_hash('sha512') }}"
 
 # PostgeSQL Path to log file for filebeat module
@@ -51,17 +51,17 @@ max_parallel_maintenance_workers = 4
 [ha:vars]
 #SH-HA-KYIV-PCL [10.1.6.100]
   virtual_ip=10.1.6.100/23
-telerik_host=telerikreporting.store-plus.atbmarket.com
+telerik_host=telerikreporting.store-plus.example.com
 
 # Hosts for redirect to EFK Cluster nodes
 [efk_hosts]
-host1 ansible_host=rancher-efk.store-plus.atbmarket.com
-host2 ansible_host=apm-prod.store-plus.atbmarket.com
-host3 ansible_host=efk.store-plus.atbmarket.com
-host4 ansible_host=elastic.store-plus.atbmarket.com
-host5 ansible_host=apm-pos-prod.store-plus.atbmarket.com
-host6 ansible_host=efk-pos.store-plus.atbmarket.com
-host7 ansible_host=elastic-pos.store-plus.atbmarket.com
+host1 ansible_host=rancher-efk.store-plus.example.com
+host2 ansible_host=apm-prod.store-plus.example.com
+host3 ansible_host=efk.store-plus.example.com
+host4 ansible_host=elastic.store-plus.example.com
+host5 ansible_host=apm-pos-prod.store-plus.example.com
+host6 ansible_host=efk-pos.store-plus.example.com
+host7 ansible_host=elastic-pos.store-plus.example.com
 
 # Hosts -------------------------------------------------------------------------------------------------------------------------------------
 

@@ -1,5 +1,5 @@
 # PROXY
-proxy_env: {"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+proxy_env: {"http_proxy" : "http://proxy-dev.store-plus.example.com:8080", "https_proxy" : "http://proxy-dev.store-plus.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
 ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
 
 #Папка, которая бэкапится
@@ -7,14 +7,14 @@ backup_dir: /var/www
 
 #Папки исключения
 exclude_dirs:
-  - /var/www/www.atbmarket.com/storage/framework/sessions
+  - /var/www/www.example.com/storage/framework/sessions
 
 #Точка монтирования шары
 share_dir: '/mnt/BACKUP'
 #Путь к шаре
-share_path: '//atbmarket.com/backup/LINUX__IR4635/'
+share_path: '//example.com/backup/LINUX__IR4635/'
 #Папка, в которую будут делаться бэкапы
-target_dir: '/mnt/BACKUP/web-service/www.atbmarket.com/'
+target_dir: '/mnt/BACKUP/web-service/www.example.com/'
 #Папка для скриптов
 scripts_dir: /etc/tools
 #Время ожидания перед попыткой перемонтировать шару

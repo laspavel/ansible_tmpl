@@ -12,4 +12,4 @@ defaults_maxconn: 50000
 http_front_maxconn: 50000
 back_443_fullconn: 50000
 host_maxconn: 5000
-telerik_host: dev.telerikreporting.atbmarket.com
+telerik_host: dev.telerikreporting.example.com

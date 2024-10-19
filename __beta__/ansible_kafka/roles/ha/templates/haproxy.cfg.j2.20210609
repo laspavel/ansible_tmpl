@@ -106,7 +106,7 @@ frontend http_front
     option forwardfor except 127.0.0.0/8
 
 # RANCHER DEV Redirect [HTTP] (rancher-dev --> rancher-dev2)
-#    redirect prefix http://rancher-dev2.store-plus.atbmarket.com code 301 if { hdr(host) -i rancher-dev.store-plus.atbmarket.com }
+#    redirect prefix http://rancher-dev2.store-plus.example.com code 301 if { hdr(host) -i rancher-dev.store-plus.example.com }
 
     #### Setup virtual host routing for HTTP
 
@@ -154,7 +154,7 @@ frontend HTTPS_front_443
    mode tcp
 
 #### Setup virtual host routing for HTTPS
-    # telerikreporting.store-plus.atbmarket.com
+    # telerikreporting.store-plus.example.com
 
     option tcplog
     option socket-stats

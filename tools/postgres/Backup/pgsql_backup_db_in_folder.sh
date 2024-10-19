@@ -26,11 +26,11 @@ fi
 dblist=`su - postgres  -c 'psql -A -q -t -c "select datname from pg_database"'`
 for db in $dblist; do
     echo "Dumping $db ... "
-    export PGPASSWORD=$POSTGRES_PASSWORD && pg_dump -Fd $db -j 6 -h sh-db-main-d01.atbmarket.com -U $POSTGRES_USER -f $DATADIR/$db
+    export PGPASSWORD=$POSTGRES_PASSWORD && pg_dump -Fd $db -j 6 -h sh-db-main-d01.example.com -U $POSTGRES_USER -f $DATADIR/$db
     let ResultCode=ResultCode+$?
 done
 
-export PGPASSWORD=$POSTGRES_PASSWORD && pg_dumpall -c -g -h sh-db-main-d01.atbmarket.com -U $POSTGRES_USER > $DATADIR/_globals.sql
+export PGPASSWORD=$POSTGRES_PASSWORD && pg_dumpall -c -g -h sh-db-main-d01.example.com -U $POSTGRES_USER > $DATADIR/_globals.sql
 let ResultCode=ResultCode+$?
 
 find $TARGETDIR -name '*.gz' -type f -atime +$DAYD -delete 

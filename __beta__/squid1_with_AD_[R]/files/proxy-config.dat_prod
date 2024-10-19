@@ -7,9 +7,9 @@ var res=mySeg%4;
 
 if (isPlainHostName(host))
  return "DIRECT";
-if (shExpMatch(url, "http://oebs.atbmarket.com:8080"))
+if (shExpMatch(url, "http://oebs.example.com:8080"))
  return "DIRECT";
-if (shExpMatch(url, "*.atbmarket.com"))
+if (shExpMatch(url, "*.example.com"))
  return "DIRECT";
 if (isInNet(host, "172.16.0.0", "255.240.0.0"))
  return "DIRECT";
@@ -23,19 +23,19 @@ if (isInNet(host, "192.168.0.0", "255.255.0.0"))
 
 
 if (res==3) {
-    return "PROXY squid-main-p01.atbmarket.com:8080; PROXY squid-main-p02.atbmarket.com:8080; PROXY squid-dnepr-01.atbmarket.com:8080; PROXY squid-kyiv-p01.atbmarket.com:8080" ;
+    return "PROXY squid-main-p01.example.com:8080; PROXY squid-main-p02.example.com:8080; PROXY squid-dnepr-01.example.com:8080; PROXY squid-kyiv-p01.example.com:8080" ;
 } else
 
 if (res==2) {
-    return "PROXY squid-main-p02.atbmarket.com:8080; PROXY squid-dnepr-01.atbmarket.com:8080; PROXY squid-kyiv-p01.atbmarket.com:8080; PROXY squid-main-p01.atbmarket.com:8080" ;
+    return "PROXY squid-main-p02.example.com:8080; PROXY squid-dnepr-01.example.com:8080; PROXY squid-kyiv-p01.example.com:8080; PROXY squid-main-p01.example.com:8080" ;
 } else
 
 if (res==1) {
-    return "PROXY squid-dnepr-01.atbmarket.com:8080; PROXY squid-kyiv-p01.atbmarket.com:8080; PROXY squid-main-p01.atbmarket.com:8080; PROXY squid-main-p02.atbmarket.com:8080" ;
+    return "PROXY squid-dnepr-01.example.com:8080; PROXY squid-kyiv-p01.example.com:8080; PROXY squid-main-p01.example.com:8080; PROXY squid-main-p02.example.com:8080" ;
 } else
 
 if (res==0) {
-    return "PROXY squid-kyiv-p01.atbmarket.com:8080; PROXY squid-main-p01.atbmarket.com:8080; PROXY squid-main-p02.atbmarket.com:8080; PROXY squid-dnepr-01.atbmarket.com:8080" ;
+    return "PROXY squid-kyiv-p01.example.com:8080; PROXY squid-main-p01.example.com:8080; PROXY squid-main-p02.example.com:8080; PROXY squid-dnepr-01.example.com:8080" ;
 } else {
     return "DIRECT";
 }

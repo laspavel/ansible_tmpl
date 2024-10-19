@@ -1,13 +1,13 @@
 [all:vars]
    #for_backup
    project_name=store-plus
-   smd_share=//atbmarket.com/backup/Linux-PL/PSQL_BACKUP
+   smd_share=//example.com/backup/Linux-PL/PSQL_BACKUP
    ansible_user=root
    ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
-   elastic_host=elastic.store-plus.atbmarket.com:443
+   elastic_host=elastic.store-plus.example.com:443
    api_key_metricbeat=N2LuP40BF_2GbzH1x0yT:iy24kqgSQxSmLg-2NQWcjA
    api_key_filebeat=uQntP40BTxq6Oujls1zN:b7EKbVBWQ_2qfF_4BcM2sQ
-   proxy_env={"http_proxy" : "http://proxy-aspo.atbmarket.com:8080", "https_proxy" : "http://proxy-aspo.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+   proxy_env={"http_proxy" : "http://proxy-aspo.example.com:8080", "https_proxy" : "http://proxy-aspo.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
    need_tape = yes
 
 #reporting
@@ -21,7 +21,7 @@ reppassword=reppas
 server_group = 'sh-db-rep'
 ver = 14
 psql_full_version = 14.4
-dns_name = reporting-db.store-plus.atbmarket.com
+dns_name = reporting-db.store-plus.example.com
 ttl = 180
 
 #tov
@@ -35,7 +35,7 @@ reppassword=reppas
 server_group = 'sh-db-tov'
 ver = 14
 psql_full_version = 14.4
-dns_name = productaccounting-db.store-plus.atbmarket.com
+dns_name = productaccounting-db.store-plus.example.com
 ttl = 180
 
 [etcd]

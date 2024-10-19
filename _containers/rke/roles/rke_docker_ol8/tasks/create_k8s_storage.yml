@@ -1,9 +1,0 @@
----
-- name: Create /var/k8s-storage directory
-  file:
-    path: /var/k8s-storage
-    state: directory
-    owner: "{{ docker_user }}"
-    group: 1000
-    mode: 0775
-

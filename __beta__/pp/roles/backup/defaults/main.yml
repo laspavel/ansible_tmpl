@@ -1,7 +1,7 @@
 backup_dir: /var/backup
 backup_user: 'be'
 backup_pass: 'Mi5ghiguoxStDc$'
-backup_path: '//atbmarket.com/backup/LINUX__IR4635/web-service/supplier'
+backup_path: '//example.com/backup/LINUX__IR4635/web-service/supplier'
 share_dir: '/mnt/backup'
 mount_timeout: '300'
 

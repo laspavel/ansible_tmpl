@@ -6,8 +6,8 @@ scripts_dir: /etc/tools/backup
 backup_min: 00
 backup_hour: 01
 
-#smb_share: //atbmarket.com/backup/LINUX__IR4635
-smb_share: //atbmarket.com/backup/LINUX__IR4635/PSQL_BACKUP
+#smb_share: //example.com/backup/LINUX__IR4635
+smb_share: //example.com/backup/LINUX__IR4635/PSQL_BACKUP
 backups_dir: /mnt/BACKUP
 #backups_dest_dir: /mnt/BACKUP
 backup_user: 'be'

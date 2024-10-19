@@ -6,7 +6,7 @@
 #    proxy_env:
 #      http_proxy: http://172.16.200.160:9999
 #      https_proxy: http://172.16.200.160:9999
-#      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+#      no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
   gather_facts: false
   tasks:
      - name: Install EPEL-RELEASE
@@ -44,7 +44,7 @@
          state: absent
 
      - name: Git clone configs
-       command: git clone -c http.sslVerify=false https://zabbix_deploy:g2M5P7pZSm@git.atbmarket.com/Zabbix-Agent-Linux/zabbix-agent.git /etc/zabbix
+       command: git clone -c http.sslVerify=false https://zabbix_deploy:g2M5P7pZSm@git.example.com/Zabbix-Agent-Linux/zabbix-agent.git /etc/zabbix
 
      - name: Zabbix deploy
        command: /etc/zabbix/zabbix_agentd.d/scripts/deploy_zabbix_agent.sh

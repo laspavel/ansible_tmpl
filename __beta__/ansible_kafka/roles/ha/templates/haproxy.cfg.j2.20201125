@@ -102,7 +102,7 @@ frontend http_front
     option forwardfor except 127.0.0.0/8
 
     #### Setup virtual host routing for HTTP
-      #telerikreporting.store-plus.atbmarket.com
+      #telerikreporting.store-plus.example.com
     acl is_telerik_80 hdr_end(host) -i {{ telerik_host }}
     use_backend HTTP_telerik_80 if is_telerik_80
 
@@ -128,7 +128,7 @@ frontend HTTPS_front_443
    mode tcp
 
 #### Setup virtual host routing for HTTPS
-    # telerikreporting.store-plus.atbmarket.com
+    # telerikreporting.store-plus.example.com
 
     option tcplog
     option socket-stats

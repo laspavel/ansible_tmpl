@@ -6,7 +6,7 @@
     - restart nginx
   tags: reconfigure
 
-- name: Copy SSL cert for WEB (supplier.atbmarket.com)
+- name: Copy SSL cert for WEB (supplier.example.com)
   ansible.builtin.copy:
     src: '{{ cert }}'
     dest: '/etc/ssl/{{ cert }}'
@@ -14,7 +14,7 @@
   notify:
     - restart nginx
 
-- name: Copy SSL key for WEB (supplier.atbmarket.com)
+- name: Copy SSL key for WEB (supplier.example.com)
   ansible.builtin.copy:
     src: '{{ key }}'
     dest: '/etc/ssl/{{ key }}'

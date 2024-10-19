@@ -1,31 +1,31 @@
-cluster_name: DOM1
+cluster_name: ASPO1
 nodes:
   - address: 10.0.2.16
     internal_address: 10.0.2.16
-    hostname_override: dom1-k8m-t01.example.com
+    hostname_override: aspo1-k8m-t01.example.com
     user: kuber
-    ssh_key_path: /home/lpa/_/Projects/Domino/RKE3-Playbooks/dom1_cluster/keys/ids/id_rsa
+    ssh_key_path: /home/lpa/_/Projects/StorePlus/RKE3-Playbooks/aspo1_cluster/keys/ids/id_rsa
     role: [controlplane,etcd,]
 
   - address: 10.0.2.24
     internal_address: 10.0.2.24
-    hostname_override: dom1-k8m-t02.example.com
+    hostname_override: aspo1-k8m-t02.example.com
     user: kuber
-    ssh_key_path: /home/lpa/_/Projects/Domino/RKE3-Playbooks/dom1_cluster/keys/ids/id_rsa
+    ssh_key_path: /home/lpa/_/Projects/StorePlus/RKE3-Playbooks/aspo1_cluster/keys/ids/id_rsa
     role: [controlplane,etcd,]
 
   - address: 10.0.2.67
     internal_address: 10.0.2.67
-    hostname_override: dom1-k8m-t03.example.com
+    hostname_override: aspo1-k8m-t03.example.com
     user: kuber
-    ssh_key_path: /home/lpa/_/Projects/Domino/RKE3-Playbooks/dom1_cluster/keys/ids/id_rsa
+    ssh_key_path: /home/lpa/_/Projects/StorePlus/RKE3-Playbooks/aspo1_cluster/keys/ids/id_rsa
     role: [controlplane,etcd,]
 
   - address: 10.0.2.70
     internal_address: 10.0.2.70
-    hostname_override: dom1-k8w-t01.example.com
+    hostname_override: aspo1-k8w-t01.example.com
     user: kuber
-    ssh_key_path: /home/lpa/_/Projects/Domino/RKE3-Playbooks/dom1_cluster/keys/ids/id_rsa
+    ssh_key_path: /home/lpa/_/Projects/StorePlus/RKE3-Playbooks/aspo1_cluster/keys/ids/id_rsa
     role: [worker,]
     labels:
       deploy_services: true
@@ -34,18 +34,18 @@ nodes:
 
   - address: 10.0.2.78
     internal_address: 10.0.2.78
-    hostname_override: dom1-k8w-t02.example.com
+    hostname_override: aspo1-k8w-t02.example.com
     user: kuber
-    ssh_key_path: /home/lpa/_/Projects/Domino/RKE3-Playbooks/dom1_cluster/keys/ids/id_rsa
+    ssh_key_path: /home/lpa/_/Projects/StorePlus/RKE3-Playbooks/aspo1_cluster/keys/ids/id_rsa
     role: [worker,]
     labels:
       deploy_services: true
 
   - address: 10.0.2.79
     internal_address: 10.0.2.79
-    hostname_override: dom1-k8w-t03.example.com
+    hostname_override: aspo1-k8w-t03.example.com
     user: kuber
-    ssh_key_path: /home/lpa/_/Projects/Domino/RKE3-Playbooks/dom1_cluster/keys/ids/id_rsa
+    ssh_key_path: /home/lpa/_/Projects/StorePlus/RKE3-Playbooks/aspo1_cluster/keys/ids/id_rsa
     role: [worker,]
     labels:
       deploy_services: efk
@@ -161,15 +161,18 @@ services:
     secrets_encryption_config:
       enabled: true
     extra_args:
+      max-requests-inflight: "1000"
+      max-mutating-requests-inflight: "500"
+      request-timeout: "2m"
       anonymous-auth: "false"
-      enable-admission-plugins: "ServiceAccount,NamespaceLifecycle,LimitRanger,PersistentVolumeLabel,DefaultStorageClass,ResourceQuota,DefaultTolerationSeconds,AlwaysPullImages,DenyEscalatingExec,NodeRestriction,EventRateLimit,PodSecurityPolicy"
+      enable-admission-plugins: "ServiceAccount,NamespaceLifecycle,LimitRanger,PersistentVolumeLabel,DefaultStorageClass,ResourceQuota,DefaultTolerationSeconds,AlwaysPullImages,DenyEscalatingExec,NodeRestriction,EventRateLimit"
       profiling: "false"
       service-account-lookup: "true"
       tls-cipher-suites: "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_RSA_WITH_AES_256_GCM_SHA384,TLS_RSA_WITH_AES_128_GCM_SHA256"
     extra_binds:
       - "/opt/kubernetes:/opt/kubernetes"
   kubelet:
-    cluster_domain: dom1.domino.example.com
+    cluster_domain: aspo1.store-plus.example.com
 #    cluster_dns_server: 10.43.0.10
     cluster_dns_server: 10.43.0.10
     generate_serving_certificate: true

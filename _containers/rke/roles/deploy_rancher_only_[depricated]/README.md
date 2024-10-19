@@ -48,8 +48,8 @@ rke_cluster_group_inventory_name: "{{ groups['rke_' + inventory_hostname] }}"
 ### Rancher Cluster Settings
 # General Rancher Settings
 rancher_hostname: ""
-rancher_admin_password: "XXXxxxXXX"
-rancher_admin_initial_password: "XXXxxxXXX"
+rancher_admin_password: ""
+rancher_admin_initial_password: admin
 rancher_telemetry: out
 # Lets Encrypt Configuration
 # Enable Cert-Manager for Let's Encrypt support

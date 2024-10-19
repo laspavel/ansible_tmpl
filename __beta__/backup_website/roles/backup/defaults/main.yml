@@ -1,7 +1,7 @@
 backup_dir: /var/www
 share_dir: '/mnt/BACKUP'
 share_path: '//192.168.121.226/backup'
-target_dir: '/mnt/BACKUP/web-service/www.atbmarket.com/'
+target_dir: '/mnt/BACKUP/web-service/www.example.com/'
 scripts_dir: /etc/tools
 
 backup_user: 'rmsuser'

@@ -33,5 +33,5 @@ post_max_size: 100M
 
 ssh_user: root
 
-cert: supplier.atbmarket.com.crt
-key: supplier.atbmarket.com.key
+cert: supplier.example.com.crt
+key: supplier.example.com.key

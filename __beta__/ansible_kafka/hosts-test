@@ -2,7 +2,7 @@
 
 [all:vars]
   is_production=no
-  proxy_env={"http_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "https_proxy" : "http://proxy-dev.store-plus.atbmarket.com:8080", "no_proxy" : ".atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+  proxy_env={"http_proxy" : "http://proxy-dev.store-plus.example.com:8080", "https_proxy" : "http://proxy-dev.store-plus.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
   ansible_user=root
   ansible_ssh_extra_args='-o StrictHostKeyChecking=no'
 

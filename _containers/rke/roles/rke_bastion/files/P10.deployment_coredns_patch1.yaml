@@ -11,4 +11,11 @@ spec:
             nodeSelectorTerms:
             - matchExpressions:
               - key: node-role.kubernetes.io/controlplane
-                operator: Exists
+                operator: In
+                values:
+                - "true"
+      tolerations:
+        - key: node-role.kubernetes.io/controlplane
+          operator: Exists
+        - key: node-role.kubernetes.io/etcd
+          operator: Exists

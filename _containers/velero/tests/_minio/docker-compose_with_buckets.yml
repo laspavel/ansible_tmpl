@@ -12,7 +12,7 @@ services:
       MINIO_SECRET_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
     command: server /export
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://minio-test.atbmarket.com/minio/health/live"]
+      test: ["CMD", "curl", "-f", "http://minio-test.example.com/minio/health/live"]
       interval: 30s
       timeout: 20s
       retries: 3

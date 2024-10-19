@@ -66,8 +66,8 @@ rke_cluster_group_inventory_name: "{{ cluster_name }}"
 ### Rancher Cluster Settings
 # General Rancher Settings
 rancher_hostname: "rancher-test.example.com"
-rancher_admin_password: "XXXxxxXXX"
-rancher_admin_initial_password: "XXXxxxXXX"
+rancher_admin_password: "adminadminadmin1"
+rancher_admin_initial_password: adminadminadmin
 rancher_telemetry: out
 # Lets Encrypt Configuration
 # Enable Cert-Manager for Let's Encrypt support
@@ -95,13 +95,13 @@ rancher_ad_hosts:
   - example.com
 rancher_ad_sa_dn: "zab3_ldap_search"
 rancher_ad_tls: false
-rancher_ad_user_searchbase: dc=example,dc=com
+rancher_ad_user_searchbase: dc=atbmarket,dc=com
 rancher_ad_user_filter: "(&(objectClass=user)(objectCategory=person))"
 rancher_ad_user_login_attribute: sAMAccountName
 rancher_ad_user_object_class: person
-rancher_ad_sa_pw: "XXXxxxXXX"
+rancher_ad_sa_pw: Ntckf_55
 rancher_ad_username: "k8s-user"
-rancher_ad_password: "XXXxxxXXX"
+rancher_ad_password: "123123123uni"
 ############################################################
 
 ### Rancher LDAP authorization
@@ -116,7 +116,7 @@ rancher_ldap_user_searchbase: dc=example,dc=com
 rancher_ldap_user_filter: "(&(objectClass=user)(objectCategory=person))"
 rancher_ldap_user_login_attribute: sAMAccountName
 rancher_ldap_user_object_class: user
-rancher_ldap_sa_pw: "XXXxxxXXX"
+rancher_ldap_sa_pw: Ntckf_55x
 rancher_ldap_username: k8s-user
-rancher_ldap_password: "XXXxxxXXX"
+rancher_ldap_password: 123123123As
 ############################################################

@@ -1,0 +1,13 @@
+---
+- name: Download binary dependencies
+  delegate_to: localhost
+  import_tasks: dependencies.yml
+
+- name: RKE Config
+  delegate_to: localhost
+  import_tasks: rke-config.yml
+
+- name: RKE Up
+  delegate_to: localhost
+  import_tasks: rke-up.yml
+

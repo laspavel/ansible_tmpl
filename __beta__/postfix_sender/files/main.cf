@@ -315,7 +315,7 @@ unknown_local_recipient_reject_code = 550
 #relayhost = [mailserver.isp.tld]
 #relayhost = uucphost
 #relayhost = [an.ip.add.ress]
-relayhost = [ex.atbmarket.com]:25
+relayhost = [ex.example.com]:25
 
 # REJECTING UNKNOWN RELAY USERS
 #

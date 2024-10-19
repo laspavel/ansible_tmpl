@@ -1,6 +1,6 @@
 apiVersion: management.cattle.io/v3
 clusterName: local
-groupPrincipalName: activedirectory_group://CN=Domino_Rancher_RW,OU=Store\+,OU=Groups,DC=example,DC=com
+groupPrincipalName: activedirectory_group://CN=StorePlus_Rancher_RO,OU=Store\+,OU=Groups,DC=atbmarket,DC=com
 kind: ClusterRoleTemplateBinding
 metadata:
   annotations:
@@ -14,6 +14,6 @@ metadata:
     auth.management.cattle.io/crb-rb-labels-updated: "true"
     authz.cluster.cattle.io/crb-rb-labels-updated: "true"
     cattle.io/creator: norman
-  name: rw-role-binding
+  name: ro-role-binding
   namespace: local
-roleTemplateName: role-tmpl-rw1
+roleTemplateName: role-tmpl-ro1

@@ -63,5 +63,5 @@ COPY postgres_log FROM '/var/lib/pgsql/12/data/log/postgresql-Thu.csv' WITH csv;
 ООО «АТБ-Маркет»
 
 моб.: +38 (067) 322 07 57
-mail: podolyak@atbmarket.com
+mail: podolyak@example.com
 

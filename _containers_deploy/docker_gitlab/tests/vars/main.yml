@@ -3,7 +3,7 @@ new_users:
 docker_users:
     - dockuser
 docker_gitlab_user: dockuser
-docker_gitlab_host: supply-git.atbmarket.com
+docker_gitlab_host: supply-git.example.com
 docker_gitlab_startpass: password
 docker_gitlab_port_ssh: 2223
 proxy_env:

@@ -15,7 +15,7 @@ mysql_root_password: __CHANGE_ME__
 proxy_env:
       http_proxy: http://172.16.200.30:8888
       https_proxy: http://172.16.200.30:8888
-      no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
 docker_vhosts:
     - vname: myhost1.com
       proxy_pass: http://localhost:8999

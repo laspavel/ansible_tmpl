@@ -1,13 +1,13 @@
 #proxy_env:
-#  http_proxy:  http://tz-proxy-test.atbmarket.com:9999
-#  https_proxy: http://tz-proxy-test.atbmarket.com:9999
-#  no_proxy: .atbmarket.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+#  http_proxy:  http://tz-proxy-test.example.com:9999
+#  https_proxy: http://tz-proxy-test.example.com:9999
+#  no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
 global_maxconn: 150000
 defaults_maxconn: 50000
 http_front_maxconn: 50000
 back_443_fullconn: 50000
 host_maxconn: 5000
-cert: WILD.store-plus.atbmarket.com.pem
+cert: WILD.store-plus.example.com.pem
 test_header: 'X-Beta-Version true'
 test_store_list: test_store_list.txt
 virtual_router_id: 51

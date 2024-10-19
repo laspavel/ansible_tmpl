@@ -17,9 +17,9 @@
       ansible.posix.selinux:
           state: disabled
 
-    - name: Copy proxy.atbmarket.com root CA
+    - name: Copy proxy.example.com root CA
       copy:
-          src: files/proxy.atbmarket.com_CA.crt
+          src: files/proxy.example.com_CA.crt
           dest: /etc/pki/ca-trust/source/anchors
           owner: root
           group: root
@@ -35,7 +35,7 @@
     - name: Add proxy to yum.conf
       lineinfile:
           dest: /etc/yum.conf
-          line: proxy=http://squid-dn:123456Aa@proxy.atbmarket.com:8080
+          line: proxy=http://squid-dn:123456Aa@proxy.example.com:8080
       when: test_yum_proxy.stdout == "0"
 
     - name: Enable EPEL and SCL Repos on CentOS 7
@@ -48,7 +48,7 @@
       yum_repository:
           name: Squid_Local
           description: Local Squid repo
-          baseurl: http://tz-squid-ha.atbmarket.com/repo/centos/$releasever/$basearch/
+          baseurl: http://tz-squid-ha.example.com/repo/centos/$releasever/$basearch/
           gpgcheck: no
           enabled: yes
           proxy: _none_

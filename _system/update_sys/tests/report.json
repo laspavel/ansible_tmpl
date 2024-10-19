@@ -14,7 +14,7 @@
             "tasks": [
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "_ansible_verbose_override": true,
                             "action": "gather_facts",
@@ -247,7 +247,7 @@
                                         "timeout": "1"
                                     },
                                     "search": [
-                                        "atbmarket.com"
+                                        "example.com"
                                     ]
                                 },
                                 "ansible_docker0": {
@@ -337,7 +337,7 @@
                                     "timestamping": [],
                                     "type": "bridge"
                                 },
-                                "ansible_domain": "atbmarket.com.atbmarket.com",
+                                "ansible_domain": "example.com.example.com",
                                 "ansible_effective_group_id": 0,
                                 "ansible_effective_user_id": 0,
                                 "ansible_env": {
@@ -454,7 +454,7 @@
                                 "ansible_fibre_channel_wwn": [],
                                 "ansible_fips": false,
                                 "ansible_form_factor": "Desktop",
-                                "ansible_fqdn": "aspo-bst-t01.atbmarket.com.atbmarket.com",
+                                "ansible_fqdn": "aspo-bst-t01.example.com.example.com",
                                 "ansible_hostname": "aspo-bst-t01",
                                 "ansible_hostnqn": "nqn.2014-08.org.nvmexpress:uuid:92c66616-a635-46ce-aad7-6eaf6ddd6e2e",
                                 "ansible_interfaces": [
@@ -610,7 +610,7 @@
                                         "uuid": "EFDB-862B"
                                     }
                                 ],
-                                "ansible_nodename": "aspo-bst-t01.atbmarket.com",
+                                "ansible_nodename": "aspo-bst-t01.example.com",
                                 "ansible_os_family": "RedHat",
                                 "ansible_pkg_mgr": "dnf",
                                 "ansible_proc_cmdline": {
@@ -694,7 +694,7 @@
                             "changed": false,
                             "deprecations": [],
                             "warnings": [
-                                "Platform linux on host aspo-bst-t01.atbmarket.com is using the discovered Python interpreter at /usr/bin/python3.6, but future installation of another Python interpreter could change this. See https://docs.ansible.com/ansible/2.9/reference_appendices/interpreter_discovery.html for more information."
+                                "Platform linux on host aspo-bst-t01.example.com is using the discovered Python interpreter at /usr/bin/python3.6, but future installation of another Python interpreter could change this. See https://docs.ansible.com/ansible/2.9/reference_appendices/interpreter_discovery.html for more information."
                             ]
                         }
                     },
@@ -709,7 +709,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "copy",
                             "changed": true,
@@ -741,7 +741,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "set_fact",
                             "ansible_facts": {
@@ -761,7 +761,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "yum",
                             "changed": false,
@@ -826,7 +826,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "_ansible_verbose_always": true,
                             "action": "debug",
@@ -851,7 +851,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "copy",
                             "changed": false,
@@ -870,7 +870,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "set_fact",
                             "changed": false,
@@ -889,7 +889,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "shell",
                             "changed": false,
@@ -908,7 +908,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "yum",
                             "changed": false,
@@ -927,7 +927,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "debug",
                             "changed": false,
@@ -946,7 +946,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "yum",
                             "changed": false,
@@ -965,7 +965,7 @@
                 },
                 {
                     "hosts": {
-                        "aspo-bst-t01.atbmarket.com": {
+                        "aspo-bst-t01.example.com": {
                             "_ansible_no_log": false,
                             "action": "debug",
                             "changed": false,
@@ -986,7 +986,7 @@
         }
     ],
     "stats": {
-        "aspo-bst-t01.atbmarket.com": {
+        "aspo-bst-t01.example.com": {
             "changed": 1,
             "failures": 0,
             "ignored": 0,

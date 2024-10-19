@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: rancher
+  name: metrics-server
 spec:
   template:
     spec:
@@ -10,7 +10,12 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
             - matchExpressions:
-              - key: rancher-web1
+              - key: node-role.kubernetes.io/controlplane
                 operator: In
                 values:
-                - "true"
+                - "true"    
+      tolerations:
+        - key: node-role.kubernetes.io/controlplane
+          operator: Exists
+        - key: node-role.kubernetes.io/etcd
+          operator: Exists

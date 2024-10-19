@@ -1,5 +1,4 @@
 ---
-# Add user for Docker service
 - name: Create groups
   group:
     name: "{{ item }}"
@@ -29,7 +28,7 @@
 
 - name: Pushes rsa key to centos home directory
   copy:
-    src: ~/.ssh/id_rsa.pub
+    src: "{{ playbook_dir }}/keys/ids/id_rsa.pub"
     dest: "/home/{{ docker_user }}/.ssh/authorized_keys"
     owner: "{{ docker_user }}"
     mode: 0600

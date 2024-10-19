@@ -13,7 +13,7 @@ YELLOW="$(echo -e '\033[1;33m')"
 DB_BACKUP_NAME=backup_db
 DB_BACKUP_TABLE=backup
 
-TARGETDIR=/mnt/BACKUP/web-service/etp.atbmarket.com
+TARGETDIR=/mnt/BACKUP/web-service/etp.example.com
 MARKERFILE=DO_NOT_DELETE.txt
 DAYD=180
 

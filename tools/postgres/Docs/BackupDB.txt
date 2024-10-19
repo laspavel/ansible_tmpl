@@ -72,4 +72,4 @@ pg_dump -d "posplus_masterdata_pos-dev" > /var/lib/pgsql/14/backups/backup_pospl
 Отключение бэкапирования бинарника /etc/cron.d/pgsql_backup -> F4 -> закоментить строку бэкапирования #
 
 #Пример pg_dumpall рабочий!!!
-cd /var/lib/pgsql/12/backups && export PGPASSWORD=azKl59jshY && pg_dumpall -h tz-psql-recover.atbmarket.com -U postgres | gzip > /var/lib/pgsql/12/backups/backup_all_db_tz-psql-recover_20220602.gz
+cd /var/lib/pgsql/12/backups && export PGPASSWORD=azKl59jshY && pg_dumpall -h tz-psql-recover.example.com -U postgres | gzip > /var/lib/pgsql/12/backups/backup_all_db_tz-psql-recover_20220602.gz

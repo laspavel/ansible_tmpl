@@ -11,4 +11,4 @@ disable.sh - запуск плейбука для выключения служ�
 uninstall.sh - запуск плейбука для удаления агента
 
 ----
-https://sentinelone.atbmarket.com/docs/en/agent-requirements-on-linux.html#agent-requirements-on-linux
+https://sentinelone.example.com/docs/en/agent-requirements-on-linux.html#agent-requirements-on-linux

@@ -5,8 +5,8 @@
   remote_user: root
   gather_facts: true
   tasks:
-  - name: Gather info
-    setup:
+    - name: Gather info
+      setup:
   tags: 
     - always
 
@@ -28,7 +28,7 @@
     - vars.yml
   tags: 
     - prepare
-    - all
+    - never
 
 - name: RUN force clean cluster
   hosts: mycluster
@@ -38,47 +38,47 @@
   vars_files:
     - vars.yml
   tasks:
-  - name: clean cluster
-    shell: "{{ rke_cluster_bin }} remove --force --config {{ rke_cluster_config }} && rm -rf {{ cluster_files_dir }}/*"
-    args:
-      chdir: "{{ cluster_files_dir }}"
-    delegate_to: localhost
-    run_once: true
-  - name: clean cluster files
-    shell: "rm -rf {{ item }}/*"
-    args:
-      creates: "{{ item }}"
-    with_items:
-    - /var/lib/kubelet
-    - /var/lib/rancher
-    - /var/lib/kubelet/pods/
-    - /etc/ceph
-    - /etc/cni
-    - /etc/kubernetes
-    - /etc/rancher
-    - /opt/cni
-    - /opt/rke
-    - /run/secrets/kubernetes.io
-    - /run/calico
-    - /run/flannel
-    - /var/lib/calico
-    - /var/lib/etcd
-    - /var/lib/cni
-    - /var/lib/kubelet
-    - /var/lib/rancher
-    - /var/log/containers
-    - /var/log/kube-audit
-    - /var/log/pods
-    - /var/run/calico
-    - /var/k8s-storage
-  - name: docker images and volumes clean
-    shell: "docker rm -f $(docker ps -qa); docker rmi -f $(docker images -q); docker volume rm $(docker volume ls -q)"
-  - name: Reboot node
-    reboot:
-      reboot_timeout: 120
+    - name: clean cluster
+      shell: "{{ rke_cluster_bin }} remove --force --config {{ rke_cluster_config }} && rm -rf {{ cluster_files_dir }}/*"
+      args:
+        chdir: "{{ cluster_files_dir }}"
+      delegate_to: localhost
+      run_once: true
+    - name: clean cluster files
+      shell: "rm -rf {{ item }}/*"
+      args:
+        creates: "{{ item }}"
+      with_items:
+        - /var/lib/kubelet
+        - /var/lib/rancher
+        - /var/lib/kubelet/pods/
+        - /etc/ceph
+        - /etc/cni
+        - /etc/kubernetes
+        - /etc/rancher
+        - /opt/cni
+        - /opt/rke
+        - /run/secrets/kubernetes.io
+        - /run/calico
+        - /run/flannel
+        - /var/lib/calico
+        - /var/lib/etcd
+        - /var/lib/cni
+        - /var/lib/kubelet
+        - /var/lib/rancher
+        - /var/log/containers
+        - /var/log/kube-audit
+        - /var/log/pods
+        - /var/run/calico
+        - /var/k8s-storage
+    - name: docker images and volumes clean
+      shell: "docker rm -f $(docker ps -qa); docker rmi -f $(docker images -q); docker volume rm $(docker volume ls -q) || true "
+    - name: Reboot node
+      reboot:
+        reboot_timeout: 120
   tags:
-  - clean
-  - never
+    - clean
+    - never
 
 - name: create k8s storage folder
   hosts: mycluster
@@ -91,20 +91,20 @@
     - vars.yml
   tags:
     - cluster
-    - all
+    - never
 
-- name: install a k8s cluster with rke and deploy Rancher Control Plane
+- name: install a k8s cluster
   hosts: localhost
   become: true
   remote_user: root
   gather_facts: false
   roles:
-    - role: rke_rancher_clusters
+    - role: rke_clusters
   vars_files:
     - vars.yml
   tags: 
     - cluster
-    - all
+    - never
 
 - name: deploy Rancher Control Plane (Custom Chart)
   hosts: localhost
@@ -144,7 +144,9 @@
   environment: "{{ proxy_env }}"
   vars_files:
     - vars.yml
-  tags: 
-    - bastion
-    - all
+  tags:
     - cluster
+    - rancher_only_from_repo
+    - rancher_only_custom
+    - bastion
+    - never
