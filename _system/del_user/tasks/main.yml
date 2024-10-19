@@ -1,0 +1,11 @@
+---
+- name: Remove user eleks
+  user:
+    name: "{{ work_user }}"
+    state: absent
+    remove: "{{ delete_userhome }}"
+
+- name: Remove group eleks
+  group:
+    name: "{{ work_user }}"
+    state: absent
