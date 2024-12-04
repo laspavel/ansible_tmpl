@@ -1,0 +1,49 @@
+---
+
+- name: Copy JDK Package (DEB)
+  copy:
+    src: "jdk-{{ jdk_version }}_linux-x64_bin.deb"
+    dest: "/root/jdk-{{ jdk_version }}_linux-x64_bin.deb"
+    owner: root
+    group: root
+    mode: "0744"
+  when: "ansible_distribution == 'Debian'"
+
+- name: Copy JDK Package (RPM)
+  copy:
+    src: "jdk-{{ jdk_version }}_linux-x64_bin.rpm"
+    dest: "/root/jdk-{{ jdk_version }}_linux-x64_bin.rpm"
+    owner: root
+    group: root
+    mode: "0744"
+  when: "(ansible_distribution == 'CentOS' or ansible_distribution == 'OracleLinux' or ansible_distribution == 'RedHat' or ansible_distribution == 'Rocky')"
+
+- name: install java 17 (RPM)
+  yum:
+    name: "/root/jdk-{{ jdk_version }}_linux-x64_bin.rpm"
+    state: present
+  when: "(ansible_distribution == 'CentOS' or ansible_distribution == 'OracleLinux' or ansible_distribution == 'RedHat' or ansible_distribution == 'Rocky')"
+
+- name: install java 17 (DEB)
+  apt:
+    deb: "/root/jdk-{{ jdk_version }}_linux-x64_bin.deb"
+    state: present
+  when: "ansible_distribution == 'Debian'"
+
+#- name: Correcting .bashrc for JAVA_HOME
+#  blockinfile:
+#    dest: "/home/{{ work_user }}/.bashrc"
+#    block: |
+#            JAVA_HOME=/usr/lib/jvm/jdk-{{ jdk_version }}-oracle-x64
+#            export JAVA_HOME
+#    marker: '# {mark} ANSIBLE JAVA_HOME BLOCK'
+#    insertbefore: BOF
+#    create: yes
+#  ignore_errors: true
+
+- name: Removing  JDK Package
+  file:
+    path: 
+     - "/root/jdk-{{ jdk_version }}_linux-x64_bin.rpm"
+     - "/root/jdk-{{ jdk_version }}_linux-x64_bin.deb"
+    state: absent
