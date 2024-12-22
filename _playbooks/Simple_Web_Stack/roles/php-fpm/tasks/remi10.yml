@@ -1,0 +1,8 @@
+---
+- name: download remi release 10 repo for php
+  get_url: url=http://rpms.remirepo.net/enterprise/remi-release-10.rpm dest=/tmp/remi-release-10.rpm
+
+- name: install remi repo 10
+  shell: /bin/rpm -Uvh /tmp/remi-release-10.rpm
+  register: remi_repo_result
+  failed_when: "'conflict' in remi_repo_result.stderr"
