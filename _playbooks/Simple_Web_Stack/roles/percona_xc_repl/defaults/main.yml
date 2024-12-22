@@ -1,9 +1,4 @@
-percona_repo_url: https://repo.percona.com/yum/percona-release-latest.noarch.rpm
-
-percona_xtradb: percona-xtradb-cluster-full-0:8.0.23-14.1.el{{ ansible_distribution_major_version }}.x86_64
-percona_xtrabackup: percona-xtrabackup-80-0:8.0.25-17.1.el{{ ansible_distribution_major_version }}.x86_64
 mysql_root_password: example_root
-
 replication_user: repluser
 replication_password: repl_password
 backup_dir: /backupdir/backup
