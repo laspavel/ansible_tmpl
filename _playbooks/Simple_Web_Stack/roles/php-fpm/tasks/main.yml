@@ -1,12 +1,19 @@
 ---
-
-- name: Add remi repo
+- name: Add remi repo (RHEL7)
   import_tasks: remi7.yml
   when: ansible_os_family == 'RedHat' and ansible_distribution_major_version == "7"
 
-- name: Add remi repo
+- name: Add remi repo (RHEL8)
   import_tasks: remi8.yml
   when: ansible_os_family == 'RedHat' and ansible_distribution_major_version == "8"
+
+- name: Add remi repo (RHEL9)
+  import_tasks: remi9.yml
+  when: ansible_os_family == 'RedHat' and ansible_distribution_major_version == "9"
+
+- name: Add remi repo (RHEL10)
+  import_tasks: remi10.yml
+  when: ansible_os_family == 'RedHat' and ansible_distribution_major_version == "10"
 
 - name: Add phpfpm repo
   import_tasks: "repo.yml"

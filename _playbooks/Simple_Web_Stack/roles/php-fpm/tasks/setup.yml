@@ -16,6 +16,7 @@
     - php-mysql
     - php-opcache
     - php-readline
+    - php-mysqli
     - php-mysqlnd
     - php-xml
     - php-zip
@@ -34,6 +35,15 @@
     - php-exif
     - php-xmlreader
     - php-dom
+    - php-fileinfo
+    - php-soap
+    - php-ctype
+    - php-ldap
+    - php-shmop
+    - php-xsl
+    - php-amqp
+    - php-swoole
+    - php-yaml
 #    - phpmyadmin
 
 - name: backup default php configuration

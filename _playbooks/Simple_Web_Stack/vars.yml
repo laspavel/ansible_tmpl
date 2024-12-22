@@ -1,4 +1,4 @@
-php_version: 7.3
+php_version: 8.3
 mysql_root_password: xxxxxxxx
 mysql_databases:
    - name: polr
@@ -9,3 +9,4 @@ mysql_users:
      host: "localhost"
      password: xxxxxxxxxxxxxxxx
      priv: polr.*:ALL
+

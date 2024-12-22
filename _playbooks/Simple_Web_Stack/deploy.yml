@@ -1,13 +1,25 @@
 ---
-- name: MyPlaybook
-  hosts: start
+#- name: Simple_web_stack_deploy
+#  hosts: start
+#  become: true
+#  remote_user: root
+#  gather_facts: true
+#  vars_files:
+#    - ./vars.yml
+#  roles:
+#    - role: nginx
+#    - role: php-fpm
+##    - role: mariadb
+#  environment: "{{ proxy_env }}"
+
+- name: Simple_PerconaXC_stack_deploy
+  hosts: percona
   become: true
   remote_user: root
   gather_facts: true
   vars_files:
     - ./vars.yml
   roles:
-#    - role: nginx
-    - role: php-fpm
-    - role: mariadb
+    - role: percona_xc_single
+#    - role: percona_xc_repl
   environment: "{{ proxy_env }}"

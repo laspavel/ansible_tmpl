@@ -1,9 +1,0 @@
----
-- name: Add remi-php70
-  yum_repository:
-      name: remi-php70
-      description: Remi's PHP 7.0 RPM repository for Enterprise Linux $releasever - $basearch
-      mirrorlist: http://rpms.remirepo.net/enterprise/$releasever/php70/mirror
-      enabled: yes
-      gpgcheck: 1
-      gpgkey: http://rpms.remirepo.net/RPM-GPG-KEY-remi

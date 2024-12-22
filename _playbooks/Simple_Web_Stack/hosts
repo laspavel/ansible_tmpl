@@ -1,15 +1,17 @@
 # Variables ---------------------------------------------------------------------------------------------------------------------------------
 
 [all:vars]
-proxy_env={"http_proxy" : "http://proxy.example.com:8080", "https_proxy" : "http://proxy.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
-php_version=7.3
+# proxy_env={"http_proxy" : "http://proxy.example.com:8080", "https_proxy" : "http://proxy.example.com:8080", "no_proxy" : ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"}
+proxy_env={"http_proxy" : "", "https_proxy" : "", "no_proxy" : ""}
 
 # Hosts -------------------------------------------------------------------------------------------------------------------------------------
 
 [start]
+TEST-T01  ansible_host=192.168.88.17
 
-TEST-T01  ansible_host=10.0.0.24
-
+#[percona]
+#TEST-T01  ansible_host=192.168.88.17
+#TEST-T02  ansible_host=192.168.88.22
 
 
 

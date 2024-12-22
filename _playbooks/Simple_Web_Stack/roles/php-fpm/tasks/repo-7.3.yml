@@ -1,3 +1,0 @@
----
-- name: Add remi-php73
-  shell: dnf module list reset php -y && dnf module enable php:remi-{{ php_version }} -y

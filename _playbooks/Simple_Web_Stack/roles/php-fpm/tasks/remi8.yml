@@ -1,8 +1,8 @@
 ---
-- name: download remi release repo for php
+- name: download remi release 8 repo for php
   get_url: url=http://rpms.remirepo.net/enterprise/remi-release-8.rpm dest=/tmp/remi-release-8.rpm
 
-- name: install remi repo
+- name: install remi repo 8
   shell: /bin/rpm -Uvh /tmp/remi-release-8.rpm
   register: remi_repo_result
   failed_when: "'conflict' in remi_repo_result.stderr"
