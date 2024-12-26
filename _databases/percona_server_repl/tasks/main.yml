@@ -124,15 +124,19 @@
     recurse: yes
   when: server_id == '2'
 
+- name: Restore backup to Slave
+  shell: restorecon -Rv /var/lib/mysql
+  when: server_id == '2'
+
 - name: start Mysql on Slave
   systemd:
-    name: mysql
+    name: mysqld
     state: started
     enabled: yes
   when: server_id == '2'
 
 - name: Replication setup
-  shell: mysql -u root -p"{{ mysql_root_password }}" -e "CHANGE MASTER TO MASTER_HOST='{{ master_ip }}', MASTER_USER='{{ replication_user }}', MASTER_PASSWORD='{{ replication_password }}', MASTER_LOG_FILE='{{ master_log_file }}',MASTER_LOG_POS={{ master_log_pos }}; START SLAVE;"
+  shell: mysql -u root -p"{{ mysql_root_password }}" -e "CHANGE MASTER TO MASTER_HOST='{{ master_ip }}', MASTER_USER='{{ replication_user }}', MASTER_PASSWORD='{{ replication_password }}', MASTER_LOG_FILE='{{ master_log_file }}', MASTER_LOG_POS={{ master_log_pos }}; START SLAVE;"
   when: server_id == '2'
 
 - name: Clean

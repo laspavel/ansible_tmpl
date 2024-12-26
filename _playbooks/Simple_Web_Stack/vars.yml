@@ -1,12 +1,12 @@
 php_version: 8.3
-mysql_root_password: xxxxxxxx
+mysql_root_password: Example_root_security_passw0rd
 mysql_databases:
    - name: polr
      collation: utf8_general_ci
      encoding: utf8
 mysql_users:
    - name: polr
-     host: "localhost"
-     password: xxxxxxxxxxxxxxxx
+     host: "%"
+     password: example_User_Security_Passw0rd
      priv: polr.*:ALL
 

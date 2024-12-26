@@ -1,4 +1,0 @@
-mysql_root_password: example_root
-replication_user: repluser
-replication_password: repl_password
-backup_dir: /backupdir/backup

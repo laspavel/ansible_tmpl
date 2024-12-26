@@ -17,24 +17,31 @@
   environment: "{{ proxy_env }}"
   register: install_status
 
-- name: "Configure Percona repository"
-  shell: "percona-release enable-only pxc-{{ percona_ver }} release"
+- name: Configure Percona repository
+  shell: "percona-release enable-only ps-{{ percona_ver }} release"
   environment: "{{ proxy_env }}"
   when: install_status.changed
 
-- name: "Configure Percona repository"
+- name: Configure Percona repository
   shell: "percona-release enable tools release"
   environment: "{{ proxy_env }}"
   when: install_status.changed
 
-- name: Install percona.
+- name: Install percona server
   yum:
-     name: "{{ percona_xtradb }}"
+     name: "{{ percona_package }}"
   environment: "{{ proxy_env }}"
+
+- name: Configure Percona XtraBackup repository
+  shell: "percona-release enable pxb-{{ percona_ver }} release"
+  environment: "{{ proxy_env }}"
+  when: install_status.changed
 
 - name: Install percona xtrabackup.
   yum:
-     name: "{{ percona_xtrabackup }}"
+     name:
+       - "{{ percona_xtrabackup }}"
+       - "lz4"
      state: present
   environment: "{{ proxy_env }}"
 
@@ -60,9 +67,6 @@
     state: enabled
     immediate: yes
   with_items:
-      - 4444
-      - 4567
-      - 4568
       - 3306
 
 - name: get mysql temp password (master)

@@ -20,6 +20,6 @@
   vars_files:
     - ./vars.yml
   roles:
-    - role: percona_xc_single
-#    - role: percona_xc_repl
+#     - role: percona_server_single
+     - role: percona_server_repl84
   environment: "{{ proxy_env }}"

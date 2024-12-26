@@ -1,0 +1,151 @@
+- name: Get server_id
+  set_fact:
+    server_id: "{% for name in groups['percona'] %}{% if name == inventory_hostname %}{{ loop.index }}{% endif %}{% endfor %}"
+
+- name: get master ip
+  set_fact:
+    master_ip: "{{ hostvars[groups['percona'][0]]['ansible_host'] }}"
+
+- name: get slave ip
+  set_fact:
+    slave_ip: "{{ hostvars[groups['percona'][1]]['ansible_host'] }}"
+
+- name: Setup rsync
+  yum: 
+    name: rsync
+    state: present
+
+- name: Create repl user
+  shell: mysql -u root -p"{{ mysql_root_password }}" -e "CREATE USER '{{ replication_user }}'@'%' IDENTIFIED WITH mysql_native_password BY '{{ replication_password }}';GRANT REPLICATION SLAVE ON *.* TO '{{ replication_user }}'@'%';FLUSH PRIVILEGES;"
+  when: server_id == '1'
+  ignore_errors: true
+
+- name: Clean backup folder
+  file:
+    path: "{{ backup_dir }}"
+    state: absent
+
+- name: Create backup folder
+  file:
+    path: "{{ backup_dir }}"
+    state: directory
+    mode: "0775"
+    owner: "mysql"
+    group: "mysql"
+
+- name: Clean id_rsa folder
+  file:
+    path: "/tmp/percona_repl1"
+    state: absent
+
+- name: Create id_rsa folder
+  file:
+    path: "/tmp/percona_repl1"
+    state: directory
+
+- name: Create backup
+  shell: "xtrabackup --backup --target-dir={{ backup_dir }} --user=root --password={{ mysql_root_password }} && xtrabackup --prepare --target-dir={{ backup_dir }}"
+  when: server_id == '1'
+
+- name: Generate RSA host key
+  community.crypto.openssh_keypair:
+    path: /tmp/percona_repl1/id_rsa_tmp1
+    force: true
+    size: 4096
+  when: server_id == '1'
+
+- name: Store file into /root/.ssh/id_rsa_tmp1.pub
+  fetch:
+    src: /tmp/percona_repl1/id_rsa_tmp1.pub
+    dest: /tmp/percona_repl1/id_rsa_tmp1.pub
+    flat: yes
+  delegate_to: "{{ master_ip }}"
+
+- name: Set authorized key for rsync (temponary ssh key)
+  authorized_key:
+    user: root
+    state: present
+    key: "{{ lookup('file', '/tmp/percona_repl1/id_rsa_tmp1.pub') }}"
+  when: server_id == '2'
+
+- name: Copy backup_dir from server_id=1 to server_id=2
+  shell: rsync -avz -e "ssh -i /tmp/percona_repl1/id_rsa_tmp1 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" {{ backup_dir }}/ {{ slave_ip }}:{{ backup_dir }}
+  delegate_to: "{{ master_ip }}"
+
+- name: Remove temponary ssh key 
+  authorized_key:
+    user: "root"
+    key: "{{ lookup('file', '/tmp/percona_repl1/id_rsa_tmp1.pub') }}"
+    manage_dir: false
+    state: absent
+
+- name: Fetch xtrabackup_binlog_info from remote host
+  slurp:
+    src: "{{ backup_dir }}/xtrabackup_binlog_info"
+  when: server_id == '2'
+  register: binlog_info_raw
+
+- name: Parse MASTER_LOG_FILE and MASTER_LOG_POS
+  set_fact:
+    master_log_file: "{{ (binlog_info_raw['content'] | b64decode | split('\n') | first | split).0 }}"
+    master_log_pos: "{{ (binlog_info_raw['content'] | b64decode | split('\n') | first | split).1 }}"
+  when: server_id == '2'
+
+- name: stop Mysql on Slave
+  systemd:
+    name: mysql
+    state: stopped
+    enabled: yes
+  when: server_id == '2'
+
+- name: Delete mysql folder on Slave
+  file:
+    path: /var/lib/mysql
+    state: absent
+  when: server_id == '2'
+
+- name: Create mysql folder on Slave
+  file:
+    path: /var/lib/mysql
+    state: directory
+    owner: "mysql"
+    group: "mysql"
+  when: server_id == '2'
+
+- name: Restore backup to Slave
+  shell: xtrabackup --copy-back --target-dir={{ backup_dir }}
+  when: server_id == '2'
+
+- name: Reset owner mysql folder on Slave
+  file:
+    path: /var/lib/mysql
+    owner: mysql
+    group: mysql
+    recurse: yes
+  when: server_id == '2'
+
+- name: Restore backup to Slave
+  shell: restorecon -Rv /var/lib/mysql
+  when: server_id == '2'
+
+- name: start Mysql on Slave
+  systemd:
+    name: mysqld
+    state: started
+    enabled: yes
+  when: server_id == '2'
+
+- name: Replication setup
+  shell: mysql -u root -p"{{ mysql_root_password }}" -e "CHANGE REPLICATION SOURCE TO SOURCE_HOST='{{ master_ip }}', SOURCE_USER='{{ replication_user }}', SOURCE_PASSWORD='{{ replication_password }}', SOURCE_LOG_FILE='{{ master_log_file }}', SOURCE_LOG_POS={{ master_log_pos }}; START REPLICA;"
+  when: server_id == '2'
+
+- name: Clean
+  file:
+    path: 
+      - "{{ backup_dir }}"
+      - "/tmp/percona_repl1"
+    state: absent
+
+
+
+

@@ -2,6 +2,6 @@
   systemd:
     state: restarted
     daemon_reload: yes
-    name: mysql
+    name: mysqld
     enabled: yes
   
