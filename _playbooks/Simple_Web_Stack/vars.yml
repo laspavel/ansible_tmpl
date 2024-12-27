@@ -1,12 +1,19 @@
 php_version: 8.3
 mysql_root_password: Example_root_security_passw0rd
 mysql_databases:
-   - name: polr
-     collation: utf8_general_ci
-     encoding: utf8
+   - name: promo
+     collation: utf8mb4_unicode_ci
+     encoding: utf8mb4
 mysql_users:
-   - name: polr
+   - name: promo
      host: "%"
      password: example_User_Security_Passw0rd
-     priv: polr.*:ALL
+     priv: "select, insert, update, delete"
+     db: promo
+   - name: promo_migration
+     host: "%"
+     password: example_User_Security_Passw0rd
+     priv: "all privileges"
+     db: promo
+
 

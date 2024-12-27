@@ -6,12 +6,12 @@ proxy_env={"http_proxy" : "", "https_proxy" : "", "no_proxy" : ""}
 
 # Hosts -------------------------------------------------------------------------------------------------------------------------------------
 
-[start]
-TEST-T01  ansible_host=192.168.88.17
+#[start]
+#TEST-T01  ansible_host=192.168.88.23
 
-#[percona]
-#TEST-T01  ansible_host=192.168.88.17
-#TEST-T02  ansible_host=192.168.88.22
+[percona]
+TEST-T01  ansible_host=192.168.88.23
+#TEST-T02  ansible_host=192.168.88.17
 
 
 
