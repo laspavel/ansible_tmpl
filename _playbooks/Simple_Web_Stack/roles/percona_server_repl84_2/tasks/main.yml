@@ -1,0 +1,225 @@
+- name: Get server_id
+  set_fact:
+    server_id: "{% for name in groups['percona'] %}{% if name == inventory_hostname %}{{ loop.index }}{% endif %}{% endfor %}"
+
+- name: get master ip
+  set_fact:
+    master_ip: "{{ hostvars[groups['percona'][0]]['ansible_host'] }}"
+
+- name: get slave ip
+  set_fact:
+    slave_ip: "{{ hostvars[groups['percona'][1]]['ansible_host'] }}"
+
+- name: Install required packages
+  yum:
+    name:
+      - openssl
+      - rsync
+    state: present
+
+- name: Create SSL folder
+  file:
+    path: "/etc/mysql/ssl"
+    state: directory
+    mode: "0775"
+    owner: "mysql"
+    group: "mysql"
+
+- name: Generate CA certificate on first server
+  shell: |
+    openssl genrsa 2048 > /etc/mysql/ssl/ca-key.pem
+    openssl req -new -x509 -nodes -days 3650 -key /etc/mysql/ssl/ca-key.pem -out /etc/mysql/ssl/ca.pem -subj "/CN=MySQL CA"
+  args:
+    creates: /etc/mysql/ssl/ca.pem
+  when: server_id == '1'
+
+- name: Fetch and distribute CA certificates
+  block:
+    - name: Fetch CA certificate and key from master
+      fetch:
+        src: "/etc/mysql/ssl/{{ item }}"
+        dest: "/tmp/{{ item }}"
+        flat: yes
+      with_items:
+        - ca.pem
+        - ca-key.pem
+      when: server_id == '1'
+
+    - name: Distribute CA certificate and key to all servers
+      copy:
+        src: "/tmp/{{ item }}"
+        dest: "/etc/mysql/ssl/{{ item }}"
+        owner: mysql
+        group: mysql
+        mode: "0400"
+      with_items:
+        - ca.pem
+        - ca-key.pem
+
+    - name: Remove temporary CA certificate and key
+      file:
+        path: "/tmp/{{ item }}"
+        state: absent
+      with_items:
+        - ca.pem
+        - ca-key.pem
+        
+- name: Generate unique server certificates
+  shell: |
+    openssl req -newkey rsa:2048 -days 3650 -nodes -keyout /etc/mysql/ssl/server-key.pem -out /etc/mysql/ssl/server-req.pem -subj "/CN={{ ansible_hostname }}"
+    openssl x509 -req -in /etc/mysql/ssl/server-req.pem -days 3650 -CA /etc/mysql/ssl/ca.pem -CAkey /etc/mysql/ssl/ca-key.pem -set_serial $((RANDOM + 1)) -out /etc/mysql/ssl/server-cert.pem
+    chown mysql:mysql /etc/mysql/ssl/ca.pem
+    chown mysql:mysql /etc/mysql/ssl/server-cert.pem
+    chown mysql:mysql /etc/mysql/ssl/server-key.pem
+  args:
+    creates: /etc/mysql/ssl/server-cert.pem
+
+- name: Configure MySQL for SSL on all servers
+  blockinfile:
+    path: /etc/my.cnf
+    insertafter: "^[mysqld]"
+    block: |
+      ssl-ca=/etc/mysql/ssl/ca.pem
+      ssl-cert=/etc/mysql/ssl/server-cert.pem
+      ssl-key=/etc/mysql/ssl/server-key.pem
+    
+
+- name: Restart MySQL for SSL configuration
+  systemd:
+    name: mysqld
+    state: restarted
+  
+- name: Create repl user
+  shell: mysql -u root -p"{{ mysql_root_password }}" -e "CREATE USER '{{ replication_user }}'@'%' IDENTIFIED BY '{{ replication_password }}';GRANT REPLICATION SLAVE ON *.* TO '{{ replication_user }}'@'%';FLUSH PRIVILEGES;"
+  when: server_id == '1'
+  ignore_errors: true
+
+- name: Clean backup folder
+  file:
+    path: "{{ backup_dir }}"
+    state: absent
+
+- name: Create backup folder
+  file:
+    path: "{{ backup_dir }}"
+    state: directory
+    mode: "0775"
+    owner: "mysql"
+    group: "mysql"
+
+- name: Clean id_rsa folder
+  file:
+    path: "/tmp/percona_repl1"
+    state: absent
+
+- name: Create id_rsa folder
+  file:
+    path: "/tmp/percona_repl1"
+    state: directory
+
+- name: Create backup
+  shell: "xtrabackup --backup --target-dir={{ backup_dir }} --user=root --password={{ mysql_root_password }} && xtrabackup --prepare --target-dir={{ backup_dir }}"
+  when: server_id == '1'
+
+- name: Generate RSA host key
+  community.crypto.openssh_keypair:
+    path: /tmp/percona_repl1/id_rsa_tmp1
+    force: true
+    size: 4096
+  when: server_id == '1'
+
+- name: Store file into /root/.ssh/id_rsa_tmp1.pub
+  fetch:
+    src: /tmp/percona_repl1/id_rsa_tmp1.pub
+    dest: /tmp/percona_repl1/id_rsa_tmp1.pub
+    flat: yes
+  delegate_to: "{{ master_ip }}"
+
+- name: Set authorized key for rsync (temponary ssh key)
+  authorized_key:
+    user: root
+    state: present
+    key: "{{ lookup('file', '/tmp/percona_repl1/id_rsa_tmp1.pub') }}"
+  when: server_id == '2'
+
+- name: Copy backup_dir from server_id=1 to server_id=2
+  shell: rsync -avz -e "ssh -i /tmp/percona_repl1/id_rsa_tmp1 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" {{ backup_dir }}/ {{ slave_ip }}:{{ backup_dir }}
+  delegate_to: "{{ master_ip }}"
+
+- name: Remove temponary ssh key 
+  authorized_key:
+    user: "root"
+    key: "{{ lookup('file', '/tmp/percona_repl1/id_rsa_tmp1.pub') }}"
+    manage_dir: false
+    state: absent
+
+- name: Fetch xtrabackup_binlog_info from remote host
+  slurp:
+    src: "{{ backup_dir }}/xtrabackup_binlog_info"
+  when: server_id == '2'
+  register: binlog_info_raw
+
+- name: Parse MASTER_LOG_FILE and MASTER_LOG_POS
+  set_fact:
+    master_log_file: "{{ (binlog_info_raw['content'] | b64decode | split('\n') | first | split).0 }}"
+    master_log_pos: "{{ (binlog_info_raw['content'] | b64decode | split('\n') | first | split).1 }}"
+  when: server_id == '2'
+
+- name: stop Mysql on Slave
+  systemd:
+    name: mysql
+    state: stopped
+    enabled: yes
+  when: server_id == '2'
+
+- name: Delete mysql folder on Slave
+  file:
+    path: /var/lib/mysql
+    state: absent
+  when: server_id == '2'
+
+- name: Create mysql folder on Slave
+  file:
+    path: /var/lib/mysql
+    state: directory
+    owner: "mysql"
+    group: "mysql"
+  when: server_id == '2'
+
+- name: Restore backup to Slave
+  shell: xtrabackup --copy-back --target-dir={{ backup_dir }}
+  when: server_id == '2'
+
+- name: Reset owner mysql folder on Slave
+  file:
+    path: /var/lib/mysql
+    owner: mysql
+    group: mysql
+    recurse: yes
+  when: server_id == '2'
+
+- name: Restore backup to Slave
+  shell: restorecon -Rv /var/lib/mysql
+  when: server_id == '2'
+
+- name: start Mysql on Slave
+  systemd:
+    name: mysqld
+    state: started
+    enabled: yes
+  when: server_id == '2'
+
+- name: Replication setup
+  shell: mysql -u root -p"{{ mysql_root_password }}" -e "CHANGE REPLICATION SOURCE TO SOURCE_HOST='{{ master_ip }}', SOURCE_USER='{{ replication_user }}', SOURCE_PASSWORD='{{ replication_password }}', SOURCE_LOG_FILE='{{ master_log_file }}', SOURCE_LOG_POS={{ master_log_pos }}, SOURCE_SSL=1, SOURCE_SSL_CA='/etc/mysql/ssl/ca.pem', SOURCE_SSL_CERT='/etc/mysql/ssl/server-cert.pem',      SOURCE_SSL_KEY='/etc/mysql/ssl/server-key.pem'; START REPLICA;"
+  when: server_id == '2'
+
+- name: Clean
+  file:
+    path: 
+      - "{{ backup_dir }}"
+      - "/tmp/percona_repl1"
+    state: absent
+
+
+
+

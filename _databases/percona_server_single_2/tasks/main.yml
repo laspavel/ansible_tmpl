@@ -66,7 +66,7 @@
 - name: Set root password
   shell: mysql  --connect-expired-password -u root -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '{{ mysql_root_password }}';FLUSH PRIVILEGES;" -p$(grep 'temporary password' /var/log/mysqld.log |awk -F 'root@localhost:' '{print $2}' | sed s/' '//g | tail -1) 
   args: 
-    creates: /root/.my.cn
+    creates: /root/.my.cnf
   when: server_id == '1'
 
 - name: Ensure MySQL databases are present.

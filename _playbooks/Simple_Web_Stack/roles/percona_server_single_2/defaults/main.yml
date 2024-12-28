@@ -1,0 +1,23 @@
+percona_repo_url: https://repo.percona.com/yum/percona-release-latest.noarch.rpm
+
+# percona_package: percona-xtradb-cluster-full-0:8.0.23-14.1.el{{ ansible_distribution_major_version }}.x86_64
+percona_package: percona-server-server-8.4.3-3.1.el{{ ansible_distribution_major_version }}.x86_64
+percona_xtrabackup: percona-xtrabackup-84
+
+percona_ver: 84-lts
+mysql_root_password: Example_root_security_passw0rd
+mysql_databases:
+   - name: exampledb
+     collation: utf8_general_ci
+     encoding: utf8
+mysql_users:
+   - name: u01
+     host: "%"
+     password: example_User_Security_Passw0rd
+     priv: "select, insert, update, delete"
+     db: exampledb
+   - name: u02
+     host: "localhost"
+     password: example_User_Security_Passw0rd
+     priv: "all privileges"
+     db: exampledb
