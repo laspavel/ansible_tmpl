@@ -1,0 +1,70 @@
+---
+- name: Update all packages to the latest version
+  ansible.builtin.apt:
+    update_cache: yes
+    upgrade: dist
+
+- name: Reboot system to apply changes
+  ansible.builtin.reboot:
+    msg: "Rebooting"
+    reboot_timeout: 300
+
+- name: Add the bookworm-backports repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/bookworm-backports.list
+    content: |
+      deb http://deb.debian.org/debian bookworm-backports main contrib
+      deb-src http://deb.debian.org/debian bookworm-backports main contrib
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Configure APT preferences for ZFS
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/90_zfs
+    content: |
+      Package: src:zfs-linux
+      Pin: release n=bookworm-backports
+      Pin-Priority: 990
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Update APT cache
+  ansible.builtin.apt:
+    update_cache: yes
+
+- name: Install kernel headers and tools
+  ansible.builtin.apt:
+    name:
+      - dpkg-dev
+      - linux-headers-{{ ansible_kernel }}
+      - linux-image-{{ ansible_kernel }}
+    state: present
+
+- name: Install ZFS packages
+  ansible.builtin.apt:
+    name:
+      - zfs-dkms
+      - zfsutils-linux
+    state: present
+    install_recommends: yes
+    default_release: bookworm-backports
+
+- name: Ensure ZFS kernel module is loaded
+  ansible.builtin.shell:
+    cmd: "modprobe zfs"
+
+- name: Verify ZFS installation
+  ansible.builtin.command:
+    cmd: "zfs version"
+  register: zfs_version_output
+
+- name: Display ZFS version
+  ansible.builtin.debug:
+    msg: "ZFS Version: {{ zfs_version_output.stdout }}"
+
+- name: Reboot system to apply changes
+  ansible.builtin.reboot:
+    msg: "Rebooting"
+    reboot_timeout: 300

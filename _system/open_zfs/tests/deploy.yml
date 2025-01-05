@@ -1,0 +1,11 @@
+---
+- name: ZFS_deploy
+  hosts: zfsgr
+  become: true
+  remote_user: root
+  gather_facts: true
+#  vars_files:
+#    - ./vars.yml
+  roles:
+     - role: open_zfs
+#  environment: "{{ proxy_env }}"

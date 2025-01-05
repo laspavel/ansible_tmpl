@@ -1,0 +1,86 @@
+---
+- name: Set required Selinux status
+  selinux:
+    policy: targeted
+    state: "disabled"
+
+- name: Ensure EPEL repository is installed
+  ansible.builtin.yum:
+    name: epel-release
+    state: present
+
+- name: Update all packages to the latest version
+  ansible.builtin.yum:
+    name: "*"
+    state: latest
+
+- name: Reboot system to apply changes
+  ansible.builtin.reboot:
+    msg: "Rebooting"
+    reboot_timeout: 300
+
+- name: Install ZFS repository directly
+  ansible.builtin.yum:
+    name: "https://zfsonlinux.org/epel/zfs-release-2-3.el8.noarch.rpm"
+    state: present
+    disable_gpg_check: yes
+
+- name: Enable UEK repository for Oracle Linux 8
+  ansible.builtin.shell:
+    cmd: "dnf config-manager --enable ol8_UEKR6"
+
+- name: Install kernel development packages
+  ansible.builtin.yum:
+    name:
+      - kernel-devel
+      - kernel-headers
+      - "kernel-uek-devel-{{ ansible_kernel }}"
+      - kernel-uek-modules-extra
+      - gcc
+      - make
+      - binutils
+      - elfutils-libelf-devel
+      - libtool
+      - bison
+      - flex
+      - perl
+      - python3
+      - kernel-uek.src
+      - libuuid-devel
+      - libblkid-devel
+      - libtirpc-devel
+      - libaio-devel
+    state: present
+
+- name: Install ZFS
+  ansible.builtin.yum:
+    name: zfs
+    state: present
+
+- name: Ensure DKMS builds the ZFS module
+  ansible.builtin.shell:
+    cmd: scl run gcc-toolset-11 "dkms install -m zfs -v {{ zfs_version }} --kernelsourcedir /usr/src/kernels/{{ ansible_kernel }}"
+  register: dkms_install_output
+
+- name: Display DKMS install output
+  ansible.builtin.debug:
+    msg: "{{ dkms_install_output.stdout_lines }}"
+
+- name: Check DKMS status
+  ansible.builtin.shell:
+    cmd: "dkms status"
+  register: dkms_status
+
+- name: Display DKMS status
+  ansible.builtin.debug:
+    msg: "{{ dkms_status.stdout_lines }}"
+
+- name: Load ZFS kernel module
+  ansible.builtin.shell:
+    cmd: "modprobe zfs"
+
+- name: Reboot system to apply changes
+  ansible.builtin.reboot:
+    msg: "Rebooting to apply ZFS module"
+    reboot_timeout: 300
+
