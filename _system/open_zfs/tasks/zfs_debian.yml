@@ -9,6 +9,9 @@
     msg: "Rebooting"
     reboot_timeout: 300
 
+- name: Re-gather facts after system update
+  ansible.builtin.setup:
+
 - name: Add the bookworm-backports repository
   ansible.builtin.copy:
     dest: /etc/apt/sources.list.d/bookworm-backports.list

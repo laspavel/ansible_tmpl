@@ -19,6 +19,9 @@
     msg: "Rebooting"
     reboot_timeout: 300
 
+- name: Re-gather facts after system update
+  ansible.builtin.setup:
+
 - name: Install ZFS repository directly
   ansible.builtin.yum:
     name: "https://zfsonlinux.org/epel/zfs-release-2-3.el8.noarch.rpm"
