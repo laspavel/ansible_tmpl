@@ -41,6 +41,8 @@ ansible-playbook -i hosts zfs_deploy.yml
 Показывает статистику ввода/вывода для пула zdata.
 > zpool iostat -v zdata
 
+Мониторинг с помощью zabbix: https://github.com/Cosium/zabbix_zfs-on-linux/
+
 ## Восстановление после сбоя
 
 Идентифицирует, есть ли сбойные устройства или другие проблемы.

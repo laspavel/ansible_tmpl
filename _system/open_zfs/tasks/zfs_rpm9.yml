@@ -63,6 +63,14 @@
   ansible.builtin.shell:
     cmd: "modprobe zfs"
 
+- name: Add autoload zfs
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/zfs.conf
+    content: "zfs"
+    owner: root
+    group: root
+    mode: '0644'
+
 - name: Reboot system to apply changes
   ansible.builtin.reboot:
     msg: "Rebooting to apply ZFS module"
