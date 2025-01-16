@@ -1,0 +1,105 @@
+---
+- name: Set required Selinux status
+  selinux:
+    policy: targeted
+    state: "disabled"
+
+- name: Ensure EPEL repository is installed
+  ansible.builtin.yum:
+    name: epel-release
+    state: present
+
+- name: Update all packages to the latest version
+  ansible.builtin.yum:
+    name: "*"
+    state: latest
+
+- name: Reboot system to apply changes
+  ansible.builtin.reboot:
+    msg: "Rebooting"
+    reboot_timeout: 300
+
+- name: Re-gather facts after system update
+  ansible.builtin.setup:
+
+- name: Install ZFS repository directly
+  ansible.builtin.yum:
+    name: "https://zfsonlinux.org/epel/zfs-release-2-3.el9.noarch.rpm"
+    state: present
+    disable_gpg_check: yes
+
+- name: Install kernel development packages
+  ansible.builtin.yum:
+    name:
+      - kernel-devel
+      - kernel-headers
+      - kernel-uek-devel
+    state: present
+
+# - name: Install ZFS
+#   ansible.builtin.yum:
+#     name: zfs
+#     state: present
+
+- name: Create temporary directory
+  ansible.builtin.file:
+    path: /root/tmp1-345
+    state: directory
+    mode: '0755'
+
+- name: Copy RPM packages to remote host
+  ansible.builtin.copy:
+    src: files/rpm9/
+    dest: /root/tmp1-345/
+    mode: '0644'
+    remote_src: no
+
+- name: Install all RPM packages
+  ansible.builtin.shell:
+    cmd: "dnf install -y /root/tmp1-345/*.$(uname -m).rpm /root/tmp1-345/*.noarch.rpm"
+  register: install_output
+
+- name: Show installation output
+  ansible.builtin.debug:
+    msg: "{{ install_output.stdout_lines }}"
+
+- name: Remove temporary directory
+  ansible.builtin.file:
+    path: /root/tmp1-345
+    state: absent
+
+- name: Ensure DKMS builds the ZFS module
+  ansible.builtin.shell:
+    cmd: "dkms install -m zfs -v {{ zfs_version }}"
+  register: dkms_install_output
+
+- name: Display DKMS install output
+  ansible.builtin.debug:
+    msg: "{{ dkms_install_output.stdout }}"
+
+- name: Check DKMS status
+  ansible.builtin.shell:
+    cmd: "dkms status"
+  register: dkms_status
+
+- name: Display DKMS status
+  ansible.builtin.debug:
+    msg: "{{ dkms_status.stdout }}"
+
+- name: Load ZFS kernel module
+  ansible.builtin.shell:
+    cmd: "modprobe zfs"
+
+- name: Add autoload zfs
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/zfs.conf
+    content: "zfs"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Reboot system to apply changes
+  ansible.builtin.reboot:
+    msg: "Rebooting to apply ZFS module"
+    reboot_timeout: 300
+
