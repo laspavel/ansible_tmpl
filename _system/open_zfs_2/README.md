@@ -111,3 +111,4 @@ ansible-playbook -i hosts zfs_deploy_2.yml
 ---
 https://github.com/openzfs/zfs
 https://github.com/openzfs/zfs/discussions/14977
+https://openzfs.github.io/openzfs-docs/Developer%20Resources/Custom%20Packages.html
