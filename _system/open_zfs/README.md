@@ -28,6 +28,13 @@ ansible-playbook -i hosts zfs_deploy.yml
 Монтирует все файловые системы ZFS, у которых указаны точки монтирования.:
 > zfs mount -a
 
+Расширение пула:
+> echo 1 > /sys/class/block/sdb/device/rescan
+> lsblk
+> fdisk -l /dev/sdb
+> partprobe /dev/sdb
+> zpool online -e tank /dev/sdb1
+
 ## Мониторинг ZFS
 Показывает статус всех пулов ZFS, включая их состояние (ONLINE, DEGRADED, и т. д.) и любые ошибки.
 > zpool status
