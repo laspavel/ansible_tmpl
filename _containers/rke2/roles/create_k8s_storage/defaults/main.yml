@@ -1,0 +1,3 @@
+---
+docker_user: dockuser
+docker_version: 20.10.22

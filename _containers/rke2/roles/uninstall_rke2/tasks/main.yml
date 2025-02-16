@@ -1,0 +1,33 @@
+---
+- name: "Find `rke2-uninstall.sh`"
+  find:
+    paths:
+      - /usr/bin
+      - /usr/local/bin
+    patterns: "rke2-uninstall.sh"
+    file_type: file
+  register: rke2_uninstall_script
+
+- name: "Run `rke2-uninstall.sh`"
+  command: "{{ rke2_uninstall_script.files[0].path }}"
+  become: true
+  register: status_report
+  when:
+    - rke2_uninstall_script.matched > 0
+
+- name: Show status report
+  debug:
+    var: status_report
+  when: status_report.changed
+
+- name: clean cluster files
+  ansible.builtin.file:
+    state: absent
+    path: "{{ item }}"
+  with_items:
+    - /var/k8s-storage
+
+- name: "Reboot"
+  reboot:
+    reboot_timeout: 300
+  become: true

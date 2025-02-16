@@ -1,0 +1,71 @@
+---
+- name: Check that the interface config exists
+  stat:
+    path: '/etc/sysconfig/network-scripts/ifcfg-{{ item }}'
+  with_items: '{{ ansible_interfaces }}'
+  register: stat_result
+
+- name: Find dns in confs
+  lineinfile:
+    path: '{{ item.invocation.module_args.path }}'
+    state: present
+    regexp: '^(DNS|dns|Dns)(.+)$'
+    line: '='
+  check_mode: yes
+  when: item.stat.exists == True
+  with_items: '{{ stat_result.results }}'
+  register: dns_in_files
+
+- set_fact: 
+    confs_for_edit: '{{confs_for_edit | default([]) + [item.item.stat.path]}}'
+  when: '"msg" in item and item.msg == "line replaced"'
+  with_items: '{{ dns_in_files.results }}'
+
+- meta: end_host
+  when: confs_for_edit is not defined
+
+- name: Remove lines with DNS from confs
+  lineinfile:
+    path: '{{ item }}'
+    state: absent
+    regexp: '^(DNS|dns|Dns)(.+)$'
+    backup: yes
+  with_items: '{{ confs_for_edit }}'
+
+- name: Add line with DNS1 to confs
+  lineinfile:
+    path: '{{ item }}'
+    state: present
+    line: DNS1={{ dns1 }}
+  with_items: '{{ confs_for_edit }}'
+
+- name: Add line with DNS2 to confs
+  lineinfile:
+    path: '{{ item }}'
+    state: present
+    line: DNS2={{ dns2 }}
+  with_items: '{{ confs_for_edit }}'
+
+- name: Add line with DNS3 to confs
+  lineinfile:
+    path: '{{ item }}'
+    state: present
+    line: DNS3={{ dns_rke }}
+  with_items: '{{ confs_for_edit }}'
+
+- name: Remove lines with DNS from resolv.conf
+  lineinfile:
+    path: '/etc/resolv.conf'
+    state: absent
+    regexp: '^nameserver(.+)$'
+
+- name: Add line with DNS to resolv.conf
+  lineinfile:
+    path: '/etc/resolv.conf'
+    state: present
+    line: nameserver {{ item }}
+  with_items: 
+    - '{{ dns1 }}'
+    - '{{ dns2 }}'
+    - '{{ dns_rke }}'
+

@@ -1,0 +1,32 @@
+- name: Change Kubernetes cluster name in kubeconfig
+  hosts: localhost
+  tasks:
+    - name: Backup kubeconfig
+      ansible.builtin.copy:
+        src: ~/.kube/config
+        dest: ~/.kube/config.bak
+        mode: '0600'
+
+    - name: Replace cluster name from "default" to "RKE2"
+      ansible.builtin.replace:
+        path: ~/.kube/config
+        regexp: 'name: default'
+        replace: 'name: RKE2'
+        after: 'clusters:'  # Ограничиваем область замены
+
+    - name: Replace cluster reference in context
+      ansible.builtin.replace:
+        path: ~/.kube/config
+        regexp: 'cluster: default'
+        replace: 'cluster: RKE2'
+
+    - name: Replace context name
+      ansible.builtin.replace:
+        path: ~/.kube/config
+        regexp: 'name: default'
+        replace: 'name: RKE2'
+        after: 'contexts:'  # Ограничиваем область замены
+
+    - name: Set new context as current
+      ansible.builtin.command: kubectl config use-context RKE2
+      changed_when: true

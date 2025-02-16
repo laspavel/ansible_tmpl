@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kuard
+  labels:
+    app: kuard
+spec:
+  ingressClassName: nginx  # Указываем Nginx Ingress
+  rules:
+  - host: kuard.example.com  # Доменное имя, можно заменить на внешний IP
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: kuard
+            port:
+              number: 80
+

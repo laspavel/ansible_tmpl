@@ -1,0 +1,26 @@
+### Special Groups for RKE & Rancher cluster ###
+# Dummy Hosts representing a cluster
+[all:vars]
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+
+[masters]
+master-01 ansible_host=192.168.88.91
+master-02 ansible_host=192.168.88.92
+master-03 ansible_host=192.168.88.93
+
+[workers]
+worker-01 ansible_host=192.168.88.94
+worker-02 ansible_host=192.168.88.95
+worker-03 ansible_host=192.168.88.96
+
+[k8s_cluster:children]
+masters
+workers
+
+[uninstall_nodes]
+worker-01
+worker-02
+worker-03
+master-01
+master-02
+master-03

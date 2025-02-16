@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kuard
+  labels:
+    app: kuard
+spec:
+  ingressClassName: nginx  # Указываем контроллер Ingress
+  rules:
+  - http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: kuard  # Указываем имя ClusterIP сервиса
+            port:
+              number: 80  # Должен совпадать с `port` в Service
