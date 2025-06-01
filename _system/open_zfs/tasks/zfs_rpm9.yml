@@ -71,6 +71,31 @@
     group: root
     mode: '0644'
 
+- name: Update zfs-import-cache.service file
+  become: true
+  lineinfile:
+    path: /usr/lib/systemd/system/zfs-import-cache.service
+    insertafter: "[Unit]"
+    line: "Requires=systemd-modules-load.service"
+
+- name: Add After=systemd-modules-load.service in Unit section
+  become: true
+  lineinfile:
+    path: /usr/lib/systemd/system/zfs-import-cache.service
+    insertafter: "Requires=systemd-modules-load.service"
+    line: "After=systemd-modules-load.service"
+
+- name: Add ExecStartPre=/usr/bin/sleep 5 in Service section
+  become: true
+  lineinfile:
+    path: /usr/lib/systemd/system/zfs-import-cache.service
+    insertafter: "[Service]"
+    line: "ExecStartPre=/usr/bin/sleep 5"
+
+- name: Reload systemd daemon
+  become: true
+  command: systemctl daemon-reload
+
 - name: Reboot system to apply changes
   ansible.builtin.reboot:
     msg: "Rebooting to apply ZFS module"
