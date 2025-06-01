@@ -1,0 +1,21 @@
+- name: Deploy Vault unseal script
+  template:
+    src: vault_unseal.sh.j2
+    dest: "{{ vault_unseal_script_path }}"
+    mode: '0770'
+    owner: root
+    group: vault
+
+- name: Patch vault.service to include ExecStartPost
+  template:
+    src: vault.service.j2
+    dest: /etc/systemd/system/vault.service
+    mode: '0644'
+
+- name: Reload systemd and restart Vault
+  systemd:
+    daemon_reload: yes
+    name: vault
+    enabled: yes
+    state: restarted
+

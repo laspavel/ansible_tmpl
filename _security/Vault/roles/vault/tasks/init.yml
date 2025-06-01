@@ -1,0 +1,32 @@
+- name: Check if Vault is already initialized
+  command: vault status  -address={{ vault_api_addr }} -format=json
+  register: vault_status
+  changed_when: false
+  failed_when: false
+
+- name: Debug vault_status
+  debug:
+    var: vault_status.stdout
+
+- name: Parse initialized status
+  set_fact:
+    vault_initialized: "{{ (vault_status.stdout | from_json).initialized }}"
+
+- name: Initialize Vault if not initialized
+  command: >
+    vault operator init -format=json
+    -key-shares={{ vault_key_shares }}
+    -key-threshold={{ vault_key_threshold }}
+  register: vault_init
+  environment:
+    VAULT_ADDR: "{{ vault_api_addr }}"
+  when: not vault_initialized
+
+- name: Save full init response to vault keys file.
+  copy:
+    content: "{{ vault_init.stdout }}"
+    dest: "{{ vault_keys_file }}"
+    mode: '0600'
+    owner: "{{ vault_user }}"
+  when: not vault_initialized
+

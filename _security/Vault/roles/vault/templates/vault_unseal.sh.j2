@@ -1,0 +1,23 @@
+#!/bin/bash
+export VAULT_ADDR="{{ vault_api_addr }}"
+
+for i in {1..10}; do
+  if curl -s "${VAULT_ADDR}/v1/sys/seal-status" | grep -q '"sealed":'; then
+    break
+  fi
+  sleep 2
+done
+
+KEYFILE="{{ vault_keys_file }}"
+
+if [ ! -f "$KEYFILE" ]; then
+  echo "Key file $KEYFILE not found."
+  exit 1
+fi
+
+{% for i in range(vault_key_threshold) %}
+KEY{{ i }}=$(jq -r '.unseal_keys_b64[{{ i }}]' "$KEYFILE")
+if [ -n "$KEY{{ i }}" ]; then
+  /usr/local/bin/vault operator unseal "$KEY{{ i }}"
+fi
+{% endfor %}

@@ -1,0 +1,104 @@
+- name: Install dependencies
+  package:
+    name:
+      - unzip
+      - curl
+      - jq
+    state: present
+
+- name: Create vault user
+  user:
+    name: "{{ vault_user }}"
+    shell: /sbin/nologin
+    system: yes
+    create_home: no
+
+- name: Download Vault
+  get_url:
+    url: "https://releases.hashicorp.com/vault/{{ vault_version }}/vault_{{ vault_version }}_linux_amd64.zip"
+    dest: "/tmp/vault.zip"
+    mode: '0644'
+
+- name: Unzip Vault
+  unarchive:
+    src: "/tmp/vault.zip"
+    dest: "/usr/local/bin/"
+    remote_src: yes
+    mode: '0755'
+
+- name: Ensure data and config directories exist
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ vault_user }}"
+    group: "{{ vault_group }}"
+    mode: "0750"
+  loop:
+    - "{{ vault_data_dir }}"
+    - "{{ vault_config_dir }}"
+
+- name: Install vault.service
+  copy:
+    src: vault.service
+    dest: /etc/systemd/system/vault.service
+    mode: '0644'
+
+- name: Deploy Vault config
+  template:
+    src: vault.hcl.j2
+    dest: "{{ vault_config_dir }}/vault.hcl"
+    owner: "{{ vault_user }}"
+    group: "{{ vault_group }}"
+    mode: '0640'
+
+- name: Reload systemd
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start Vault
+  systemd:
+    name: vault
+    enabled: yes
+    state: started
+
+- name: firewall - open ports
+  firewalld:
+    port: "{{ item }}/tcp"
+    permanent: yes
+    state: enabled
+    immediate: yes
+  loop: 
+    - 8200
+    - 8201
+
+- name: Wait for Vault to be ready (HTTP API up)
+  uri:
+    url: "{{ vault_api_addr }}/v1/sys/health"
+    method: GET
+    return_content: yes
+    status_code: [200, 429, 501, 503]
+  register: vault_health
+  until: vault_health.status in [200, 429, 501, 503]
+  retries: 20
+  delay: 3
+  when: inventory_hostname == groups['vault'][0]
+
+- name: Parse Vault health status
+  set_fact:
+    vault_initialized: "{{ vault_health.json.initialized | default(false) }}"
+    vault_sealed: "{{ vault_health.json.sealed | default(true) }}"
+  when: inventory_hostname == groups['vault'][0]
+
+- name: Run Vault init if not initialized
+  include_tasks: init.yml
+  when:
+    - inventory_hostname == groups['vault'][0]
+    - not vault_initialized
+
+- name: Configure auto-unseal if initialized and sealed
+  include_tasks: unseal.yml
+  when:
+    - inventory_hostname == groups['vault'][0]
+    - vault_initialized
+    - vault_sealed
+

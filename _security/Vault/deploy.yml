@@ -1,0 +1,6 @@
+- name: Install Vault on single server with RAFT
+  hosts: vault
+  become: yes
+  remote_user: root
+  roles:
+    - vault
