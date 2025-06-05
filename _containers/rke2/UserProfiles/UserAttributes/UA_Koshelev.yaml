@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-7dyj7dhma7
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-7dyj7dhma7
+      uid: c5ec724b-5849-4508-a4db-401d3a56c461
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Кошелев Вадим Олексійович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - Koshelev
+GroupPrincipals:
+  openldap:
+    Items: null

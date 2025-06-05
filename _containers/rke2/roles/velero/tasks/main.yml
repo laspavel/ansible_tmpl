@@ -1,0 +1,12 @@
+---
+- name: Install Velero CLI binary
+  ansible.builtin.include_tasks: velero_cli.yml
+  when:
+    - velero_enable is defined
+    - velero_enable | bool
+
+- name: Deploy Velero Helm Chart
+  ansible.builtin.include_tasks: velero.yml
+  when:
+    - velero_enable is defined
+    - velero_enable | bool

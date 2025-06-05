@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-imtdux4s5s
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-imtdux4s5s
+      uid: 0e306713-d08d-47c0-9d8d-e417bf994761
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Тарасов Олександр Вячеславович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - tarasovAV
+GroupPrincipals:
+  openldap:
+    Items: null

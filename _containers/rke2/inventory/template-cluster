@@ -1,0 +1,36 @@
+[all:vars]
+ansible_user=root
+
+[masters]
+aspo2-k8m-t01 ansible_host=2.2.2.2
+aspo2-k8m-t02 ansible_host=2.2.2.2
+aspo2-k8m-t03 ansible_host=2.2.2.2
+
+
+[workers]
+aspo2-k8w-t01 ansible_host=1.1.1.1
+aspo2-k8w-t02 ansible_host=1.1.1.1
+aspo2-k8w-t03 ansible_host=1.1.1.1 k8s_node_label='["deploy_rancher=true"]'
+
+
+
+[bastion]
+aspo2-ra-t01
+
+[k8s_cluster:children]
+masters
+workers
+
+[all:children]
+masters
+workers
+
+
+[new_nodes]
+
+
+# DANGER ZONE
+[delete_from_cluster]
+
+
+[uninstall_nodes]

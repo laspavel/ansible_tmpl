@@ -1,0 +1,9 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rke2-metrics-server
+spec:
+  template:
+    spec:
+      affinity: null
+      tolerations: null

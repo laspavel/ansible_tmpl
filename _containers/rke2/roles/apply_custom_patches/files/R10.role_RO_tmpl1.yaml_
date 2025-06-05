@@ -1,0 +1,44 @@
+administrative: false
+apiVersion: management.cattle.io/v3
+builtin: false
+clusterCreatorDefault: false
+context: cluster
+displayName: role-template-ro1
+external: false
+hidden: false
+kind: RoleTemplate
+locked: false
+metadata:
+  annotations:
+    cleanup.cattle.io/rtUpgradeCluster: "true"
+    lifecycle.cattle.io/create.mgmt-auth-roletemplate-lifecycle: "true"
+  finalizers:
+  - controller.cattle.io/mgmt-auth-roletemplate-lifecycle
+#  generateName: rt-
+  labels:
+    cattle.io/creator: norman
+  name: role-tmpl-ro1
+projectCreatorDefault: false
+roleTemplateNames: []
+rules:
+- apiGroups:
+  - '*'
+  resources:
+  - '*'
+  verbs:
+  - get
+  - list
+  - view
+  - watch
+- apiGroups:
+  - management.cattle.io
+  resources:
+  - preferences
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch

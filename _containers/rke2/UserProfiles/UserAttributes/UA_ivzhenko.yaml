@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-lkuflvjcm3
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-lkuflvjcm3
+      uid: a9070faa-467e-4514-b330-84fdbc5f8258
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Івженко Сергій Олегович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - ivzhenko
+GroupPrincipals:
+  openldap:
+    Items: null

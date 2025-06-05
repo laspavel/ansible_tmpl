@@ -1,0 +1,48 @@
+---
+- name: create cluster_files tmp directory
+  file:
+    path: "{{ utils_temp_dir }}"
+    state: directory
+
+- name: create cluster_files directory
+  file:
+    path: "{{ cluster_files_dir }}"
+    state: directory
+
+- name: Download kubectl binary
+  get_url:
+    url: "{{ kubectl_binary_download_url }}"
+    dest: "{{ utils_temp_dir }}"
+    mode: 0777
+    timeout: 60 
+  changed_when: false
+
+- name: Copy kubectl to cluster_files
+  copy:
+    src: "{{ kubectl_binary_tool }}"
+    dest: "{{ cluster_files_dir }}"
+    owner: "root"
+    mode: 0775
+    remote_src: yes
+  ignore_errors: true
+
+- name: Retrieve helm binary archive.
+  unarchive:
+    src: "{{ helm_binary_download_url }}"
+    dest: "{{ utils_temp_dir }}"
+    remote_src: yes
+  changed_when: false
+  check_mode: no
+
+- name: Copy helm to cluster_files
+  copy:
+    src: "{{ helm_binary_tool }}"
+    dest: "{{ cluster_files_dir }}"
+    mode: 0777
+    remote_src: yes    
+  ignore_errors: true
+
+- name: Remove old download files
+  file:
+    path: "{{ utils_temp_dir }}"
+    state: absent

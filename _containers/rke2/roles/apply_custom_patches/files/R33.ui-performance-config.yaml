@@ -1,0 +1,53 @@
+apiVersion: management.cattle.io/v3
+kind: Setting
+metadata:
+  name: ui-performance
+value: |
+  {
+    "inactivity": {
+      "enabled": false,
+      "threshold": 900
+    },
+    "incrementalLoading": {
+      "enabled": false,
+      "threshold": 1500
+    },
+    "manualRefresh": {
+      "enabled": false,
+      "threshold": 1500
+    },
+    "disableWebsocketNotification": true,
+    "garbageCollection": {
+      "enabled": true,
+      "enabledInterval": true,
+      "interval": 60,
+      "enabledOnNavigate": true,
+      "ageThreshold": 30,
+      "countThreshold": 100
+    },
+    "forceNsFilterV2": {
+      "enabled": true
+    },
+    "advancedWorker": {
+      "enabled": true
+    },
+    "serverPagination": {
+      "enabled": false,
+      "stores": {
+        "cluster": {
+          "resources": {
+            "enableAll": false,
+            "enableSome": {
+              "enabled": [
+                "configmap",
+                "secret",
+                "pod",
+                "node"
+              ],
+              "generic": true
+            }
+          }
+        }
+      }
+    }
+  }

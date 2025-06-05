@@ -1,0 +1,41 @@
+---
+
+# Velero binary defaults
+velero_bin_version: 'latest'
+
+# Alternatively, set a specific version
+# See available releases: https://github.com/vmware-tanzu/velero/releases
+# velero_bin_version: '1.15.2'
+
+velero_binary_arch: amd64
+velero_download_url: "https://github.com/vmware-tanzu/velero/releases/download/v{{ velero_bin_version }}/velero-v{{ velero_bin_version }}-linux-{{ velero_binary_arch }}.tar.gz"
+
+
+# https://minio.example.com
+ 
+
+# Velero helm chart defaults
+velero_repo_name: vmware-tanzu
+velero_repo_url: https://vmware-tanzu.github.io/helm-charts
+velero_chart_ref: vmware-tanzu/velero
+velero_namespace: velero
+velero_credentials_file: "{{ cluster_files_dir }}/credentials-velero-{{ rke_cluster_name }}"
+velero_backup_storage_name: default
+velero_backup_provider: aws
+velero_bucket_name: backup-aspo2
+velero_region: minio
+velero_plugin_image_tag: v1.2.1
+velero_minio_url: https://minio.example.com
+
+velero_schedules:
+  fullbackup:
+    disabled: false
+    schedule: "0 * * * *"
+    useOwnerReferencesInBackup: false
+    paused: false
+    skipImmediately: false
+    template:
+      ttl: "240h"
+      storageLocation: default
+      includedNamespaces:
+      - "*"

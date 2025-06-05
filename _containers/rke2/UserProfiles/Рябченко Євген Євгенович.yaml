@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Рябченко Євген Євгенович
+displayName: Рябченко Євген Євгенович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:03Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    40bb9830-21a9-4749-9855-c24d83777357: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-6gybaqjic2
+  uid: 40bb9830-21a9-4749-9855-c24d83777357
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Рябченко Євген Євгенович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-6gybaqjic2
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:03Z'
+      status: 'True'
+      type: InitialRolesPopulated

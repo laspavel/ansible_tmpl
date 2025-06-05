@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-6oyyxyj64a
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-6oyyxyj64a
+      uid: 21a5bd8d-6f5e-4b1b-aff1-bcf6e462ba10
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Лукавньов Олексій Миколайович,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+    username:
+      - gfl-lukavnov
+GroupPrincipals:
+  openldap:
+    Items: null

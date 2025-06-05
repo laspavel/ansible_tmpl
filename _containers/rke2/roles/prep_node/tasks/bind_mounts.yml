@@ -1,0 +1,17 @@
+- name: Create mount point for /var/lib/rancher
+  block:
+    - name: Ensure target directory exists {{ rke2_custom_storage_path }}
+      ansible.builtin.file:
+        path: "{{ rke2_custom_storage_path | default('/u01') }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Add bind mount to /etc/fstab
+      ansible.builtin.mount:
+        src: "{{ rke2_custom_storage_path | default('/u01') }}"
+        path: "{{ rke2_custom_storage_target }}"
+        fstype: ext4
+        opts: bind
+        state: mounted

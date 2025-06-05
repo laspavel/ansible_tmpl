@@ -1,0 +1,11 @@
+---
+- name: Restore users for Rancher UI
+  run_once: true
+  delegate_to: localhost
+  become: false
+  ansible.builtin.shell: "{{ rancher_restore_users_script }} '{{ kube_config }}' '{{ context }}'"
+  vars:
+    kube_config: "{{ rke_cluster_kube_config }}"
+    context: "{{ rke_cluster_name }}"
+  register: restore_users_result
+- debug: var=restore_users_result

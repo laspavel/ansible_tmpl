@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Тарасов Олександр Вячеславович
+displayName: Тарасов Олександр Вячеславович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:04Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    1f79b2af-9873-442b-ace3-10659c4d2361: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-imtdux4s5s
+  uid: 1f79b2af-9873-442b-ace3-10659c4d2361
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Тарасов Олександр Вячеславович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-imtdux4s5s
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:04Z'
+      status: 'True'
+      type: InitialRolesPopulated

@@ -27,7 +27,15 @@
   with_items:
     - /var/k8s-storage
 
-- name: "Reboot"
-  reboot:
-    reboot_timeout: 300
-  become: true
+- name: Remove kubeconfig "{{ rke_cluster_kube_config }}"
+  delegate_to: localhost
+  run_once: true
+  become: false
+  ansible.builtin.file:
+    state: absent
+    path: "{{ rke_cluster_kube_config }}"
+
+# - name: "Reboot"
+#   reboot:
+#     reboot_timeout: 300
+#   become: true

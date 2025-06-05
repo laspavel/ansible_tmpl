@@ -1,0 +1,11 @@
+---
+- name: Apply custom patches
+  delegate_to: localhost
+  kubernetes.core.k8s:
+    state: "{{ 'patched' if patch.type == 'patched' else 'present' }}"
+    namespace: "{{ patch.namespace }}"
+    src: "{{ custom_patches_path + patch.patch_name }}"
+    kind: "{{ omit if patch.kind is not defined else patch.kind }}"
+  with_items: "{{ k8s_custom_patches }}"
+  loop_control:
+    loop_var: patch

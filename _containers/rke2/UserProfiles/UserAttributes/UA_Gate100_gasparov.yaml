@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-p5zqg7cfv7
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-p5zqg7cfv7
+      uid: 16688a76-ca7c-4e7e-95e7-a541cadba91a
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Гаспаров Сергій Дмитрович,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+    username:
+      - Gate100_gasparov
+GroupPrincipals:
+  openldap:
+    Items: null

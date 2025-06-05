@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Кошелев Вадим Олексійович
+displayName: Кошелев Вадим Олексійович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:01Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    56134709-a6bf-4ac9-a8a6-a2fb537beaf0: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-7dyj7dhma7
+  uid: 56134709-a6bf-4ac9-a8a6-a2fb537beaf0
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Кошелев Вадим Олексійович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-7dyj7dhma7
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:01Z'
+      status: 'True'
+      type: InitialRolesPopulated

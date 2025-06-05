@@ -1,0 +1,259 @@
+---
+- name: Create namespace for Rancher Control Plane
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    api_version: v1
+    kind: Namespace
+    name: cattle-system
+  vars:
+    cluster: "{{ groups[rke_cluster_name] }}"
+
+- name: Create namespace for cert-manager
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    api_version: v1
+    kind: Namespace
+    name: cert-manager
+  vars:
+    cluster: "{{ groups[rke_cluster_name] }}"
+  when:
+    - rancher_certmanager_enabled
+
+
+- name: Add Rancher Repo to Helm
+  environment: []
+  kubernetes.core.helm_repository:
+    name: "{{ helm_rancher_repo }}"
+    repo_url: "{{ helm_rancher_repo_url }}"
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    binary_path: "{{ helm_binary }}"
+
+- name: Add Jetstack Cert-Manager Repo to Helm
+  kubernetes.core.helm_repository:
+    name: "{{ helm_certmanager_jetstack_repo }}"
+    repo_url: "{{ helm_certmanager_jetstack_repo_url }}"
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    binary_path: "{{ helm_binary }}"
+  when:
+    - rancher_certmanager_enabled
+
+- name: Install CRD's for CertManager
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    src: "{{ rancher_certmanager_crd_url }}"
+    state: present
+    validate: false
+  args:
+    chdir: "{{ cluster_files_dir }}"
+  ignore_errors: true
+  when:
+    - rancher_certmanager_enabled
+
+- name: Install Cert-Manager
+  kubernetes.core.helm:
+    update_repo_cache: true
+    name: cert-manager
+    chart_ref: "{{ helm_certmanager_jetstack_repo }}/cert-manager"
+    release_namespace: cert-manager
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    chart_version: "{{ helm_certmanager_version }}"
+    state: present
+    helm_binary_path: "{{ helm_binary }}"
+  when:
+    - rancher_certmanager_enabled
+
+- name: Wait for certmanager to be ready
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    namespace: cert-manager
+    kind: Deployment
+    name: cert-manager
+    wait: yes
+    wait_timeout: 300
+    wait_condition:
+      type: Available
+      status: "True"
+  args:
+    chdir: "{{ cluster_files_dir }}"
+  when:
+    - rancher_certmanager_enabled
+
+- name: Wait for certmanager cainjector to be ready
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    namespace: cert-manager
+    kind: Deployment
+    name: cert-manager-cainjector
+    wait: yes
+    wait_timeout: 300
+    wait_condition:
+      type: Available
+      status: "True"
+  args:
+    chdir: "{{ cluster_files_dir }}"
+  when:
+    - rancher_certmanager_enabled
+
+- name: set rancher_proxy_env
+  set_fact:
+    rancher_proxy_env: '{{ proxy_env | combine ({"no_proxy": proxy_env["no_proxy"] | replace(",","\,")}, recursive=True) }}'
+  when: ( proxy_env.no_proxy is defined )
+
+- name: Wait for certmanager webhook to be ready
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    namespace: cert-manager
+    kind: Deployment
+    name: cert-manager-webhook
+    wait: yes
+    wait_timeout: 300
+    wait_condition:
+      type: Available
+      status: "True"
+  args:
+    chdir: "{{ cluster_files_dir }}"
+  when:
+    - rancher_certmanager_enabled
+
+- name: get rancher_tls_crt_string
+  shell: cat "{{ rancher_tls_crt }}" | base64 --wrap=0
+  register: rancher_tls_crt_string
+  when:
+  - not rancher_certmanager_enabled
+
+- name: get rancher_tls_key_string
+  shell: cat "{{ rancher_tls_key }}" | base64 --wrap=0
+  register: rancher_tls_key_string
+  when:
+  - not rancher_certmanager_enabled
+
+- name: Create tls secret when not using Let's Encrypt
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: tls-rancher-ingress
+        namespace: cattle-system
+      data:
+        tls.crt: "{{ rancher_tls_crt_string.stdout }}"
+        tls.key: "{{ rancher_tls_key_string.stdout }}"
+      __CHANGE_ME__.io/tls
+  when:
+    - not rancher_certmanager_enabled
+
+- name: get rancher_tls_cacerts_string
+  shell: cat "{{ rancher_tls_cacerts }}" | base64 -w 0
+  register: rancher_tls_cacerts_string
+  when:
+    - not rancher_certmanager_enabled
+    - rancher_tls_self_signed
+
+- name: Create tls cacerts secret when not using Let's Encrypt and using self-signed Rancher TLS cert
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: tls-ca
+        namespace: cattle-system
+      data:
+        cacerts.pem: "{{ rancher_tls_cacerts_string.stdout }}"
+  when:
+    - not rancher_certmanager_enabled
+    - rancher_tls_self_signed
+
+# - name: Wait 30 sec.
+#   pause:
+#     seconds: 30
+
+- name: Create Rancher helm values file 
+  template:
+    src: rancher_values.yaml.j2
+    dest: "{{ rancher_valuesfile }}"
+    mode: 0666
+  changed_when: false
+
+- name: Install Rancher with self-signed certificates [{{ rancher_deploy_method }}]
+  kubernetes.core.helm:
+    name: rancher
+    update_repo_cache: true
+    chart_ref: >-
+      {% if rancher_deploy_method == 'repo' %}
+      {{ helm_rancher_repo }}/rancher
+      {% elif rancher_deploy_method == 'custom' %}
+      {{ role_path }}/files/rancher-{{ helm_rancher_version }}.tgz
+      {% endif %}
+    release_namespace: cattle-system
+    create_namespace: true
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    chart_version: "{{ helm_rancher_version if rancher_deploy_method == 'repo' else omit }}"
+    values_files:
+      - "{{ rancher_valuesfile }}"
+    set_values:
+      - value: controller.admissionWebhooks.enabled=false
+      - value: rbac.create=true
+      - value: continuous-delivery=false
+    state: present
+    binary_path: "{{ helm_binary }}"
+    wait: true
+  when:
+    - rancher_tls_self_signed
+
+- name: Install Rancher [{{ rancher_deploy_method }}]
+  kubernetes.core.helm:
+    name: rancher
+    update_repo_cache: true
+    chart_ref: >-
+      {% if rancher_deploy_method == 'repo' %}
+      {{ helm_rancher_repo }}/rancher
+      {% elif rancher_deploy_method == 'custom' %}
+      {{ role_path }}/files/rancher-{{ helm_rancher_version }}.tgz
+      {% endif %}
+    release_namespace: cattle-system
+    create_namespace: true
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    chart_version: "{{ helm_rancher_version if rancher_deploy_method == 'repo' else omit }}"
+    values_files:
+      - "{{ rancher_valuesfile }}"
+    set_values:
+      - value: controller.admissionWebhooks.enabled=false
+    state: present
+    binary_path: "{{ helm_binary }}"
+    wait: true
+  when:
+    - not rancher_tls_self_signed
+
+- name: Wait for Rancher Deployment to be ready
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    namespace: cattle-system
+    kind: Deployment
+    name: rancher
+    wait: yes
+    wait_timeout: 300
+    wait_condition:
+      type: Available
+      status: "True"
+
+- name: Wait for Rancher to be ready
+  uri:
+    url: "https://{{ rancher_hostname }}/ping"
+    method: GET
+    validate_certs: no  # Equivalent to curl -k (skip SSL verification)
+    status_code: 200    # Expect a successful response
+    return_content: yes # Return the response body for checking
+  register: rancher_ready
+  until: "'pong' in rancher_ready.content"
+  retries: 24
+  delay: 5
+  changed_when: false
+  check_mode: no

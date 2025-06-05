@@ -1,99 +1,161 @@
 ---
-- name: Copy local repo file (OL7)
+- name: Copy local repo file for Oracle Linux
   copy:
-    src: local_repos_ol7.repo
-    dest: /etc/yum.repos.d/local_repos_ol7.repo
+    src: "local_repos_ol{{ ansible_distribution_major_version }}.repo"
+    dest: "/etc/yum.repos.d/local_repos_ol{{ ansible_distribution_major_version }}.repo"
     owner: root
     group: root
     mode: "0644"
-  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 7)"
+  when: ansible_distribution == 'OracleLinux' and ansible_distribution_major_version | int in [7, 8]
   tags:
     - always
 
-- name: Copy local repo file (OL8)
-  copy:
-    src: local_repos_ol8.repo
-    dest: /etc/yum.repos.d/local_repos_ol8.repo
-    owner: root
-    group: root
-    mode: "0644"
-  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 8)"
-  tags:
-    - always
-
-- name: check update security parameters
+- name: Set update mode variables
   set_fact:
     updateos_security: "true"
   tags:
+    - local_security
     - security
     - never
 
-- name: check update bugfix parameters
+- name: Disable update mode variables
   set_fact:
-    updateos_bugfix: "true"
-  tags:
-    - bugfix
-    - never
-
-- name: check update mode parameters
-  set_fact:
-    updateos_bugfix: "false"
     updateos_security: "false"
   tags:
     - update
     - never
 
-- name: Update OS from local repo (OL8)
-  yum:
-    name: '*'
-    state: latest
-    update_cache: yes
-    security: "{{ updateos_security }}"
-    bugfix: "{{ updateos_bugfix }}"
-    disablerepo: "*"
-    enablerepo: "{{ update_os_localrepo8 }}"
-  register: yum_status_report8
-  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 8)"
-  tags:
-    - bugfix
-    - security
-    - update
-    - never
+- name: Update OS (Debian)
+  block:
+    - name: Update APT cache
+      apt:
+        update_cache: yes
+      tags:
+        - local_security
+        - security
+        - update
+        - local_update
+        - never
 
-- name: Update OS from local repo (OL7)
-  yum:
-    name: '*'
-    state: latest
-    update_cache: yes
-    security: "{{ updateos_security }}"
-    bugfix: "{{ updateos_bugfix }}"
-    disablerepo: "*"
-    enablerepo: "{{ update_os_localrepo7 }}"
-  register: yum_status_report7
-  when: "(ansible_distribution == 'OracleLinux') and (ansible_distribution_major_version|int == 7)"
-  tags:
-    - bugfix
-    - security
-    - update
-    - never
+    - name: Get list of upgradable security packages Debian
+      shell: "apt list --upgradable 2>/dev/null | grep security | awk -F/ '{print $1}'"
+      register: security_packages
+      changed_when: security_packages.stdout != ""
+      tags:
+        - local_security
+        - security
+        - never
 
-- name: Update OS from local repo report
-  debug:
-    msg: "{{ yum_status_report7 | default('') }}{{ yum_status_report8 | default('') }}"
+    - name: Install security updates Debian
+      apt:
+        name: "{{ security_packages.stdout_lines }}"
+        state: latest
+      register: deb_status_report
+      when: security_packages.stdout_lines | length > 0
+      tags:
+        - local_security
+        - security
+        - never
+
+    - name: Show installed security updates Debian
+      debug:
+        var: deb_status_report
+      when: deb_status_report.changed
+      tags:
+        - local_security
+        - security
+        - never
+
+    - name: Install all available updates (Debian)
+      apt:
+        name: "*"
+        state: latest
+      register: deb_full_update_report
+      tags:
+        - update
+        - local_update
+        - never
+
+    - name: Show installed full system updates (Debian)
+      debug:
+        var: deb_full_update_report
+      when: deb_full_update_report.changed
+      tags:
+        - update
+        - local_update
+        - never
+  environment:
+      http_proxy:  "http://proxy-aspo.example.com:8080"
+      https_proxy: "http://proxy-aspo.example.com:8080"
+      no_proxy:    ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+  when: ansible_distribution == 'Debian' and ansible_distribution_major_version | int >= 10
+
+- name: Update OS from local or internet repo (Oracle Linux)
+  block:
+    - name: Update Oracle Linux OS from local repo
+      yum:
+        name: '*'
+        state: latest
+        update_cache: yes
+        security: "{{ updateos_security | bool }}"
+        exclude: "{{ exclude_packages | default('') }}"
+        disablerepo: "*"
+        enablerepo: "{{ lookup('vars', 'update_os_localrepo' ~ ansible_distribution_major_version) | default('') }}"
+      register: yum_status_report
+      tags:
+        - local_security
+        - local_update
+        - never
+
+    - name: Update Oracle Linux OS from internet repo
+      yum:
+        name: '*'
+        state: latest
+        update_cache: yes
+        security: "{{ updateos_security | bool }}"
+        exclude: "{{ exclude_packages | default('') }}"
+      register: yum_status_report
+      tags:
+        - security
+        - update
+        - never
+
+    - name: Report Oracle Linux update
+      debug:
+        var: yum_status_report.results
+      when: yum_status_report.changed
+      tags:
+        - local_security
+        - local_update
+        - security
+        - update
+        - never
+  environment:
+      http_proxy:  "http://proxy-aspo.example.com:8080"
+      https_proxy: "http://proxy-aspo.example.com:8080"
+      no_proxy:    ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+  when: ansible_distribution == 'OracleLinux' and ansible_distribution_major_version | int in [7, 8]
+
+- name: Skip update for unsupported OS
+  command: /bin/true
+  changed_when: false
+  check_mode: no
+  when: ansible_distribution not in ['OracleLinux', 'Debian'] or (ansible_distribution == 'OracleLinux' and ansible_distribution_major_version | int not in [7, 8])
   tags:
-    - bugfix
+    - local_security
+    - local_update
     - security
     - update
     - never
 
 - name: Unconditionally reboot the machine
   reboot:
-    reboot_timeout: 240
+    reboot_timeout: 600
   tags:
     - reboot
     - never
 
-- name: Undo last transaction (OL8)
+- name: Undo last transaction (Oracle Linux)
   command: yum --assumeyes history undo last
   environment:
       http_proxy:  "http://proxy-aspo.example.com:8080"
@@ -104,11 +166,10 @@
     - never
     - undo
 
-- name: Rollback last transaction report (OL8)
+- name: Rollback last transaction report
   debug:
     msg: "{{ yum_undo_report }}"
   when: yum_undo_report is defined
   tags:
     - never
     - undo
-

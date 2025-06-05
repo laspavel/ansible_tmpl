@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: lpa
+displayName: lpa
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:56Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    28b21777-6dbb-48eb-af60-f5d2b79d8b70: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-u2knzw7lah
+  uid: 28b21777-6dbb-48eb-af60-f5d2b79d8b70
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=lpa,OU=Admins,DC=atbmarket,DC=com
+  - local://u-u2knzw7lah
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:56Z'
+      status: 'True'
+      type: InitialRolesPopulated

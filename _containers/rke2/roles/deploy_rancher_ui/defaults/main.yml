@@ -1,0 +1,51 @@
+---
+rancher_hostname: "rancher-test.example.com"
+rancher_admin_password: "adminadminadmin1"
+rancher_admin_initial_password: adminadminadmin1
+rancher_telemetry: out
+rancher_valuesfile: "{{ cluster_files_dir }}/rancher_values.yaml"
+rancher_auth_mode: ad
+
+rancher_certmanager_crd_url: "https://github.com/jetstack/cert-manager/releases/download/v{{ helm_certmanager_version }}/cert-manager.crds.yaml"
+rancher_tls_crt: "{{ playbook_dir }}/cluster_files/rancher.crt"
+rancher_tls_key: "{{ playbook_dir }}/cluster_files/rancher.key"
+rancher_tls_cacerts: "{{ playbook_dir }}/cluster_files/ca.crt"
+
+
+helm_rancher_repo: rancher-stable
+helm_rancher_repo_url: "https://releases.rancher.com/server-charts/stable"
+helm_rancher_version: v2.10.2
+
+
+# Rancher AD authorization
+rancher_ad_access_mode: unrestricted
+rancher_ad_default_login_domain: atbmarket
+rancher_ad_connection_timeout: 5000
+rancher_ad_port: 389
+rancher_ad_hosts:
+  - example.com
+rancher_ad_sa_dn: "zab3_ldap_search"
+rancher_ad_tls: false
+rancher_ad_user_searchbase: dc=atbmarket,dc=com
+rancher_ad_user_filter: "(&(objectClass=user)(objectCategory=person))"
+rancher_ad_user_login_attribute: sAMAccountName
+rancher_ad_user_object_class: person
+rancher_ad_sa_pw: Ntckf_55
+rancher_ad_username: "k8s-user"
+rancher_ad_password: "__CHANGE_ME__"
+
+
+# Rancher LDAP authorization
+rancher_ldap_access_mode: unrestricted
+rancher_ldap_connection_timeout: 5000
+rancher_ldap_port: 389
+rancher_ldap_hosts:
+rancher_ldap_sa_dn: zab3_ldap_search
+rancher_ldap_tls: false
+rancher_ldap_user_searchbase: dc=example,dc=com
+rancher_ldap_user_filter: "(&(objectClass=user)(objectCategory=person))"
+rancher_ldap_user_login_attribute: sAMAccountName
+rancher_ldap_user_object_class: user
+rancher_ldap_sa_pw: Ntckf_55x
+rancher_ldap_username: k8s-user
+rancher_ldap_password: 123123123As

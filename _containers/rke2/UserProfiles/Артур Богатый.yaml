@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Артур Богатый
+displayName: Артур Богатый
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:57Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    fda5718c-9fa3-4692-9068-3fd7e55da7c4: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-s2ph2bl62j
+  uid: fda5718c-9fa3-4692-9068-3fd7e55da7c4
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Артур Богатый,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+  - local://u-s2ph2bl62j
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:57Z'
+      status: 'True'
+      type: InitialRolesPopulated

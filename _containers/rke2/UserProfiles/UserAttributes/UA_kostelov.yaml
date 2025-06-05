@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-w22eaofuw2
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-w22eaofuw2
+      uid: 3c49bfff-9e4c-4cd8-913d-61fdb881927f
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Костьолов Олексій Олегович,OU=Administrators,OU=Admins,DC=atbmarket,DC=com
+    username:
+      - kostelov
+GroupPrincipals:
+  openldap:
+    Items: null

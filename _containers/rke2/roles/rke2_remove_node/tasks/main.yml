@@ -1,0 +1,74 @@
+---
+- name: Remove node {{ node_to_delete }} from cluster
+  delegate_to: localhost
+  run_once: true
+  block:
+  - name: Check if node ({{ node_to_delete }}) exists
+    kubernetes.core.k8s_info:
+      kind: Node
+      name: "{{ node_to_delete }}"
+      kubeconfig: "{{ rke_cluster_kube_config }}"
+    register: node_check
+
+  - name: Mark node ({{ node_to_delete }}) as unschedulable
+    kubernetes.core.k8s_drain:
+      state: cordon
+      name: "{{ node_to_delete }}"
+      kubeconfig: "{{ rke_cluster_kube_config }}"
+    register: drain_result
+    when: node_check.resources is defined and node_check.resources | length > 0
+
+  - name: Drain node ({{ node_to_delete }})
+    kubernetes.core.k8s_drain:
+      state: drain
+      name: "{{ node_to_delete }}"
+      kubeconfig: "{{ rke_cluster_kube_config }}"
+      delete_options:
+        force: "{{ node_force_removal | default(false) }}"
+        terminate_grace_period: "{{ omit if terminate_grace_period is not defined else terminate_grace_period }}"
+        disable_eviction: "{{ omit if disable_eviction is not defined else disable_eviction }}"
+        delete_emptydir_data: "{{ delete_emptydir_data | default(true) }}"
+        ignore_daemonsets: "{{ ignore_daemonsets | default(true) }}"
+    when:
+      - node_check.resources is defined and node_check.resources | length > 0
+      - drain_result is defined
+      - drain_result is defined or not drain_result.failed
+
+  - name: Delete node ({{ node_to_delete }}) from cluster
+    kubernetes.core.k8s:
+      state: absent
+      kind: Node
+      name: "{{ node_to_delete }}"
+      kubeconfig: "{{ rke_cluster_kube_config }}"
+    when: node_check.resources is defined and node_check.resources | length > 0 and (not drain_result.failed or force_removal)
+  when: inventory_hostname == groups[master_group_name].0
+
+- name: Uninstall rke2 from node ({{ node_to_delete }})
+  run_once: true
+  delegate_to: "{{ node_to_delete }}"
+  ansible.builtin.shell: |
+    set -e
+    {{ rke2_uninstall_binary_path }}
+  args:
+    executable: /bin/bash
+
+- name: Summary
+  delegate_to: localhost
+  when:
+    - inventory_hostname == groups[master_group_name].0
+    - node_check.resources is defined and node_check.resources | length > 0 and (not drain_result.failed or force_removal)
+  block:
+    - name: Prepare summary
+      ansible.builtin.shell: |
+        set -e
+        {{ kubectl_binary }} --kubeconfig {{ rke_cluster_kube_config }} get nodes
+      args:
+        executable: /bin/bash
+      changed_when: false
+      retries: 1
+      register: nodes_summary
+
+    - name: K8s nodes state
+      ansible.builtin.debug:
+        var: nodes_summary.stdout_lines
+

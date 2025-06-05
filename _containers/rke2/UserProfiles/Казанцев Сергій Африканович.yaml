@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Казанцев Сергій Африканович
+displayName: Казанцев Сергій Африканович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:00Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    537ac383-cffc-4577-b666-f1828741c288: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-s3qv7wjzdl
+  uid: 537ac383-cffc-4577-b666-f1828741c288
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Казанцев Сергій Африканович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-s3qv7wjzdl
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:00Z'
+      status: 'True'
+      type: InitialRolesPopulated

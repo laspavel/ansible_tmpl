@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-n7tmvs7u2a
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-n7tmvs7u2a
+      uid: 5aa1fad6-ded8-4e32-a93c-75e54c4f74df
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Пархоменко Дмитро Сергійович,OU=Региональные сотрудники,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - Parkhomenko
+GroupPrincipals:
+  openldap:
+    Items: null

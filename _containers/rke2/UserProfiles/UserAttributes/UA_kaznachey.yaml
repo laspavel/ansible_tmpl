@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-ed3xgtimce
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-ed3xgtimce
+      uid: 6b3a50cc-c578-4ddf-9ea0-97d419eb72c1
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Казначей Радіон Ігорович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - kaznachey
+GroupPrincipals:
+  openldap:
+    Items: null

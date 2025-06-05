@@ -1,0 +1,240 @@
+---
+- name: Install required packages
+  dnf:
+    name:
+      - tar
+      - gzip
+      - unzip
+      - git
+    state: present
+
+- name: create cluster_files tmp directory
+  file:
+    path: "{{ utils_temp_dir }}"
+    state: directory
+
+- name: Download kubectl binary
+  get_url:
+    url: "{{ kubectl_binary_download_url }}"
+    dest: "{{ utils_temp_dir }}"
+    mode: 0777
+    timeout: 60 
+  changed_when: false
+
+- name: Copy kubectl to /usr/local/bin
+  copy:
+    src: "{{ kubectl_binary_tool }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+    remote_src: yes
+  ignore_errors: true
+
+- name: Download KUBECTX Binary from Github
+  unarchive:
+    src: "{{ kubectx_binary_download_url }}"
+    dest: "{{ utils_temp_dir }}"
+    mode: 0777
+    remote_src: yes
+  changed_when: false
+
+- name: Copy kubectx to /usr/local/bin
+  copy:
+    src: "{{ kubectx_binary_tool }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+    remote_src: yes    
+  ignore_errors: true
+
+- name: Copy kubens to /usr/local/bin
+  copy:
+    src: "{{ kubens_binary_tool }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+    remote_src: yes    
+  ignore_errors: true
+
+- name: Download K9S Binary from Github
+  unarchive:
+    src: "{{ k9s_binary_download_url }}"
+    dest: "{{ utils_temp_dir }}"
+    mode: 0777
+    remote_src: yes
+  changed_when: false
+
+- name: Copy k9s to /usr/local/bin
+  copy:
+    src: "{{ k9s_binary_tool }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+    remote_src: yes    
+  ignore_errors: true
+
+- name: Retrieve helm binary archive.
+  unarchive:
+    src: "{{ helm_binary_download_url }}"
+    dest: "{{ utils_temp_dir }}"
+    remote_src: yes
+  changed_when: false
+  check_mode: no
+
+- name: Copy helm to /usr/local/bin
+  copy:
+    src: "{{ helm_binary_tool }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+    remote_src: yes    
+  ignore_errors: true
+
+- name: Download Helmfile Binary from Github
+  get_url:
+    url: "{{ helmfile_binary_download_url }}"
+    dest: "{{ helmfile_binary_tool }}"
+    mode: 0777
+    timeout: 60 
+  changed_when: false
+
+- name: Copy helmfile to /usr/local/bin
+  copy:
+    src: "{{ helmfile_binary_tool }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+    remote_src: yes    
+  ignore_errors: true
+
+- name: Download Stern Binary from Github
+  unarchive:
+    src: "{{ stern_binary_download_url }}"
+    dest: "{{ utils_temp_dir }}"
+    mode: 0777
+    remote_src: True
+  changed_when: false
+
+- name: Copy stern to /usr/local/bin
+  copy:
+    src: "{{ stern_binary_tool }}"
+    dest: "/usr/local/bin"
+    owner: "root"
+    mode: 0775
+    remote_src: yes    
+  ignore_errors: true
+
+- name: Remove old download files
+  file:
+    path: "{{ utils_temp_dir }}"
+    state: absent
+
+- name: Install Kubernetes Python Module
+  pip:
+    name: 
+      - kubernetes
+      - openshift
+
+- name: Copy kube_config to user home dir
+  copy:
+    src: "{{ cluster_files_dir }}/kube_config_{{ rke_cluster_name }}.yml"
+    dest: "{{ work_dir }}"
+    owner: "{{ work_user }}"
+    mode: 0664
+  ignore_errors: true
+
+- name: Import a key corretto from a url
+  ansible.builtin.rpm_key:
+    state: present
+    key: https://yum.corretto.aws/corretto.key 
+
+- name: add corretto repository
+  get_url:
+    url: "https://yum.corretto.aws/corretto.repo"
+    dest: /etc/yum.repos.d/corretto.repo
+    timeout: 60 
+
+- name: install corretto java
+  yum:
+    name: "java-11-amazon-corretto-devel"
+    state: present
+
+- name: Set JAVA_HOME
+  lineinfile:
+    dest: /etc/environment
+    state: present
+    regexp: '^JAVA_HOME'
+    line: 'JAVA_HOME=/usr/lib/jvm/java'
+  become: true    
+
+- name: Install python3 pip
+  yum:
+    name:
+      - python3-pip
+    state: present
+  become: true
+
+- name: Install python3 components
+  yum:
+    name:
+      - python3
+      - python3-pip
+    state: present
+  become: true
+
+- name: Install pip3
+  shell: pip3 install pyyaml
+  become: true
+  ignore_errors: true
+
+- name: Install pyyaml
+  pip:
+    name: PyYAML
+  become: true
+  ignore_errors: true
+
+- name: Install oyaml
+  pip:
+    name: oyaml
+  become: true
+  ignore_errors: true
+
+- name: Check if helm-diff plugin is installed
+  shell: sudo -u {{ work_user }} /usr/local/bin/helm plugin list | grep "diff" || true
+  register: helm_plugin_list
+  changed_when: false
+
+- name: Install Helm Diff plugin
+  become: true
+  become_user: "{{ work_user }}"
+  command: /usr/local/bin/helm plugin install https://github.com/databus23/helm-diff --version master
+  register: helm_plugin_install
+  changed_when: "'already installed' not in helm_plugin_install.stdout"
+  when: "'diff' not in helm_plugin_list.stdout"
+  
+
+- name: Generate dynamic no_proxy list
+  set_fact:
+    dynamic_no_proxy: "{{ ((proxy_env['no_proxy'].split(',') | list) + (groups['all'] | map('extract', hostvars, 'inventory_hostname') | list)) | unique | join(',') }}"
+
+- name: Correcting .bashrc for autocomplete
+  blockinfile:
+    dest: "{{ work_dir }}/.bashrc"
+    block: |
+            export http_proxy="{{ proxy_env['http_proxy'] }}"
+            export https_proxy="{{ proxy_env['https_proxy']}}"
+            export no_proxy="{{ dynamic_no_proxy }}"
+            alias k=kubectl
+            alias kx=kubectx
+            alias kn=kubens
+            alias kga="kubectl get all"
+            source <(kubectl completion bash)
+            export KUBECONFIG=~/{{ rke_cluster_kube_config | basename }}
+            alias k=kubectl
+            complete -F __start_kubectl k    
+    marker: '# {mark} ANSIBLE KUBECTL BLOCK'
+    insertafter: EOF
+    create: yes
+  ignore_errors: true
+
+

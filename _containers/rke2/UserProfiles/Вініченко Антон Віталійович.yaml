@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Вініченко Антон Віталійович
+displayName: Вініченко Антон Віталійович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:58Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    52bdb09b-3c03-47dc-aaba-59bef34cfde0: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-nu4wp7zakv
+  uid: 52bdb09b-3c03-47dc-aaba-59bef34cfde0
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Вініченко Антон Віталійович,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+  - local://u-nu4wp7zakv
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:58Z'
+      status: 'True'
+      type: InitialRolesPopulated

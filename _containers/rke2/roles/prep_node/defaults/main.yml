@@ -1,0 +1,25 @@
+---
+
+# Default list of additional Grub command line arguments
+grub_cmdline_add_args:
+  - crashkernel=auto
+  - cgroup.memory=nokmem
+  - rhgb
+  - quiet
+
+# Example:
+#grub_cmdline_add_args:
+#  - biosdevname=0
+#  - net.ifnames=0
+
+# Path to the Grub2 config file
+grub_cmdline_config_v2: /boot/efi/EFI/redhat/grub.cfg
+
+# Path to the Grub2 default file
+grub_cmdline_default: /etc/default/grub
+
+# Custom mount for for /var/lib/rancher
+# This is used to create a bind mount for /var/lib/rancher
+rke2_custom_storage_mount: true
+rke2_custom_storage_path: /u01
+rke2_custom_storage_target: /var/lib/rancher

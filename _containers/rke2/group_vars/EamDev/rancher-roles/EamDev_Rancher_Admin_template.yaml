@@ -1,0 +1,29 @@
+administrative: false
+apiVersion: management.cattle.io/v3
+builtin: false
+clusterCreatorDefault: false
+context: cluster
+displayName: EamDev_Rancher_Admin_template
+external: false
+hidden: false
+kind: RoleTemplate
+locked: false
+metadata:
+  annotations:
+    cleanup.cattle.io/rtUpgradeCluster: "true"
+    lifecycle.cattle.io/create.mgmt-auth-roletemplate-lifecycle: "true"
+  finalizers:
+  - controller.cattle.io/mgmt-auth-roletemplate-lifecycle
+#  generateName: rt-
+  labels:
+    cattle.io/creator: norman
+  name: eamdev-rancher-admin-template
+projectCreatorDefault: false
+roleTemplateNames: []
+rules:
+- apiGroups:
+  - '*'
+  resources:
+  - '*'
+  verbs:
+  - '*'

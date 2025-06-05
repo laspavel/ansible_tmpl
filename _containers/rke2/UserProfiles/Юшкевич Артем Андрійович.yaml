@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Юшкевич Артем Андрійович
+displayName: Юшкевич Артем Андрійович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:04Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    6fe3be41-39e7-4f80-9ca5-3ccd94d7e70f: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-zk2tygcbwq
+  uid: 6fe3be41-39e7-4f80-9ca5-3ccd94d7e70f
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Юшкевич Артем Андрійович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-zk2tygcbwq
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:04Z'
+      status: 'True'
+      type: InitialRolesPopulated

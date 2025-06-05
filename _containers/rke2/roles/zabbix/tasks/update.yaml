@@ -1,0 +1,14 @@
+---
+- name: Update Zabbix values
+  kubernetes.core.helm:
+    update_repo_cache: false
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    name: "{{ zabbix_name }}"
+    chart_ref: "{{ zabbix_chart }}/{{ zabbix_chart_name }}"
+    release_namespace: "{{ zabbix_namespace }}"
+    create_namespace: false
+    force: "{{ zabbix_force | default(false) }}"
+    atomic: "{{ zabbix_atomic | default(false) }}"
+    values_files:
+      - "{{ playbook_dir }}/group_vars/{{ rke_cluster_name }}/zabbix/values.yaml"
+    wait: true

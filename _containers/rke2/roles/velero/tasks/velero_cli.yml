@@ -1,0 +1,28 @@
+---
+- name: Get velero CLI binary
+  run_once: true
+  delegate_to: localhost
+  become: false
+  block:
+    - name: Configure latest version
+      include_tasks: get_version.yml
+      when: >
+        velero_bin_version is match("latest")
+        or velero_bin_version is not defined
+    - name: Download and unarchive velero binary
+      ansible.builtin.unarchive:
+        src: "{{ velero_download_url }}"
+        dest: "{{ cluster_files_dir }}"
+        remote_src: true
+
+    - name: Copy Velero CLI binary 
+      ansible.builtin.copy:
+        src: "{{ cluster_files_dir }}/velero-v{{ velero_bin_version }}-linux-{{ velero_binary_arch }}/velero"
+        dest: "{{ cluster_files_dir }}/velero"
+        mode: preserve
+
+    - name: Recursively remove directory
+      ansible.builtin.file:
+        path: "{{ cluster_files_dir }}/velero-v{{ velero_bin_version }}-linux-{{ velero_binary_arch }}"
+        state: absent
+

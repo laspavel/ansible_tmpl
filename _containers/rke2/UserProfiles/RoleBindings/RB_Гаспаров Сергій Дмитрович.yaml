@@ -1,0 +1,6 @@
+apiVersion: management.cattle.io/v3
+kind: GlobalRoleBinding
+metadata:
+  name: u-p5zqg7cfv7-admin-role-binding
+userName: u-p5zqg7cfv7
+globalRoleName: admin

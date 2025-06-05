@@ -1,0 +1,19 @@
+---
+- name: Uninstall Rancher UI
+  become: false
+  delegate_to: localhost
+  run_once: true
+  kubernetes.core.helm:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    name: rancher
+    namespace: cattle-system
+    state: absent
+  ignore_errors: true
+
+- name: Run cleanup script
+  delegate_to: localhost
+  environment:
+    KUBECONFIG: "{{ rke_cluster_kube_config }}"
+  ansible.builtin.shell: "./roles/deploy_rancher_ui/files/rancher-cleanup.sh force"
+  run_once: true
+  become: false

@@ -7,7 +7,7 @@ rke2_ha_mode: false
 
 # Install and configure Keepalived on Server nodes
 # Can be disabled if you are using pre-configured Load Balancer
-rke2_ha_mode_keepalived: true
+rke2_ha_mode_keepalived: false
 
 # Install and configure kube-vip LB and VIP for cluster
 # rke2_ha_mode_keepalived needs to be false
@@ -89,7 +89,7 @@ rke2_agent_node_taints: []
 rke2_token: __CHANGE_ME__
 
 # RKE2 version
-rke2_version: v1.25.3+rke2r1
+rke2_version: v1.31.6+rke2r1
 
 # URL to RKE2 repository
 rke2_channel_url: https://update.rke2.io/v1-release/channels
@@ -212,14 +212,14 @@ rke2_snapshotter: "{{ rke2_snapshooter }}"
 rke2_snapshooter: overlayfs # legacy variable that only exists to keep backward compatibility with previous configurations
 
 # Deploy RKE2 with default CNI canal
-rke2_cni: [canal]
+rke2_cni: [calico]
 
 # Validate system configuration against the selected benchmark
 # (Supported value is "cis-1.23" or eventually "cis-1.6" if you are running RKE2 prior 1.25 or "cis" for rke2 1.30+)
 rke2_cis_profile: ""
 
 # Download Kubernetes config file to the Ansible controller
-rke2_download_kubeconf: false
+rke2_download_kubeconf: true
 
 # Name of the Kubernetes config file will be downloaded to the Ansible controller
 rke2_download_kubeconf_file_name: rke2.yaml
@@ -246,8 +246,19 @@ rke2_agents_group_name: workers
 # (Optional) Additional RKE2 server configuration options
 # You could find the flags at https://docs.rke2.io/reference/server_config
 # rke2_server_options:
-#   - "option: value"
-#   - "node-ip: {{ rke2_bind_address }}"  # ex: (agent/networking) IPv4/IPv6 addresses to advertise for node
+#   - "control-plane-resource-requests:"
+#   - "  - kube-apiserver-cpu=500m"
+#   - "  - kube-apiserver-memory=1600M"
+#   - "  - kube-scheduler-cpu=500m"
+#   - "  - kube-scheduler-memory=128M"
+#   - "  - etcd-cpu=500m"
+#   - "  - etcd-memory=700M"
+#   - "  - kube-proxy-cpu=500m"
+#   - "  - kube-proxy-memory=128M"
+#   - "  - cloud-controller-manager-cpu=500m"
+#   - "  - cloud-controller-manager-memory=512M"
+#   - "  - kube-controller-manager-cpu=500m"
+#   - "  - kube-controller-manager-memory=512M"
 
 # (Optional) Additional RKE2 agent configuration options
 # You could find the flags at https://docs.rke2.io/reference/linux_agent_config
@@ -257,9 +268,10 @@ rke2_agents_group_name: workers
 
 # (Optional) Configure Proxy
 # All flags can be found here https://docs.rke2.io/advanced#configuring-an-http-proxy
-# rke2_environment_options: []
-#   - "option=value"
-#   - "HTTP_PROXY=http://your-proxy.example.com:8888"
+rke2_environment_options:
+  - "HTTP_PROXY=http://proxy-aspo.example.com:8080"
+  - "HTTPS_PROXY=http://proxy-aspo.example.com:8080"
+  - "NO_PROXY=.example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry,dockerhub.store-plus.example.com"
 
 # (Optional) Customize default kube-controller-manager arguments
 # This functionality allows appending the argument if it is not present by default or replacing it if it already exists.
@@ -297,8 +309,13 @@ rke2_debug: false
 rke2_kubelet_config: {}
 
 # (Optional) Customize default kubelet arguments
-# rke2_kubelet_arg:
-#   - "--system-reserved=cpu=100m,memory=100Mi"
+rke2_kubelet_arg:
+  - "system-reserved=cpu=200m,memory=128Mi"
+  - "kube-reserved=cpu=300m,memory=128Mi"
+  - "eviction-hard=memory.available<128Mi,nodefs.available<10%,nodefs.inodesFree<5%,imagefs.available<10%"
+  - "enforce-node-allocatable=pods"
+  - "image-gc-low-threshold=50"
+  - "image-gc-high-threshold=85"
 
 # (Optional) Customize default kube-proxy arguments
 # rke2_kube_proxy_arg:

@@ -1,0 +1,28 @@
+---
+- name: Remove Zabbix
+  kubernetes.core.helm:
+    state: absent
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    name: "{{ zabbix_name }}"
+    chart_ref: "{{ zabbix_chart }}/{{ zabbix_chart_name }}"
+    release_namespace: "{{ zabbix_namespace }}"
+    wait: true
+
+- name: Remove Zabbix repo
+  kubernetes.core.helm_repository:
+    name: "{{ zabbix_chart }}"
+    repo_url: "{{ zabbix_chart_repo }}"
+    repo_state: absent
+
+- name: Delete zabbix namespace
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: absent
+    api_version: v1
+    kind: Namespace
+    name: "{{ zabbix_namespace }}"
+
+- name: Remove token file
+  ansible.builtin.file:
+    path: "{{ playbook_dir }}/cluster_files/{{ rke_cluster_name }}/zabbix-token.txt"
+    state: absent

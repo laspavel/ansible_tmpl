@@ -1,0 +1,39 @@
+---
+- name: Add stable chart repo
+  kubernetes.core.helm_repository:
+    name: "{{ zabbix_chart }}"
+    repo_url: "{{ zabbix_chart_repo }}"
+
+- name: Deploy Zabbix
+  kubernetes.core.helm:
+    update_repo_cache: true
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    name: "{{ zabbix_name }}"
+    chart_ref: "{{ zabbix_chart }}/{{ zabbix_chart_name }}"
+    release_namespace: "{{ zabbix_namespace }}"
+    create_namespace: true
+    values_files:
+      - "{{ playbook_dir }}/group_vars/{{ rke_cluster_name }}/zabbix/values.yaml"
+    wait: true
+
+- name: Get secret data
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    api_version: v1
+    kind: Secret
+    name: zabbix-service-account
+    namespace: "{{ zabbix_namespace }}"
+  register: secret_data
+
+- name: Create directory for token
+  ansible.builtin.file:
+    path: "{{ playbook_dir }}/cluster_files/{{ rke_cluster_name }}"
+    state: directory
+    mode: '0755'
+
+  
+
+- name: Save token to file
+  ansible.builtin.copy:
+    content: "{{ secret_data.resources[0].data.token | b64decode }}"
+    dest: "{{ playbook_dir }}/cluster_files/{{ rke_cluster_name }}/zabbix-token.txt"

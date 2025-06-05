@@ -1,0 +1,38 @@
+---
+work_user: kuber
+work_dir: "/home/kuber"
+cluster_files_dir: "{{ playbook_dir }}/cluster_files/"
+utils_temp_dir: /tmp/rautils1
+
+### Kubectl Settings
+kubectl_binary_version: v1.32.0
+kubectl_binary_download_url: "https://dl.k8s.io/release/{{ kubectl_binary_version }}/bin/linux/amd64/kubectl"
+kubectl_binary_tool: "{{ utils_temp_dir }}/kubectl"
+
+### Kubectx Settings
+kubectx_binary_version: 0.9.5
+kubectx_binary_download_url: "https://github.com/ahmetb/kubectx/archive/v{{ kubectx_binary_version }}.zip"
+kubectx_binary_tool: "{{ utils_temp_dir }}/kubectx-{{ kubectx_binary_version }}/kubectx"
+kubens_binary_tool: "{{ utils_temp_dir }}/kubectx-{{ kubectx_binary_version }}/kubens"
+
+### Helm Settings
+helm_binary_version: v3.17.1
+helm_binary_download_url: "https://get.helm.sh/helm-{{ helm_binary_version }}-linux-amd64.tar.gz"
+helm_binary_tool: "{{ utils_temp_dir }}/linux-amd64/helm"
+
+### Helmfile Settings
+helmfile_binary_version: v0.144.0
+helmfile_binary_download_url: "https://github.com/roboll/helmfile/releases/download/{{ helmfile_binary_version }}/helmfile_linux_amd64"
+helmfile_binary_tool: "{{ utils_temp_dir }}/helmfile"
+
+### Stern Settings
+stern_binary_version: 1.32.0
+stern_binary_download_url: "https://github.com/stern/stern/releases/download/v{{ stern_binary_version }}/stern_{{ stern_binary_version }}_linux_amd64.tar.gz"
+stern_binary_tool: "{{ utils_temp_dir }}/stern"
+
+### K9S Settings
+k9s_binary_version: v0.26.6
+k9s_binary_download_url: "https://github.com/derailed/k9s/releases/download/{{ k9s_binary_version }}/k9s_Linux_x86_64.tar.gz"
+k9s_binary_tool: "{{ utils_temp_dir }}/k9s"
+
+

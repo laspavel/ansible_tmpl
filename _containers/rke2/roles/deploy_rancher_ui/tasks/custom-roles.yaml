@@ -1,0 +1,20 @@
+---
+- name: Apply custom roles
+  become: false
+  delegate_to: localhost
+  run_once: true
+  block:
+    - name: Apply custom role templates
+      kubernetes.core.k8s:
+        state: present
+        kubeconfig: "{{ rke_cluster_kube_config }}"
+        definition: "{{ lookup('file', item) | from_yaml }}"
+      with_fileglob:
+        - "{{ playbook_dir }}/group_vars/{{ rke_cluster_name }}/rancher-roles/*template*.yaml"
+    - name: Apply custom role bindings
+      kubernetes.core.k8s:
+        state: present
+        kubeconfig: "{{ rke_cluster_kube_config }}"
+        definition: "{{ lookup('file', item) | from_yaml }}"
+      with_fileglob:
+        - "{{ playbook_dir }}/group_vars/{{ rke_cluster_name }}/rancher-roles/*binding*.yaml"

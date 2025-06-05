@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Лукавньов Олексій Миколайович
+displayName: Лукавньов Олексій Миколайович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:02Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    1a6c638b-0677-4c52-a5d4-d3633c34341a: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-6oyyxyj64a
+  uid: 1a6c638b-0677-4c52-a5d4-d3633c34341a
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Лукавньов Олексій Миколайович,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+  - local://u-6oyyxyj64a
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:02Z'
+      status: 'True'
+      type: InitialRolesPopulated

@@ -1,0 +1,234 @@
+---
+- name: Get Login Token
+  uri:
+    url: "https://{{ rancher_hostname }}/v3-public/localProviders/local?action=login"
+    return_content: yes
+    body: "{ 'username': 'admin', 'password': '{{ rancher_admin_initial_password }}'}"
+    body_format: json
+    method: POST
+    status_code: 201
+    validate_certs: no
+  register: json_response
+
+- name: Set Rancher Login Token
+  set_fact:
+    rancher_login_token: "{{ json_response.json.token }}"
+
+- name: Change admin Password
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/users?action=changepassword"
+    return_content: yes
+    body: 
+      currentPassword: "{{ rancher_admin_initial_password }}"
+      newPassword: "{{ rancher_admin_password }}"
+    body_format: json
+    method: POST
+    status_code:
+    - 200
+    - 201
+    - 422
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_login_token }}"
+
+###################################################################33
+
+- name: Set Cluster Name
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/clusters/local"
+    return_content: yes
+    body: 
+      name: "{{ rke_cluster_name }}"
+    body_format: json
+    method: PUT
+    status_code:
+    - 200
+    - 201
+    - 422
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_login_token }}"
+
+###################################################################33
+
+- name: Create API Key
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/token"
+    return_content: yes
+    body:
+      description: ansible_automation
+    body_format: json
+    method: POST
+    status_code: 
+    - 201
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_login_token }}"
+  register: json_response
+
+- name: Set Rancher API
+  set_fact:
+    rancher_api_token: "{{ json_response.json.token }}"
+
+- name: Add RANCHER_TOKEN_HOLDER dummy host
+  add_host:
+    name: "RANCHER_TOKEN_HOLDER"
+    api_token: "{{ rancher_api_token }}"
+
+- name: Change server-url
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/settings/server-url"
+    return_content: yes
+    body: 
+      value: "{{ rancher_hostname }}/"
+    body_format: json
+    method: PUT
+    status_code:
+      - 200
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_api_token }}"
+
+- name: Get date and time for EULA Agreed
+  ansible.builtin.gather_facts:
+
+- name: EULA Agreed
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/settings"
+    return_content: yes
+    body:
+      name: "eula-agreed"
+      value: "{{ ansible_date_time.iso8601 }}"
+    body_format: json
+    method: POST
+    status_code:
+      - 200
+      - 201
+      - 202
+      - 409
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_api_token }}"
+
+- name: Telemetry opt-in/out
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/settings/telemetry-opt"
+    return_content: yes
+    body:
+      value: "{{ rancher_telemetry }}"
+    body_format: json
+    method: PUT
+    status_code:
+      - 200
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_api_token }}"
+
+- name: FirstLogin disable
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/settings/first-login"
+    return_content: yes
+    body:
+      value: "false"
+    body_format: json
+    method: PUT
+    status_code:
+      - 200
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_api_token }}"
+
+- name: Enable AD authorization
+  ansible.builtin.uri:
+    url: "https://{{ rancher_hostname }}/v3/activeDirectoryConfigs/activedirectory?action=testAndApply"
+    return_content: yes
+    body:
+      activeDirectoryConfig:
+        defaultLoginDomain: "{{ rancher_ad_default_login_domain }}"
+        accessMode: "{{ rancher_ad_access_mode }}"
+        baseType: "authConfig"
+        connectionTimeout: "{{ rancher_ad_connection_timeout }}"
+        enabled: true
+        groupDNAttribute: "distinguishedName"
+        groupMemberMappingAttribute: "member"
+        groupMemberUserAttribute: "distinguishedName"
+        groupNameAttribute: "name"
+        groupObjectClass: "group"
+        groupSearchAttribute: "sAMAccountName"
+        id: "activedirectory"
+        name: "activedirectory"
+        nestedGroupMembershipEnabled": false
+        port: "{{ rancher_ad_port }}"
+        servers: "{{ rancher_ad_hosts }}"
+        serviceAccountUsername: "{{ rancher_ad_sa_dn }}"
+        tls: "{{ rancher_ad_tls }}"
+        starttls: "false"
+        type: "activeDirectoryConfig"
+        userDisabledBitMask: 2
+        userEnabledAttribute: "userAccountControl"
+        userLoginAttribute: "{{ rancher_ad_user_login_attribute }}"
+        userMemberAttribute: "memberOf"
+        userNameAttribute: "cn"
+        userObjectClass: "{{ rancher_ad_user_object_class }}"
+        userSearchAttribute: "sAMAccountName|sn|givenName"
+        userSearchFilter: "{{ rancher_ad_user_filter }}"
+        userSearchBase: "{{ rancher_ad_user_searchbase }}"
+        serviceAccountPassword: "{{ rancher_ad_sa_pw }}"
+      enabled: true
+      username: "{{ rancher_ad_username }}"
+      password: "{{ rancher_ad_password }}"
+    body_format: json
+    method: POST
+    status_code:
+      - 200
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_api_token }}"
+  when: rancher_auth_mode == 'ad'
+
+- name: Enable OpenLDAP authorization
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/openLdapConfigs/openldap?action=testAndApply"
+    return_content: yes
+    body:
+      ldapConfig:
+        accessMode: "{{ rancher_ldap_access_mode }}"
+        baseType: "authConfig"
+        connectionTimeout: "{{ rancher_ldap_connection_timeout }}"
+        enabled: true
+        groupDNAttribute: "entryDN"
+        groupMemberMappingAttribute: "member"
+        groupMemberUserAttribute: "entryDN"
+        groupNameAttribute: "cn"
+        groupObjectClass: "groupOfNames"
+        groupSearchAttribute: "cn"
+        id: "openldap"
+        labels: {"cattle.io/creator":"norman"}
+        name: "openldap"
+        nestedGroupMembershipEnabled: false
+        port: "{{ rancher_ldap_port }}"
+        servers: "{{ rancher_ldap_hosts }}"
+        serviceAccountDistinguishedName: "{{ rancher_ldap_sa_dn }}"
+        tls: "{{ rancher_ldap_tls }}"
+        type: "openLdapConfig"
+        userDisabledBitMask: 0
+        userLoginAttribute: "{{ rancher_ldap_user_login_attribute }}"
+        userMemberAttribute: "memberOf"
+        userNameAttribute: "cn"
+        userObjectClass: "{{ rancher_ldap_user_object_class }}"
+        userSearchAttribute: "uid|sn|givenName"
+        userSearchFilter: "{{ rancher_ldap_user_filter }}"
+        userSearchBase: "{{ rancher_ldap_user_searchbase }}"
+        serviceAccountPassword: "{{ rancher_ldap_sa_pw }}"
+        groupSearchBase: null
+      enabled: true
+      username: "{{ rancher_ldap_username }}"
+      password: "{{ rancher_ldap_password }}"
+    body_format: json
+    method: POST
+    status_code:
+      - 200
+    validate_certs: no
+    headers:
+      Authorization: "Bearer {{ rancher_api_token }}"
+  when: rancher_auth_mode == 'ldap'

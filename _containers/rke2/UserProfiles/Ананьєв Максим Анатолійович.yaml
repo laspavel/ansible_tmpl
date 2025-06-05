@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Ананьєв Максим Анатолійович
+displayName: Ананьєв Максим Анатолійович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:57Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    8accce39-caa9-4e93-b814-92315f56ad82: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-735crrir6f
+  uid: 8accce39-caa9-4e93-b814-92315f56ad82
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Ананьєв Максим Анатолійович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-735crrir6f
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:57Z'
+      status: 'True'
+      type: InitialRolesPopulated

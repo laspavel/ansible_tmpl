@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Рибалко Олександр Юрійович
+displayName: Рибалко Олександр Юрійович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:03Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    19b5d89e-9b35-4ea6-97a0-ce4a8e8b2412: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-ylfhganxtb
+  uid: 19b5d89e-9b35-4ea6-97a0-ce4a8e8b2412
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Рибалко Олександр Юрійович,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+  - local://u-ylfhganxtb
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:03Z'
+      status: 'True'
+      type: InitialRolesPopulated
