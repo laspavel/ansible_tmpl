@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-nx2p7czflr
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-nx2p7czflr
+      uid: 14283586-01a4-4cfc-bf27-5aed34858e4c
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Полторак Андрій Сергійович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - Poltorak
+GroupPrincipals:
+  openldap:
+    Items: null

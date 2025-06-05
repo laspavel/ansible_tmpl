@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Добрянський Сергій Миколайович
+displayName: Добрянський Сергій Миколайович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:59Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    71697da9-77f6-4da0-aff4-7bdb275c2f75: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-vifig7sils
+  uid: 71697da9-77f6-4da0-aff4-7bdb275c2f75
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Добрянський Сергій Миколайович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-vifig7sils
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:59Z'
+      status: 'True'
+      type: InitialRolesPopulated

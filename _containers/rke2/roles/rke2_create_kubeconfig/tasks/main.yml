@@ -1,0 +1,26 @@
+---
+- name: Create kubeconfig
+  delegate_to: localhost
+  become: false
+  run_once: true
+  block:
+    - name: Replace cluster name in kubeconfig
+      ansible.builtin.replace:
+        path: "{{ rke2_download_kubeconf_path }}/{{ rke2_download_kubeconf_file_name }}"
+        mode: '0600'
+        regexp: "{{ cluster_items.regexp }}"
+        replace: "{{ cluster_items.replace }}"
+        backup: yes
+      loop:
+        - { regexp: '  name: default', replace: '  name: {{ rke_cluster_name }}' }
+        - { regexp: 'cluster: default', replace: 'cluster: {{ rke_cluster_name }}' }
+        - { regexp: 'current-context: default', replace: 'current-context: {{ rke_cluster_name }}' }
+      loop_control:
+        loop_var: cluster_items
+    - name: Copy config file to cluster_files
+      ansible.builtin.copy:
+        src: "{{ rke2_download_kubeconf_path }}/{{ rke2_download_kubeconf_file_name }}"
+        dest: "{{ rke_cluster_kube_config }}"
+        mode: '0600'
+
+

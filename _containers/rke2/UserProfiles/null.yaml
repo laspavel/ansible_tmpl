@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: null
+displayName: null
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:46Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    2e7dafc5-b6b6-4bd4-b6ac-dfdf3a8637cb: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-mo773yttt4
+  uid: 2e7dafc5-b6b6-4bd4-b6ac-dfdf3a8637cb
+mustChangePassword: false
+principalIds:
+  - system://provisioning/fleet-local/local
+  - local://u-mo773yttt4
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:46Z'
+      status: 'True'
+      type: InitialRolesPopulated

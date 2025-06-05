@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Вишкварка Юрій Сергійович
+displayName: Вишкварка Юрій Сергійович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:58Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    fcd4a1b5-e644-445b-9643-e1f903bfe6f8: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-75m2xclgmb
+  uid: fcd4a1b5-e644-445b-9643-e1f903bfe6f8
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Вишкварка Юрій Сергійович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-75m2xclgmb
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:58Z'
+      status: 'True'
+      type: InitialRolesPopulated

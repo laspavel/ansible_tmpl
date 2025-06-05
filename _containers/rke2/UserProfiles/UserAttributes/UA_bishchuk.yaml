@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-uj33bkjsmw
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-uj33bkjsmw
+      uid: d6ed338f-3dc6-43eb-ac7d-28dff50579c3
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Бищук Юрий Ярославович,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+    username:
+      - bishchuk
+GroupPrincipals:
+  openldap:
+    Items: null

@@ -1,0 +1,15 @@
+---
+- name: UpdateOS1
+  hosts: "{{ variable_host | default('WAVE') }}"
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars:
+    proxy_env:
+      http_proxy:  http://proxy-aspo.example.com:8080
+      https_proxy: http://proxy-aspo.example.com:8080
+      no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  roles:
+    - role: temp_proxy
+    - role: update_packages
+  environment: "{{ proxy_env }}"

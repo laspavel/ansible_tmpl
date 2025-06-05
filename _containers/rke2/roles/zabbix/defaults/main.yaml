@@ -1,0 +1,7 @@
+---
+zabbix_chart_repo: https://cdn.zabbix.com/zabbix/integrations/kubernetes-helm/7.0
+zabbix_chart: zabbix-chart-7.0
+zabbix_chart_name: zabbix-helm-chrt
+zabbix_name: zabbix
+zabbix_namespace: zabbix
+zabbix_enabled: false

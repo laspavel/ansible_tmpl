@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Серьогін Олександр Євгенович
+displayName: Серьогін Олександр Євгенович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:03Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    06b8712c-d8ad-47a8-b765-3871b4531f31: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-tjvowqep6y
+  uid: 06b8712c-d8ad-47a8-b765-3871b4531f31
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Серьогін Олександр Євгенович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-tjvowqep6y
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:03Z'
+      status: 'True'
+      type: InitialRolesPopulated

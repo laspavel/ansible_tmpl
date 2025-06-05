@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Казначей Радіон Ігорович
+displayName: Казначей Радіон Ігорович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:00Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    1c5f5194-9839-4b78-b41b-70d47fda03d6: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-ed3xgtimce
+  uid: 1c5f5194-9839-4b78-b41b-70d47fda03d6
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Казначей Радіон Ігорович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-ed3xgtimce
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:00Z'
+      status: 'True'
+      type: InitialRolesPopulated

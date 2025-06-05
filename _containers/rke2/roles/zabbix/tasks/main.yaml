@@ -1,0 +1,35 @@
+---
+- name: Run Zabbix tasks
+  delegate_to: localhost
+  run_once: true
+  become: false
+  block:
+    - name: Check if Zabbix Helm chart is installed
+      kubernetes.core.helm_info:
+        kubeconfig: "{{ rke_cluster_kube_config }}"
+        name: "{{ zabbix_name }}"
+        release_namespace: "{{ zabbix_namespace }}"
+      register: zabbix_helm_status
+      ignore_errors: true
+    - name: Set fact about Zabbix installation status (boolean)
+      set_fact:
+        zabbix_is_installed: "{{ (zabbix_helm_status.status is defined and zabbix_helm_status.status.status == 'deployed') | bool }}"
+    - name: Deploy zabbix
+      import_tasks: install.yaml
+      when: 
+        - zabbix_enabled
+        - not zabbix_is_installed
+    - name: Update zabbix config
+      import_tasks: update.yaml
+      when: 
+        - zabbix_enabled
+        - zabbix_is_installed
+    - name: Patch zabbix
+      import_tasks: patch.yaml
+      when:
+        - zabbix_is_installed
+    - name: Remove zabbix
+      import_tasks: uninstall.yaml
+      when:
+        - not zabbix_enabled
+        - zabbix_is_installed

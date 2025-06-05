@@ -1,0 +1,20 @@
+---
+- name: Remove Velero from cluster
+  delegate_to: localhost
+  run_once: true
+  become: false
+  block:
+    - name: Uninstall Velero helm chart
+      kubernetes.core.helm:
+        name: velero
+        chart_ref: "{{ velero_chart_ref }}"
+        release_namespace: "{{ velero_namespace }}"
+        create_namespace: true
+        state: absent
+    - name: Remove Velero namespace
+      kubernetes.core.k8s:
+        kubeconfig: "{{ rke_cluster_kube_config }}"
+        state: absent
+        kind: Namespace
+        name: "{{ velero_namespace }}"
+        wait: true

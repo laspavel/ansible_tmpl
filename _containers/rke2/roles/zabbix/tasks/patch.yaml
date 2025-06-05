@@ -1,0 +1,38 @@
+- name: Apply NodePort service patch
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    namespace: "{{ zabbix_namespace }}"
+    name: zabbix-kube-state-metrics
+    kind: Service
+    api_version: v1
+    definition:
+      spec:
+        type: NodePort
+        ports:
+          - name: http
+            port: 8080
+            protocol: TCP
+            targetPort: 8080
+            nodePort: 30084
+    apply: yes
+  when: zabbix_nodeport_enabled | default(false)
+
+- name: Apply ClusterIP service patch
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: present
+    namespace: "{{ zabbix_namespace }}"
+    name: zabbix-kube-state-metrics
+    kind: Service
+    api_version: v1
+    definition:
+      spec:
+        type: ClusterIP
+        ports:
+          - name: http
+            port: 8080
+            protocol: TCP
+            targetPort: 8080
+    apply: yes
+  when:  not zabbix_nodeport_enabled | default(false)

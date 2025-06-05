@@ -1,0 +1,44 @@
+---
+- name: Install Velero with MinIO S3 using Helm
+  delegate_to: localhost
+  run_once: true
+  become: false
+  block:
+    - name: Add Velero Helm repository
+      kubernetes.core.helm_repository:
+        name: "{{ velero_repo_name }}"
+        repo_url: "{{ velero_repo_url }}"
+
+    - name: Deploy Velero Helm chart with MinIO configuration
+      kubernetes.core.helm:
+        kubeconfig: "{{ rke_cluster_kube_config }}"
+        name: velero
+        chart_ref: "{{ velero_chart_ref }}"
+        release_namespace: "{{ velero_namespace }}"
+        create_namespace: true
+        values:
+          credentials:
+            secretContents:
+              cloud: "{{ lookup('file', velero_credentials_file) }}"
+          schedules:
+            "{{ velero_schedules }}"
+          configuration:
+            backupStorageLocation:
+              - name: "{{ velero_backup_storage_name }}"
+                provider: "{{ velero_backup_provider }}"
+                bucket: "{{ velero_bucket_name }}"
+                default: true
+                config:
+                  region: "{{ velero_region }}"
+                  s3ForcePathStyle: true
+                  s3Url: "{{ velero_minio_url }}"
+                  insecureSkipTLSVerify: true
+            volumeSnapshotLocation: []
+          snapshotsEnabled: false
+          initContainers:
+            - name: "velero-plugin-for-{{ velero_backup_provider }}"
+              image: "velero/velero-plugin-for-{{ velero_backup_provider }}:{{ velero_plugin_image_tag }}"
+              volumeMounts:
+                - mountPath: /target
+                  name: plugins
+        state: present

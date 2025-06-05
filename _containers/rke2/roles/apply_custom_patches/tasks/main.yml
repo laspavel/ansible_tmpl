@@ -1,0 +1,17 @@
+---
+- name: Apply custom patches
+  run_once: true
+  delegate_to: localhost
+  become: false
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rke_cluster_kube_config }}"
+    state: "{{ 'patched' if patch.type == 'patch' else 'present' }}"
+    namespace: "{{ patch.namespace }}"
+    src: "files/{{ patch.patch_name if patch.state == 'enable' else '/Undo/' + patch.undo if patch.state == 'disable' else '' }}"
+    kind: "{{ omit if patch.kind is not defined else patch.kind }}"
+  with_items: "{{ k8s_custom_patches }}"
+  loop_control:
+    loop_var: patch
+    label: "{{ patch.patch_name }} (state: {{ patch.state }})"
+  when: 
+    - inventory_hostname in groups[master_group_name]

@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-xdbysm47qb
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-xdbysm47qb
+      uid: 20388826-3422-46da-a87d-a1c0c78c60ef
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Михайлов Євген Олександрович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - mikhaylove
+GroupPrincipals:
+  openldap:
+    Items: null

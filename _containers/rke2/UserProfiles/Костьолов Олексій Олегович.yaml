@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Костьолов Олексій Олегович
+displayName: Костьолов Олексій Олегович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:01Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    731e2427-8db0-49a4-80b4-cc6d13b54725: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-w22eaofuw2
+  uid: 731e2427-8db0-49a4-80b4-cc6d13b54725
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Костьолов Олексій Олегович,OU=Administrators,OU=Admins,DC=atbmarket,DC=com
+  - local://u-w22eaofuw2
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:01Z'
+      status: 'True'
+      type: InitialRolesPopulated

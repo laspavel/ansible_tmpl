@@ -1,0 +1,48 @@
+---
+## General vars
+rke_cluster_name: aspo2-test
+cluster_files_dir: "{{ playbook_dir }}/cluster_files"
+helm_binary: "{{ cluster_files_dir }}/helm"
+helm_certmanager_version: 1.9.1
+helm_certmanager_jetstack_repo: jetstack
+helm_certmanager_jetstack_repo_url: https://charts.jetstack.io
+kubectl_binary: "{{ cluster_files_dir }}/kubectl"
+custom_patches_path: "{{ playbook_dir }}/cluster_files/patches/files/"
+custom_patches_path_undo: "{{ playbook_dir }}/cluster_files/patches/files/Undo/"
+rke_cluster_kube_config: "{{ cluster_files_dir }}/kube_config_{{ rke_cluster_name }}.yml"
+proxy_env:
+    http_proxy: http://proxy-aspo.example.com:8080
+    https_proxy: http://proxy-aspo.example.com:8080
+    no_proxy: .example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,docker-registry,dockerhub.store-plus.example.com
+master_group_name: masters
+nodes_group_name: workers
+rancher_roles_path: "{{ playbook_dir }}/UserProfiles/"
+rancher_restore_users_script: "{{ playbook_dir }}/scripts/s6._restore_users_.sh"
+rancher_save_users_script: "{{ playbook_dir }}/scripts/s5._save_users_.sh"
+rke2_uninstall_binary_path: /usr/local/bin/rke2-uninstall.sh
+
+
+## RKE2 ansible role vars
+## default values in ./roles/ansible-rke2/defaults/main.yml
+## but you can override them here if needed
+rke2_server_options:
+  - "control-plane-resource-requests:"
+  - "  - kube-apiserver-cpu=300m"
+  - "  - kube-apiserver-memory=256M"
+  - "  - kube-scheduler-cpu=256m"
+  - "  - kube-scheduler-memory=256M"
+  - "  - etcd-cpu=200m"
+
+rke2_version: v1.31.7+rke2r1
+
+## Rancher vars
+rancher_hostname: "rancher-aspo2-test.example.com"
+helm_rancher_version: v2.10.3
+rancher_deploy_method: custom
+rancher_certmanager_enabled: false
+rancher_tls_self_signed: false
+
+
+## zabbix vars
+zabbix_enabled: true
+zabbix_nodeport_enabled: true

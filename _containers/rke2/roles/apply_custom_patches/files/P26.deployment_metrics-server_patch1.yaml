@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rke2-metrics-server
+spec:
+  template:
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+control-plane
+                operator: In
+                values:
+                - "true"    
+      tolerations:
+control-plane
+          operator: Exists
+        - key: node-role.kubernetes.io/etcd
+          operator: Exists

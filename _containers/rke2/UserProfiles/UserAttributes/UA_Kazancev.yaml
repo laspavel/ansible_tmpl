@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-s3qv7wjzdl
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-s3qv7wjzdl
+      uid: 3a722ca8-ae43-44c6-acc4-78b3ae393edf
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Казанцев Сергій Африканович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - Kazancev
+GroupPrincipals:
+  openldap:
+    Items: null

@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Захаренко Євгеній Павлович
+displayName: Захаренко Євгеній Павлович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:59Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    07f1cca0-cc04-4e6d-89c9-89998469297a: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-yqkhtrchwr
+  uid: 07f1cca0-cc04-4e6d-89c9-89998469297a
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Захаренко Євгеній Павлович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-yqkhtrchwr
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:59Z'
+      status: 'True'
+      type: InitialRolesPopulated

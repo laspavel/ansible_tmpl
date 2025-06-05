@@ -1,0 +1,29 @@
+---
+- name: Check that KubeConfig exists
+  delegate_to: localhost
+  become: false
+  run_once: true
+  stat:
+    path: "{{ rke_cluster_kube_config }}"
+  register: kubeconfig_result
+
+- name: Install/update Rancher
+  become: false
+  run_once: true
+  delegate_to: localhost
+  import_tasks: rancher-new.yml
+  when:
+    - kubeconfig_result.stat.exists
+
+- name: Rancher initial setup (only on first time setup)
+  become: false
+  run_once: true
+  delegate_to: localhost
+  import_tasks: rancher-initial-setup.yml
+  when:
+    - kubeconfig_result.stat.exists
+
+- name: Apply custom roles
+  import_tasks: custom-roles.yaml
+  when:
+    - kubeconfig_result.stat.exists

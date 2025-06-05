@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-yyumapxily
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-yyumapxily
+      uid: 0833721e-5b1f-440f-b662-fbf2151b8d2c
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Лашкевич Павло Олексійович,OU=Administrators,OU=Admins,DC=atbmarket,DC=com
+    username:
+      - lashkevich
+GroupPrincipals:
+  openldap:
+    Items: null

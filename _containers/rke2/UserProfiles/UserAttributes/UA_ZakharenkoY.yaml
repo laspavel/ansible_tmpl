@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-yqkhtrchwr
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-yqkhtrchwr
+      uid: c6bb75c6-559e-4346-ae15-6bdfb0efd42a
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Захаренко Євгеній Павлович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - ZakharenkoY
+GroupPrincipals:
+  openldap:
+    Items: null

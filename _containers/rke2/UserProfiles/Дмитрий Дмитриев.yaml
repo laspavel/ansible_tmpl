@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Дмитрий Дмитриев
+displayName: Дмитрий Дмитриев
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:59Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    551e3d46-a2fc-4121-ab36-886959165f2a: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-dpwv732xeh
+  uid: 551e3d46-a2fc-4121-ab36-886959165f2a
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Дмитрий Дмитриев,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+  - local://u-dpwv732xeh
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:59Z'
+      status: 'True'
+      type: InitialRolesPopulated

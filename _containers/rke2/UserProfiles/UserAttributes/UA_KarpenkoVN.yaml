@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-wew3i24vzc
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-wew3i24vzc
+      uid: 62684f30-c138-46d8-aebe-c58de7818b00
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Карпенко Віталій Миколайович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - KarpenkoVN
+GroupPrincipals:
+  openldap:
+    Items: null

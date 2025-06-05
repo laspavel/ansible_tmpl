@@ -1,0 +1,6 @@
+apiVersion: management.cattle.io/v3
+kind: GlobalRoleBinding
+metadata:
+  name: u-lpeerv4dtv-admin-role-binding
+userName: u-lpeerv4dtv
+globalRoleName: admin

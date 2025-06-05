@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Гришко Костянтин Миколайович
+displayName: Гришко Костянтин Миколайович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:59Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    dec3766a-88fc-45d9-8470-0ea3ef151657: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-2na6etdxhb
+  uid: dec3766a-88fc-45d9-8470-0ea3ef151657
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Гришко Костянтин Миколайович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-2na6etdxhb
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:59Z'
+      status: 'True'
+      type: InitialRolesPopulated

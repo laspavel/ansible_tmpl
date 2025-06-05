@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-u2knzw7lah
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-u2knzw7lah
+      uid: c919d689-4e48-4df3-a469-55ba6b29feea
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=lpa,OU=Admins,DC=atbmarket,DC=com
+    username:
+      - lpa
+GroupPrincipals:
+  openldap:
+    Items: null

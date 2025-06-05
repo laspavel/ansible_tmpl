@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Гаспаров Сергій Дмитрович
+displayName: Гаспаров Сергій Дмитрович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:58Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    8ba32ad2-a67e-4aef-9746-898ba898d330: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-p5zqg7cfv7
+  uid: 8ba32ad2-a67e-4aef-9746-898ba898d330
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Гаспаров Сергій Дмитрович,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+  - local://u-p5zqg7cfv7
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:58Z'
+      status: 'True'
+      type: InitialRolesPopulated

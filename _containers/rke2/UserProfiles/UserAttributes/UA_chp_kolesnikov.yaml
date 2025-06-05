@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-2muoxshc7o
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-2muoxshc7o
+      uid: 98aa5dd6-4b78-4dbb-815f-f34b891b2d11
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Колесников Антон,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+    username:
+      - chp_kolesnikov
+GroupPrincipals:
+  openldap:
+    Items: null

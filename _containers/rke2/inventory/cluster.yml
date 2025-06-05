@@ -1,0 +1,31 @@
+all:
+  children:
+    masters:
+      hosts:
+        master-10:
+          ansible_host: 172.24.169.164
+          ansible_user: ubuntu
+          ansible_password: ubuntu
+          ansible_become_password: ubuntu
+    workers:
+      hosts:
+        worker-10:
+          ansible_host: 172.24.172.87
+          ansible_user: ubuntu
+          ansible_password: ubuntu
+          ansible_become_password: ubuntu
+          k8s_node_label:
+            - deploy_rancher=true
+        worker-20:
+          ansible_host: 172.24.161.231
+          ansible_user: ubuntu
+          ansible_password: ubuntu
+          ansible_become_password: ubuntu
+    k8s_cluster:
+      children:
+        masters: {}
+        workers: {}
+    delete_from_cluster:
+      hosts:
+        worker-10: {}
+        worker-20: {}

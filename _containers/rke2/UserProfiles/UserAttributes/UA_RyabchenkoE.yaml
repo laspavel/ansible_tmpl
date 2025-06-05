@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-6gybaqjic2
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-6gybaqjic2
+      uid: 6a61149b-7aa3-4164-b029-8f8302a10bfc
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Рябченко Євген Євгенович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - RyabchenkoE
+GroupPrincipals:
+  openldap:
+    Items: null

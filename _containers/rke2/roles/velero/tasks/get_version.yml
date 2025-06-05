@@ -1,0 +1,19 @@
+---
+- name: Determine latest Velero binary GitHub release (local)
+  become: false
+  uri:
+    url: "https://api.github.com/repos/vmware-tanzu/velero/releases/latest"
+    body_format: json
+  register: _github_release
+  until: _github_release.status == 200
+  run_once: true
+  retries: 5
+
+- name: Set velero_bin_version
+  set_fact:
+    velero_bin_version: "{{ _github_release.json.tag_name
+      | regex_replace('^v?([0-9\\.]+)$', '\\1') }}"
+
+- name: Set velero_download_url
+  set_fact:
+    velero_download_url: "https://github.com/vmware-tanzu/velero/releases/download/v{{ velero_bin_version }}/velero-v{{ velero_bin_version }}-linux-{{ velero_binary_arch }}.tar.gz"

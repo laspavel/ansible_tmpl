@@ -1,0 +1,25 @@
+---
+- name: Disable firewalld
+  ansible.builtin.include_tasks: disable_firewalld.yml
+  when:
+    - disable_firewalld | default (true)
+
+- name: Disable swap
+  ansible.builtin.include_tasks: disable_swap.yml
+  when:
+    - disable_swap | default (true)
+
+- name: Reconfigure GRUB
+  ansible.builtin.include_tasks: grub_reconf.yml
+  when:
+    - grub_reconf | default (false)
+
+- name: Change sysctl values
+  ansible.builtin.include_tasks: sysctl.yml
+  when:
+    - sysctl_reconf | default (true)
+
+- name: Create mount point for /var/lib/rancher 
+  ansible.builtin.include_tasks: bind_mounts.yml
+  when:
+    - rke2_custom_storage_mount | default (true)

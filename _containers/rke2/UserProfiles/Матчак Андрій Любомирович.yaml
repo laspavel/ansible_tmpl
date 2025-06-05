@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Матчак Андрій Любомирович
+displayName: Матчак Андрій Любомирович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:02Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    54f5ae06-87d6-4c52-a224-01464025fd4f: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-noeithkglm
+  uid: 54f5ae06-87d6-4c52-a224-01464025fd4f
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Матчак Андрій Любомирович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-noeithkglm
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:02Z'
+      status: 'True'
+      type: InitialRolesPopulated

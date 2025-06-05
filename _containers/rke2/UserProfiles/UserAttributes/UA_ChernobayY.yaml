@@ -1,0 +1,18 @@
+apiVersion: management.cattle.io/v3
+kind: UserAttribute
+metadata:
+  name: u-w7ks6lvpjf
+  ownerReferences:
+    - apiVersion: management.cattle.io/v3
+      kind: User
+      name: u-w7ks6lvpjf
+      uid: f4d138fc-40da-4fe5-a074-ce8bbf00de27
+ExtraByProvider:
+  openldap:
+    principalid:
+      - openldap_user://CN=Чернобай Юрій Олександрович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+    username:
+      - ChernobayY
+GroupPrincipals:
+  openldap:
+    Items: null

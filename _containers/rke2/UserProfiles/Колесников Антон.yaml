@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Колесников Антон
+displayName: Колесников Антон
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:01Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    50fcf26a-368a-4e94-a1ac-d31e52b5fb26: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-2muoxshc7o
+  uid: 50fcf26a-368a-4e94-a1ac-d31e52b5fb26
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Колесников Антон,OU=Azure,OU=ИТ,OU=Подрядчики,DC=atbmarket,DC=com
+  - local://u-2muoxshc7o
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:01Z'
+      status: 'True'
+      type: InitialRolesPopulated

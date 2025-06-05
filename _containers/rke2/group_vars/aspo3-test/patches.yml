@@ -1,0 +1,51 @@
+k8s_custom_patches:
+  - patch_name: P05.nginx_ingress_configmap_patch1.yaml
+    namespace: kube-system
+    state: enable
+    type: patch
+  - patch_name: P10.deployment_coredns_patch1.yaml
+    namespace: kube-system
+    state: disable
+    type: patch
+    kind: deployment
+    undo: P10.undo_deployment_coredns_patch1.yaml
+  - patch_name: P20.deployment_coredns-autoscaler_patch1.yaml
+    namespace: kube-system
+    type: patch
+    kind: deployment
+    state: disable
+    undo: P20.undo_deployment_coredns-autoscaler_patch1.yaml
+  #
+  # - patch_name: P23.deployment_calico-kube-controllers_patch1.yaml
+  #   namespace: calico-system
+  #   type: patch
+  #   kind: deployment
+  #   state: enable
+  #   undo: P23.undo_deployment_calico-kube-controllers_patch1.yaml
+  # - patch_name: P26.deployment_metrics-server_patch1.yaml
+  #   namespace: kube-system
+  #   type: patch
+  #   kind: deployment
+  #   state: disable
+  #   undo: P26.undo_deployment_metrics-server_patch1.yaml
+  #
+  - patch_name: R10.role_RO_tmpl1.yaml_
+    namespace: kube-system
+    state: enable
+    type: apply
+  - patch_name: R20.cluster_RO_binding_tmpl1._yaml_
+    namespace: kube-system
+    state: enable
+    type: apply
+  - patch_name: R30.GlobalRole_DeveloperPlus1.yaml
+    namespace: kube-system
+    state: enable
+    type: apply
+  - patch_name: R31.GlobalRole_UserPlus1.yaml
+    namespace: kube-system
+    state: enable
+    type: apply
+  - patch_name: R32.GlobalRole_ReadOnly1.yaml
+    namespace: kube-system
+    state: enable
+    type: apply

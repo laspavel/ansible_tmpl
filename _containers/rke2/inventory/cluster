@@ -1,0 +1,10 @@
+[masters]
+master-10 ansible_host=172.31.182.67 ansible_user=ubuntu ansible_password=ubuntu ansible_become_password=ubuntu
+
+[workers]
+worker-10 ansible_host=172.31.190.115 ansible_user=ubuntu ansible_password=ubuntu ansible_become_password=ubuntu k8s_node_label='["test=123"]'
+worker-20 ansible_host=172.31.189.191 ansible_user=ubuntu ansible_password=ubuntu ansible_become_password=ubuntu
+
+[k8s_cluster:children]
+masters
+workers

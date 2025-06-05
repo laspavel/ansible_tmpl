@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Пархоменко Дмитро Сергійович
+displayName: Пархоменко Дмитро Сергійович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:02Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    59671c7d-43f0-4bee-9b4d-22bb9831d313: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-n7tmvs7u2a
+  uid: 59671c7d-43f0-4bee-9b4d-22bb9831d313
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Пархоменко Дмитро Сергійович,OU=Региональные сотрудники,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-n7tmvs7u2a
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:02Z'
+      status: 'True'
+      type: InitialRolesPopulated

@@ -1,0 +1,13 @@
+---
+- name: Ensure packages are installed on Oracle Linux
+  yum:
+    name: "{{ packages_list }}"
+    state: latest
+  when: ansible_os_family == "RedHat"
+
+- name: Ensure packages are installed on Debian
+  apt:
+    name: "{{ packages_list }}"
+    state: latest
+    update_cache: yes
+  when: ansible_os_family == "Debian"

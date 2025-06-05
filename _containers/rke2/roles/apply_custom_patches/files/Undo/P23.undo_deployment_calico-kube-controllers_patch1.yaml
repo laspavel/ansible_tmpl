@@ -1,0 +1,9 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: calico-kube-controllers
+spec:
+  template:
+    spec:
+      affinity: null
+      tolerations: null

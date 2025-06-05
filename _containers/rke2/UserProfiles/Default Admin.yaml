@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Default Admin
+displayName: Default Admin
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:49:38Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    249fed3c-cec7-4b9a-a5b1-3fb995e8ff88: hashed-principal-name
+    cattle.io/creator: norman
+  name: user-bx4fr
+  uid: 249fed3c-cec7-4b9a-a5b1-3fb995e8ff88
+mustChangePassword: false
+principalIds:
+  - local://user-bx4fr
+  - activedirectory_user://CN=k8s-user,CN=Users,DC=atbmarket,DC=com
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:49:38Z'
+      status: 'True'
+      type: InitialRolesPopulated

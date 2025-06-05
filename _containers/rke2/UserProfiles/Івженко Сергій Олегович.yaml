@@ -1,0 +1,28 @@
+apiVersion: management.cattle.io/v3
+description: Івженко Сергій Олегович
+displayName: Івженко Сергій Олегович
+enabled: true
+kind: User
+metadata:
+  annotations:
+    authz.management.cattle.io/creator-role-bindings: '{"created":["user"],"required":["user"]}'
+    lifecycle.cattle.io/create.mgmt-auth-users-controller: 'true'
+  creationTimestamp: 2025-04-03T18:50:00Z
+  finalizers:
+    - controller.cattle.io/mgmt-auth-users-controller
+  generation: 1
+  labels:
+    1ee32d43-0293-433d-ab76-91c721df7fc5: hashed-principal-name
+    cattle.io/creator: norman
+  name: u-lkuflvjcm3
+  uid: 1ee32d43-0293-433d-ab76-91c721df7fc5
+mustChangePassword: false
+principalIds:
+  - openldap_user://CN=Івженко Сергій Олегович,OU=АТБ-Маркет,OU=Корпорация,OU=Пользователи,DC=atbmarket,DC=com
+  - local://u-lkuflvjcm3
+spec: {}
+status:
+  conditions:
+    - lastUpdateTime: '2025-04-03T18:50:00Z'
+      status: 'True'
+      type: InitialRolesPopulated
