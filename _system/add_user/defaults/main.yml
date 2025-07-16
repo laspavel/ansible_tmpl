@@ -1,8 +1,11 @@
 ---
-git_email: user@example.com
-work_dir: "/root"
 work_user: "root"
-passwd_user: "XxxxxxxxxxxX"
-work_groups:
-  - "{{ work_user }}"
-# create_id_rsa: true
+# work_comment: "Root user"
+work_dir: "/root"
+work_shell: "/bin/bash"
+work_groups: []
+work_group: "{{ work_user }}"
+passwd_user: "XxxxxxxxxX"
+create_id_rsa: false
+# git_email: "user@example.com"
+ssh_keys: []   # пример: ["id_rsa.pub"]

@@ -30,7 +30,7 @@
     state: present
 
 - name: apt update
-  become: "True"
+  become: true
   apt:
     upgrade: yes
     update_cache: yes
@@ -63,8 +63,8 @@
     mode: 0775
 
 - name: Add daemon.json
-  template:
-    src: 'daemon.json.j2'
+  ansible.builtin.copy:
+    src: "{{ docker_daemon_config }}"
     dest: '/etc/docker/daemon.json'
     owner: 'root'
     group: 'root'
@@ -108,7 +108,7 @@
     name: "{{ work_user }}"
     groups: docker
     append: true
-    
+
 - name: Make sure that docker.service.d directory exists
   file:
     path: '/etc/systemd/system/docker.service.d'
@@ -151,4 +151,3 @@
     name: docker 
     state: restarted
     daemon_reload: yes
-

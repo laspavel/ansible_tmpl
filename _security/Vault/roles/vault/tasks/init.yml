@@ -1,5 +1,6 @@
+---
 - name: Check if Vault is already initialized
-  command: vault status  -address={{ vault_api_addr }} -format=json
+  command: /usr/local/bin/vault status  -address={{ vault_api_addr }} -format=json
   register: vault_status
   changed_when: false
   failed_when: false
@@ -14,7 +15,7 @@
 
 - name: Initialize Vault if not initialized
   command: >
-    vault operator init -format=json
+    /usr/local/bin/vault operator init -format=json
     -key-shares={{ vault_key_shares }}
     -key-threshold={{ vault_key_threshold }}
   register: vault_init

@@ -1,3 +1,4 @@
 ---
 work_user: root
 work_dir: /root
+docker_daemon_config: "daemon.json"
