@@ -51,6 +51,15 @@
     group: "{{ vault_group }}"
     mode: '0640'
 
+- name: Set permissions for vault certs
+  ansible.builtin.file:
+    path: /etc/ssl/{{ vault_fqdn }}.{{ item }}
+    owner: vault
+    group: vault
+  with_items:
+    - key
+    - crt
+
 - name: Reload systemd
   systemd:
     daemon_reload: yes

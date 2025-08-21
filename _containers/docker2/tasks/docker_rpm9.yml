@@ -52,8 +52,8 @@
     mode: 0775
 
 - name: Add daemon.json
-  template:
-    src: 'daemon.json.j2'
+  ansible.builtin.copy:
+    src: "{{ docker_daemon_config }}"
     dest: '/etc/docker/daemon.json'
     owner: 'root'
     group: 'root'

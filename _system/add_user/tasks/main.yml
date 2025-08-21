@@ -1,4 +1,9 @@
 ---
+- name: Create primary group
+  group:
+    name: "{{ work_group | default(work_user) }}"
+    state: present
+
 - name: Create groups
   group:
     name: "{{ item }}"
@@ -8,13 +13,14 @@
 - name: Add new user
   user:
     name: "{{ work_user }}"
-    comment: "{{ work_user }}"
-    groups: "{{ work_user }}"
-    password: "{{ passwd_user | string | password_hash('sha512') }}"
-    shell: /bin/bash
+    comment: "{{ work_comment | default(work_user) }}"
+    group: "{{ work_group | default(work_user) }}"
+    groups: "{{ work_groups | default([]) | join(',') if work_groups is defined and work_groups | length > 0 else omit }}"
+    password: "{{ passwd_user | string | password_hash('sha512') if passwd_user is defined and passwd_user != '' else omit }}"
+    shell: "{{ work_shell | default('/bin/bash') }}"
     system: no
     createhome: yes
-    home: "{{ work_dir }}"
+    home: "{{ work_dir | default('/home/' + work_user) }}"
     append: yes
     update_password: always
     state: present
@@ -28,11 +34,20 @@
     group: "{{ work_user }}"
 
 - name: Generate RSA key for main user
-  command : "ssh-keygen -q -t rsa -b 4096 -f {{ work_dir }}/.ssh/id_rsa -C \"{{ git_email }}\" -N \"\""
+  command : "ssh-keygen -q -t rsa -b 4096 -f {{ work_dir | default('/home/' + work_user) }}/.ssh/id_rsa -C \"{{ git_email | default(work_user + '@' + ansible_hostname) }}\" -N \"\""
   become: yes
   become_user: "{{ work_user }}"
   args:
     executable: /bin/bash
-    creates: "{{ work_dir }}/.ssh/id_rsa"
-  when: create_id_rsa is defined
+    creates: "{{ work_dir | default('/home/' + work_user) }}/.ssh/id_rsa"
+  when: create_id_rsa | default(false)
+
+- name: Add ssh user keys
+  authorized_key:
+    user: "{{ work_user }}"
+    key: "{{ lookup('file', item) }}"
+    manage_dir: yes
+  loop: "{{ ssh_keys }}"
+  when: ssh_keys is defined and ssh_keys | length > 0
+  ignore_errors: true
 
