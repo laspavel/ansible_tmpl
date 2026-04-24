@@ -1,27 +1,10 @@
-# Коллекция Ansible плейбуков для каждодневной работы
+### В defaults сейчас настраиваются следующие параметры:
 
-#### Пример запуска:
-`ansible-playbook -i inventory.ini sshkeycopy.yml --ask-pass`
-
-`ansible-playbook -i inventory.ini base.yml`
-
-`ansible-playbook -l k8s-spray sshkeycopy.yml --ask-pass`
-
-    -l 'SUBSET', --limit 'SUBSET'
-          further limit selected hosts to an additional pattern
-      
-    В нашем случае "-l k8s-spray" означает брать данные о хостах из файла (по умолчанию) /etc/ansible/hosts - группа k8s-spray.
-
-#### Список плейбуков:
-* sshkeycopy.yml - подключение ключей ко всем хостам
-* base.yml - Подключение EPEL установка базового софта
-* disable_firewall_and_swap.yml - Отключение FirewallD и SWAP раздела (Для K8S)
-* add_host_and_selinux_conf.yml  - добавление в каждый обрабатываемый хост в /etc/hosts каждой ноды inventory. Переключение SeLinux в permissive
-* add_host_and_selinux_disable.yml - - добавление в каждый обрабатываемый хост в /etc/hosts каждой ноды inventory. Переключение SeLinux в disabled
-* zabbix-agent.yml - Деплой Zabbix Agent на хостовых машинах
-* sshkeydel.yml - yдаление ключей SSH созданных на хостах ранее.
-
-#### Ссылки:
-
-Ansible – Краткое руководство
-https://coderlessons.com/tutorials/noveishie-tekhnologii/vyuchit-ansible/ansible-kratkoe-rukovodstvo
+- mysql_repo_url: https://dev.mysql.com/get/mysql57-community-release-el7-11.noarch.rpm
+- percona_repo_url: https://repo.percona.com/yum/percona-release-latest.noarch.rpm
+- percona_ver: 80
+- php_repo_url: http://rpms.remirepo.net/enterprise/remi-release-7.rpm
+- php_ver: 72
+- zabbix_repo_url : https://repo.zabbix.com/zabbix/3.4/rhel/7/x86_64/zabbix-release-3.4-2.el7.noarch.rpm (для агента)
+- zabbix_repo_url: https://repo.zabbix.com/zabbix/5.0/rhel/7/x86_64/zabbix-release-5.0-1.el7.noarch.rpm (для сервера)
+- для балансировщика можно указать переменные key и cert с путями к ключу и сертификату

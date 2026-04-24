@@ -1,0 +1,50 @@
+---
+- name: Grow LVM by running local script
+  hosts: all
+  user: root
+  become: yes
+  gather_facts: no
+
+  vars:
+    lv_path: "/dev/mapper/VG_0-LV_root"    # можно переопределить через --extra-vars
+    script_dir: "/etc/tools"
+    script_path: "/etc/tools/resize_lvm.sh"
+
+  tasks:
+    - name: Ensure target dir exists
+      file:
+        path: "{{ script_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Copy script to remote
+      copy:
+        src: "files/resize_lvm.sh"
+        dest: "{{ script_path }}"
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Run script with LV argument
+      shell: 'NO_COLOR=1 "{{ script_path }}" "{{ lv_path }}"'
+      args:
+        executable: /bin/bash
+      register: resize_cmd
+      changed_when: resize_cmd.rc == 0
+      failed_when: resize_cmd.rc != 0
+
+    - name: Show STDOUT
+      debug:
+        var: resize_cmd.stdout_lines
+
+    - name: Show STDERR (if any)
+      when: resize_cmd.stderr is defined and resize_cmd.stderr|length > 0
+      debug:
+        var: resize_cmd.stderr_lines
+
+    - name: Remove script from remote
+      file:
+        path: "{{ script_path }}"
+        state: absent
