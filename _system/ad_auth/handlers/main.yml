@@ -1,0 +1,11 @@
+- name: restart_sssd
+  ansible.builtin.service:
+    name: sssd
+    state: restarted
+    enabled: true
+
+- name: restart_sshd
+  ansible.builtin.service:
+    name: "{{ 'sshd' if ansible_os_family == 'RedHat' else 'ssh' }}"
+    state: restarted
+    enabled: true

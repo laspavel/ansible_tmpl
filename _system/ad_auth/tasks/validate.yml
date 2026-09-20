@@ -1,0 +1,18 @@
+---
+- name: Validate | realm list
+  command: realm list
+  register: realm_info
+  changed_when: false
+
+- name: Validate | test sssd id lookup
+  command: id "{{ ad_validate_user | default('lpa@' + ad_domain) }}"
+  register: id_test
+  changed_when: false
+  failed_when: id_test.rc != 0
+
+- name: Validate | net ads testjoin (optional, если samba есть)
+  command: net ads testjoin
+  register: testjoin
+  changed_when: false
+  failed_when: testjoin.rc != 0
+  when: ad_validate_use_net_ads | default(false) | bool

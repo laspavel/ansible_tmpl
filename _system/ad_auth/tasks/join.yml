@@ -1,0 +1,36 @@
+- name: Discover realm
+  ansible.builtin.command: "realm discover {{ ad_domain }}"
+  register: realm_discover
+  changed_when: false
+  failed_when: false
+
+- name: Check if already joined
+  ansible.builtin.command: "realm list"
+  register: realm_list
+  changed_when: false
+  failed_when: false
+
+- name: Join domain (password-based)
+  ansible.builtin.command:
+    argv:
+      - realm
+      - join
+      - "{{ ad_domain }}"
+      - "--user={{ ad_join_user }}"
+      - "{{ ('--computer-ou=' + ad_computer_ou) if (ad_computer_ou | default('') | length > 0) else omit }}"
+    stdin: "{{ ad_join_password }}"
+  when: >
+    ad_join_enabled and
+    (ad_join_password | default('') | length > 0) and
+    (realm_list.rc != 0 or ('configured: kerberos-member' not in realm_list.stdout))
+  register: join_result
+#  no_log: true
+
+- name: Optionally harden with realm deny --all
+  ansible.builtin.command: "realm deny --all"
+  when:
+    - ad_realm_deny_all_before_permit
+    - ad_join_enabled
+  changed_when: "'already empty' not in deny_out.stdout|default('')"
+  register: deny_out
+  failed_when: false

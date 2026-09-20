@@ -1,0 +1,121 @@
+---
+- name: Reset nginx module
+  command: dnf module disable php nginx -y
+  when:
+    - ansible_os_family == "RedHat"
+
+- name: Enable nginx module stream
+  command: dnf module enable nginx:{{ nginx_version }} -y
+  when:
+    - ansible_os_family == "RedHat"
+    - nginx_install_method == "module"
+
+- name: Install nginx via module
+  package:
+    name: nginx
+    state: present
+  when:
+    - ansible_os_family == "RedHat"
+    - nginx_install_method == "module"
+
+- name: Add nginx repo (RHEL family)
+  copy:
+    dest: /etc/yum.repos.d/nginx.repo
+    content: |
+      [nginx-stable]
+      name=nginx stable repo
+      baseurl=https://nginx.org/packages/rhel/$releasever/$basearch/
+      gpgcheck=1
+      enabled=1
+      gpgkey=https://nginx.org/keys/nginx_signing.key
+  when:
+    - ansible_os_family == "RedHat"
+    - nginx_install_method == "repo"
+
+- name: Install nginx (repo)
+  package:
+    name: nginx
+    state: latest
+  when:
+    - ansible_os_family == "RedHat"
+    - nginx_install_method == "repo"
+
+- name: Install dependencies (Debian)
+  apt:
+    name:
+      - curl
+      - gnupg2
+      - ca-certificates
+      - lsb-release
+    state: present
+    update_cache: yes
+  when:
+    - ansible_os_family == "Debian"
+    - nginx_install_method == "repo"
+
+- name: Add nginx GPG key
+  get_url:
+    url: https://nginx.org/keys/nginx_signing.key
+    dest: /usr/share/keyrings/nginx-keyring.asc
+    mode: '0644'
+  when:
+    - ansible_os_family == "Debian"
+    - nginx_install_method == "repo"
+
+- name: Add nginx repo (Debian/Ubuntu)
+  apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/nginx-keyring.asc] http://nginx.org/packages/{{ ansible_distribution | lower }} {{ ansible_distribution_release }} nginx"
+    state: present
+    filename: nginx
+  when:
+    - ansible_os_family == "Debian"
+    - nginx_install_method == "repo"
+
+- name: Install nginx (Debian repo)
+  apt:
+    name: nginx
+    state: latest
+    update_cache: yes
+  when:
+    - ansible_os_family == "Debian"
+    - nginx_install_method == "repo"
+
+- name: Install nginx from distro repo
+  apt:
+    name: nginx
+    state: present
+  when:
+    - ansible_os_family == "Debian"
+    - nginx_install_method == "module"
+
+- name: Install firewalld
+  package:
+    name: firewalld
+    state: present
+
+- name: Enable filewalld
+  service:
+    name: firewalld
+    state: started
+    enabled: yes
+
+- name: Enable firewall services
+  firewalld:
+    service: "{{ item }}"
+    permanent: yes
+    immediate: yes
+    state: enabled
+  loop:
+    - http
+    - https
+
+- name: Generate DH parameters
+  openssl_dhparam:
+    path: /etc/ssl/certs/dhparam.pem
+    size: 2048
+
+- name: Start nginx
+  service:
+    name: nginx
+    state: started
+    enabled: yes

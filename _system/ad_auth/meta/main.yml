@@ -1,0 +1,11 @@
+galaxy_info:
+  author: laspavel
+  role_name: ad_auth
+  description: "AD authentication for Oracle Linux 7/8/9/10 and Debian 11/12/13"
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: EL
+      versions: ["7", "8", "9", "10"]
+    - name: Debian
+      versions: ["bullseye", "bookworm", "trixie"]

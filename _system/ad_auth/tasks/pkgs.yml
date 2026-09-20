@@ -1,0 +1,45 @@
+- name: Gather OS family facts
+  ansible.builtin.setup:
+    filter: ansible_os_family,ansible_distribution,ansible_distribution_major_version
+
+- name: Install packages (RedHat/OracleLinux)
+  ansible.builtin.package:
+    name:
+      - realmd
+      - sssd
+      - sssd-tools
+      - oddjob
+      - oddjob-mkhomedir
+      - adcli
+      - samba-common
+      - samba-common-tools
+      - krb5-workstation
+      - authselect    # OL8+/RHEL8+; на OL7 просто проигнорируется
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install packages (Debian)
+  ansible.builtin.package:
+    name:
+      - realmd
+      - sssd
+      - sssd-tools
+      - libnss-sss
+      - libpam-sss
+      - oddjob
+      - oddjob-mkhomedir
+      - adcli
+      - samba-common-bin
+      - krb5-user
+      - packagekit   # realmd на Debian любит наличие packagekit
+    state: present
+  when: ansible_os_family == "Debian"
+
+# NSS порядок "files sss" обычно выставляется пакетами, но проверим.
+- name: Ensure nsswitch has files sss
+  ansible.builtin.replace:
+    path: /etc/nsswitch.conf
+    regexp: '^(passwd:.*)(?:\bsss\b)?$'
+    replace: '\1 sss'
+    backup: yes
+  notify: restart_sssd

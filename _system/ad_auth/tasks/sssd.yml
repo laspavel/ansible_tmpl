@@ -1,0 +1,27 @@
+- name: Render /etc/sssd/sssd.conf
+  ansible.builtin.template:
+    src: sssd.conf.j2
+    dest: /etc/sssd/sssd.conf
+    owner: root
+    group: root
+    mode: '0600'
+  notify: restart_sssd
+
+# После применения фильтров — можно (опционально) зеркально разрешить через realmd
+- name: realm permit mirror (users)
+  ansible.builtin.command: "realm permit {{ item }}"
+  loop: "{{ ad_allowed_users }}"
+  when:
+    - ad_realm_deny_all_before_permit
+    - ad_join_enabled
+  changed_when: true
+  failed_when: false
+
+- name: realm permit mirror (groups)
+  ansible.builtin.command: "realm permit {{ item }}"
+  loop: "{{ ad_allowed_groups }}"
+  when:
+    - ad_realm_deny_all_before_permit
+    - ad_join_enabled
+  changed_when: true
+  failed_when: false

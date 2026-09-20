@@ -1,0 +1,14 @@
+- name: Configure sudoers for AD groups
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/ad-groups
+    mode: '0440'
+    owner: root
+    group: root
+    content: |
+      # Managed by Ansible
+      {% for grp in ad_sudo_groups %}
+      %{{ grp }} ALL=(ALL) ALL
+      {% endfor %}
+  when:
+    - ad_sudo_enable
+    - ad_sudo_groups | length > 0

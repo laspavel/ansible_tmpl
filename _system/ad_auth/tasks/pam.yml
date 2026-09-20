@@ -1,0 +1,48 @@
+# OL8+/RHEL8+ — authselect
+- name: Enable mkhomedir via authselect on OL8+/RHEL8+
+  ansible.builtin.command: "authselect select sssd with-mkhomedir --force"
+  when:
+    - ansible_os_family == "RedHat"
+    - ansible_distribution_major_version | int >= 8
+    - ad_mkhomedir
+  notify: restart_sssd
+
+# OL7 — authconfig
+- name: Enable mkhomedir via authconfig on OL7
+  ansible.builtin.command: "authconfig --enablemkhomedir --update"
+  when:
+    - ansible_os_family == "RedHat"
+    - ansible_distribution_major_version | int == 7
+    - ad_mkhomedir
+
+# Debian — pam-auth-update
+- name: Enable mkhomedir on Debian (pam_mkhomedir)
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/common-session
+    regexp: '^session\s+required\s+pam_mkhomedir\.so'
+    line: 'session required pam_mkhomedir.so skel=/etc/skel/ umask=0077'
+    insertafter: EOF
+  when:
+    - ansible_os_family == "Debian"
+    - ad_mkhomedir
+
+# Доп. защита PAM access (опционально)
+- name: Ensure pam_access in sshd PAM (RedHat)
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/sshd
+    regexp: '^account\s+required\s+pam_access\.so'
+    line: 'account required pam_access.so'
+    insertafter: EOF
+  when:
+    - ad_enable_pam_access
+    - ansible_os_family == "RedHat"
+
+- name: Ensure pam_access in sshd PAM (Debian)
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/sshd
+    regexp: '^account\s+required\s+pam_access\.so'
+    line: 'account required pam_access.so'
+    insertafter: EOF
+  when:
+    - ad_enable_pam_access
+    - ansible_os_family == "Debian"

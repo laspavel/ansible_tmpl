@@ -1,0 +1,13 @@
+---
+- name: Simple_NGINX_Docker_Playbook
+  hosts: "{{ variable_host | default('none') }}"
+  become: true
+  remote_user: root
+  gather_facts: true
+  vars_files:
+    - ./vars/main.yml
+  roles:
+    - role: nginx2
+    - role: docker3
+#  environment: "{{ proxy_env }}"
+

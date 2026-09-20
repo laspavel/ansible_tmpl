@@ -1,0 +1,41 @@
+# Обязательные параметры
+ad_domain: "example.com"        # FQDN домена
+ad_realm: "{{ ad_domain | upper }}"
+
+# Присоединение к домену (можно отключить)
+ad_join_enabled: true
+ad_computer_ou: "OU=Servers,DC=example,DC=com"               # например: OU=Linux,OU=Servers,DC=example,DC=local (опционально)
+
+# Имена (FQDN логины)
+ad_use_fqdn: true                # если true → user@domain
+
+# Разрешения (whitelist)
+ad_allowed_users: ['test','user1']              # ['svc_ansible','devops1']
+ad_allowed_groups: []             # ['LinuxAdmins','DevOps']
+
+# Домашние каталоги и shell
+ad_mkhomedir: true
+ad_fallback_homedir: "/home/%u"
+ad_default_shell: "/bin/bash"
+
+# SSSD tuning (безопасные дефолты)
+sssd_cache_credentials: true
+sssd_ldap_id_mapping: true
+sssd_enum: false
+sssd_access_provider: "ad"        # не менять на simple — используем simple_allow_* совместно с ad
+sssd_services: "nss, pam, sudo"
+
+# sudo
+ad_sudo_enable: true
+ad_sudo_groups: []                # например: ['LinuxAdmins']
+
+# SSH/PAM
+ad_enable_pam_access: false       # если хотите дополнительный PAM-допуск через access.conf
+
+# Поведение
+ad_realm_deny_all_before_permit: false  # можно включить, если хотите доп. барьер через realmd
+
+proxy_env:
+    http_proxy: "http://proxy.example.com:8080"
+    https_proxy: "http://proxy.example.com:8080"
+    no_proxy: ".example.com,127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"

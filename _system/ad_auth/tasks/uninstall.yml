@@ -1,0 +1,164 @@
+---
+# 1. Выйти из домена (если присоединены)
+- name: Uninstall | Check current realm membership
+  ansible.builtin.command: realm list
+  register: realm_list
+  changed_when: false
+  failed_when: false
+
+- name: Uninstall | Leave specific domain (if joined and ad_domain defined)
+  ansible.builtin.command:
+    argv:
+      - realm
+      - leave
+      - "{{ ad_domain }}"
+  when:
+    - ad_domain is defined
+    - ad_domain | length > 0
+    - realm_list.rc == 0
+    - ad_domain | upper in (realm_list.stdout | upper)
+  register: realm_leave_specific
+  failed_when: false
+
+- name: Uninstall | Leave any realms (fallback)
+  ansible.builtin.command: realm leave
+  when:
+    - (realm_leave_specific is not defined or realm_leave_specific.rc != 0)
+    - realm_list.rc == 0
+  register: realm_leave_any
+  failed_when: false
+
+# 2. Остановить и отключить SSSD, удалить конфиг
+
+- name: Uninstall | Stop and disable sssd
+  ansible.builtin.service:
+    name: sssd
+    state: stopped
+    enabled: false
+  failed_when: false
+
+- name: Uninstall | Remove /etc/sssd/sssd.conf
+  ansible.builtin.file:
+    path: /etc/sssd/sssd.conf
+    state: absent
+
+# 3. Откатить nsswitch (убрать sss из passwd/group/shadow)
+
+- name: Uninstall | Remove sss from nsswitch (passwd)
+  ansible.builtin.replace:
+    path: /etc/nsswitch.conf
+    regexp: '^(passwd:.*)\s+sss(.*)$'
+    replace: '\1\2'
+    backup: yes
+
+- name: Uninstall | Remove sss from nsswitch (group)
+  ansible.builtin.replace:
+    path: /etc/nsswitch.conf
+    regexp: '^(group:.*)\s+sss(.*)$'
+    replace: '\1\2'
+    backup: no
+
+- name: Uninstall | Remove sss from nsswitch (shadow)
+  ansible.builtin.replace:
+    path: /etc/nsswitch.conf
+    regexp: '^(shadow:.*)\s+sss(.*)$'
+    replace: '\1\2'
+    backup: no
+
+# 4. Откатить mkhomedir и PAM-изменения
+
+# OL8+/RHEL8+/OL9/10 — authselect: можно вернуть профиль к заданному (настраивается переменной)
+# По умолчанию НИЧЕГО не делаем, чтобы не ломать существующую конфигурацию.
+- name: Uninstall | Reset authselect profile (optional)
+  ansible.builtin.command: "authselect select {{ ad_uninstall_authselect_profile }} --force"
+  when:
+    - ansible_os_family == "RedHat"
+    - ansible_distribution_major_version | int >= 8
+    - ad_uninstall_authselect_profile is defined
+    - ad_uninstall_authselect_profile | length > 0
+  failed_when: false
+
+# OL7 — отключаем mkhomedir, если мы его включали
+- name: Uninstall | Disable mkhomedir via authconfig on OL7
+  ansible.builtin.command: "authconfig --disablemkhomedir --update"
+  when:
+    - ansible_os_family == "RedHat"
+    - ansible_distribution_major_version | int == 7
+  failed_when: false
+
+# Debian — убираем pam_mkhomedir из common-session
+- name: Uninstall | Remove pam_mkhomedir from Debian common-session
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/common-session
+    regexp: '^session\s+required\s+pam_mkhomedir\.so'
+    state: absent
+  when:
+    - ansible_os_family == "Debian"
+  failed_when: false
+
+# Убираем pam_access из sshd PAM (если включали)
+
+- name: Uninstall | Remove pam_access from sshd PAM (RedHat)
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/sshd
+    regexp: '^account\s+required\s+pam_access\.so'
+    state: absent
+  when:
+    - ansible_os_family == "RedHat"
+  failed_when: false
+
+- name: Uninstall | Remove pam_access from sshd PAM (Debian)
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/sshd
+    regexp: '^account\s+required\s+pam_access\.so'
+    state: absent
+  when:
+    - ansible_os_family == "Debian"
+  failed_when: false
+
+# 5. Удалить sudoers-файл для AD-групп
+
+- name: Uninstall | Remove sudoers for AD groups
+  ansible.builtin.file:
+    path: /etc/sudoers.d/ad-groups
+    state: absent
+
+# 6. Удалить AD-связанные пакеты (опционально)
+- name: Uninstall | Remove AD-related packages on RedHat/OracleLinux (optional)
+  ansible.builtin.package:
+    name:
+      - realmd
+      - sssd
+      - sssd-tools
+      - oddjob
+      - oddjob-mkhomedir
+      - adcli
+      - samba-common
+      - samba-common-tools
+      - krb5-workstation
+      - authselect
+    state: absent
+  when:
+    - ansible_os_family == "RedHat"
+    - ad_uninstall_remove_packages | default(false) | bool
+
+- name: Uninstall | Remove AD-related packages on Debian (optional)
+  ansible.builtin.package:
+    name:
+      - realmd
+      - sssd
+      - sssd-tools
+      - libnss-sss
+      - libpam-sss
+      - oddjob
+      - oddjob-mkhomedir
+      - adcli
+      - samba-common-bin
+      - krb5-user
+      - packagekit
+    state: absent
+  when:
+    - ansible_os_family == "Debian"
+    - ad_uninstall_remove_packages | default(false) | bool
+
+

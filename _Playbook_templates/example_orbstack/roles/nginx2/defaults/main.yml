@@ -1,0 +1,2 @@
+nginx_install_method: repo # module or repo
+nginx_version: "1.24"  # for module

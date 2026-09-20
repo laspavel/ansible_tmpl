@@ -1,0 +1,28 @@
+---
+- name: Install — packages
+  ansible.builtin.import_tasks: pkgs.yml
+  tags: [install, pkgs]
+
+- name: Install — realm/ad join
+  ansible.builtin.import_tasks: join.yml
+  tags: [install, join]
+
+- name: Install — PAM/NSS
+  ansible.builtin.import_tasks: pam.yml
+  tags: [install, pam]
+
+- name: Install — SSSD config
+  ansible.builtin.import_tasks: sssd.yml
+  tags: [install, sssd]
+
+- name: Install — sudo rules
+  ansible.builtin.import_tasks: sudo.yml
+  tags: [install, sudo]
+
+- name: Validate — post-install checks
+  ansible.builtin.import_tasks: validate.yml
+  tags: [never, validate]
+
+- name: Uninstall — revert AD auth (keeps home dirs)
+  ansible.builtin.import_tasks: uninstall.yml
+  tags: [never, uninstall]

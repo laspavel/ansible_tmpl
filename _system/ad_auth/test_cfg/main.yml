@@ -1,0 +1,22 @@
+---
+- name: ADJoinPlaybook
+  hosts: "{{ variable_host | default('Test') }}"
+  become: false
+  remote_user: root
+  vars_prompt:
+    - name: "ad_join_user"
+      prompt: "Введите AD-логин для присоединения (например, Administrator)"
+      private: no
+      default: "Administrator"
+    - name: "ad_join_password"
+      prompt: "Введите пароль AD для {{ ad_join_user }}"
+      private: yes
+      confirm: no
+  gather_facts: true
+  vars_files:
+    - ./vars/main.yml
+  vars:
+    proxy_env: "{{ proxy_env | default({}) }}"
+  roles:
+    - role: ad_auth
+  environment: "{{ proxy_env }}"
